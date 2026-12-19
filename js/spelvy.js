@@ -259,15 +259,22 @@ export function ritaSpel(t) {
 function ritaHud(t) {
   const y = V.top + 3;
   knapp('meny', 6, y, 22, 18, '', () => vid('meny'), { farg: 'tra', ikon: RT.ikon('meny') });
-  const titel = SP.verkstad ? T(['Workshop', 'Verkstaden']) : SP.dagens ? T(['Daily level', 'Dagens bana']) : T(['Level {0}', 'Bana {0}'], SP.nr + 1);
+  const kompis = SP.verkstad && SP.bana.kompis;
+  const titel = kompis ? T(['Track {0}', 'Bana {0}'], kompis.replace(/(\d{3})(\d{3})/, '$1 $2')) : SP.verkstad ? T(['Workshop', 'Verkstaden']) : SP.dagens ? T(['Daily level', 'Dagens bana']) : T(['Level {0}', 'Bana {0}'], SP.nr + 1);
   // skylten fyller platsen mellan menyknappen och stjärnorna (fast bredd hamnade under stjärnorna på breda telefoner)
-  // i verkstaden står undertiteln till höger, så skylten krymper efter den (franska «Construis librement» är lång)
-  const under = SP.verkstad ? T(['Build freely', 'Bygg fritt']) : '';
-  const hoger = SP.verkstad ? textW(under) + 12 : 70;
+  // i verkstaden står knapparna Kod och Dela till höger (en kompis bana: målet), så skylten krymper efter dem
+  const kodT = T(['Code', 'Kod']), kodW = textW(kodT) + 12;
+  const under = kompis ? T(['Goal: {0} parts', 'Mål: {0} delar'], SP.bana.par) : '';
+  const hoger = kompis ? textW(under) + 12 : SP.verkstad ? kodW + 22 + 14 : 70;
   const px0 = 32, pw = Math.max(50, Math.min(140, V.W - hoger - px0)), pcx = px0 + pw / 2;
   panel(px0, y - 1, pw, 20, 'pap');
   skriv(titel, pcx, y + 5, { align: 'c', color: PAL.ink });
-  if (SP.verkstad) { skriv(under, V.W - 6, y + 4, { align: 'r', color: PAL.ink2, shadow: PAL.bjork1 }); return; }
+  if (kompis) { skriv(under, V.W - 6, y + 4, { align: 'r', color: PAL.ink2, shadow: PAL.bjork1 }); return; }
+  if (SP.verkstad) {
+    knapp('bana_dela', V.W - 28, y, 22, 18, '', () => vid('delaBana'), { farg: 'gron', ikon: RT.ikon('dela') });
+    knapp('bana_kod', V.W - 32 - kodW, y, kodW, 18, kodT, () => vid('bankod'), { farg: 'tra' });
+    return;
+  }
   // målet: tre stjärnor med högst «par» delar
   const par = SP.bana.par, delar = SP.delar.length;
   const n = delar <= par ? 3 : delar <= par + 2 ? 2 : 1;

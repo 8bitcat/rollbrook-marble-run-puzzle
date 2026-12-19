@@ -14,7 +14,7 @@ pg.on('response', (r) => { if (r.status() >= 400 && !/\/audio\//.test(r.url())) 
 pg.on('pageerror', (e) => fel.push('PAGEERROR ' + e.message + '\n' + e.stack));
 await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
 await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 404, body: '' }));
-await pg.route('**/rollbrook.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"123456","vanner":[{"kod":"222333","namn":"Brass Owl","rang":12,"streak":4,"idag":{"stjarnor":3,"tips":600,"ledtradar":5},"inne":true},{"kod":"444555","namn":"Inky Fox","rang":3,"streak":0,"idag":null,"inne":false}],"topp":[{"plats":1,"namn":"Brass Owl","lager":3,"poang":760,"jag":false},{"plats":2,"namn":"Happy Beaver 12","lager":3,"poang":680,"jag":true}],"min":{"plats":2,"lager":3,"poang":680},"antal":2}' }));
+await pg.route('**/rollbrook.8bitcat.io/**', (r) => /\/bana(\/|$)/.test(new URL(r.request().url()).pathname) ? r.continue() : r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"123456","vanner":[{"kod":"222333","namn":"Brass Owl","rang":12,"streak":4,"idag":{"stjarnor":3,"tips":600,"ledtradar":5},"inne":true},{"kod":"444555","namn":"Inky Fox","rang":3,"streak":0,"idag":null,"inne":false}],"topp":[{"plats":1,"namn":"Brass Owl","lager":3,"poang":760,"jag":false},{"plats":2,"namn":"Happy Beaver 12","lager":3,"poang":680,"jag":true}],"min":{"plats":2,"lager":3,"poang":680},"antal":2}' }));
 if (process.env.SPAR) await pg.addInitScript((s) => { localStorage.setItem('rollbrook.spar', s); }, fs.readFileSync(process.env.SPAR, 'utf8'));
 await pg.goto(`http://127.0.0.1:${PORT}/?lang=${lang}&notch=1`);
 await pg.waitForTimeout(1200);

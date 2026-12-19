@@ -7,6 +7,8 @@
 //   GET  /vanner?id=&dag=                                                   → {kod, vanner:[{kod, namn, rang, streak, idag, inne}]}
 //   POST /dag       {id, dag, stjarnor, tips, ledtradar, streak, rang}      → {ok}   (+ push till kompisarna)
 //   POST /bort      {id}                                                    → {ok}   (tar bort allt om installationen)
+//   POST /bana      {id, delar:[[t,k,r],…]}                                  → {ok, kod}   (en löst verkstadsbana, rapporten s2)
+//   GET  /bana/<kod>                                                        → {ok, delar} | {ok:false, fel:'kod'}
 //   GET  /v/<kod>   landningssida för en delad kompislänk          GET /   → en rad text
 //   POST /test/skicka {nyckel, token} · POST /test/tillbaka {nyckel, nu, koder:[]}   (bara med TEST_NYCKEL)
 // Lagras: id, kod, smeknamn, språk, tidszon, pushkod, rang, streak, dagens resultat och när appen senast hördes av.
@@ -25,6 +27,20 @@ function cors(req) {
 
 const ID_RE = /^[0-9A-Za-z-]{16,64}$/;
 const KOD_RE = /^[0-9]{6}$/;
+// verkstadsbanor: delarnas tecken (data.js TECKEN_TYP), kolumn 0–7 och rad 0–11, högst 40 delar
+const BANTECKEN = new Set('rlvoxXmnRBGY'.split(''));
+function delarRen(v) {
+  if (!Array.isArray(v) || !v.length || v.length > 40) return null;
+  const ut = [], sett = new Set();
+  for (const d of v) {
+    if (!Array.isArray(d) || d.length !== 3) return null;
+    const [t, k, r] = d;
+    if (!BANTECKEN.has(t) || !Number.isInteger(k) || !Number.isInteger(r) || k < 0 || k > 7 || r < 0 || r > 11) return null;
+    if (sett.has(k + ',' + r)) return null;
+    sett.add(k + ',' + r); ut.push([t, k, r]);
+  }
+  return ut.sort((a, b) => a[2] - b[2] || a[1] - b[1]);
+}
 const TOKEN_RE = /^[0-9a-f]{64,200}$/i;
 const DAG_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MIN = 60e3, H = 3600e3, DAG = 24 * H;
@@ -212,6 +228,11 @@ export default {
         if (!ID_RE.test(id)) return svar({ ok: false, fel: 'id', topp: [] }, 400);
         return svar(await hub.topp(id, dagOk(dag, nu) ? veckaAv(dag) : veckaAv(new Date(nu).toISOString().slice(0, 10)), nu));
       }
+      if (sok.startsWith('/bana/')) {
+        const kod = sok.slice(6);
+        if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
+        return svar(await hub.banaHamta(kod));
+      }
       if (sok === '/test/asn') return svar({ ok: true, rader: await hub.asnLista() });
       return svar({ ok: false, fel: 'okänd adress' }, 404);
     }
@@ -286,6 +307,11 @@ export default {
       if (r.push.length) ctx.waitUntil(kompisPush(env, r.namn, p.ledtradar, r.push));
       return svar({ ok: true });
     }
+    if (sok === '/bana') {
+      const delar = delarRen(d.delar);
+      if (!delar) return svar({ ok: false, fel: 'delar' }, 400);
+      return svar(await hub.banaSpara(id, JSON.stringify(delar), nu));
+    }
     if (sok === '/bort') return svar(await hub.bort(id));
     return svar({ ok: false, fel: 'okänd adress' }, 404);
   },
@@ -309,7 +335,9 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS spelare_token ON spelare (token);
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY (a, b));
       CREATE TABLE IF NOT EXISTS kop (uuid TEXT PRIMARY KEY, t INTEGER NOT NULL, typ TEXT, sub TEXT, miljo TEXT, produkt TEXT,
-        trans TEXT, orig TEXT, pris REAL, valuta TEXT, land TEXT);`);
+        trans TEXT, orig TEXT, pris REAL, valuta TEXT, land TEXT);
+      CREATE TABLE IF NOT EXISTS banor (kod TEXT PRIMARY KEY, ritning TEXT NOT NULL UNIQUE, av TEXT NOT NULL, t INTEGER NOT NULL, spelad INTEGER NOT NULL DEFAULT 0);
+      CREATE INDEX IF NOT EXISTS banor_av ON banor (av, t);`);
   }
   async asn(n, nu) {
     this.sql.exec('INSERT OR IGNORE INTO kop (uuid, t, typ, sub, miljo, produkt, trans, orig, pris, valuta, land) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
@@ -340,6 +368,25 @@ export class Hub extends DurableObject {
       if (!this.rad('SELECT 1 AS x FROM spelare WHERE kod = ?', k)) return k;
     }
     throw new Error('inga lediga koder');
+  }
+  // verkstadsbanor: samma ritning får samma kod; högst 200 per installation och 50 000 totalt (de äldsta går först)
+  banaSpara(id, ritning, nu) {
+    const fanns = this.rad('SELECT kod FROM banor WHERE ritning = ?', ritning);
+    if (fanns) return { ok: true, kod: fanns.kod };
+    const b = new Uint32Array(1);
+    let kod = null;
+    for (let i = 0; i < 200 && !kod; i++) { crypto.getRandomValues(b); const k = String(100000 + (b[0] % 900000)); if (!this.rad('SELECT 1 AS x FROM banor WHERE kod = ?', k)) kod = k; }
+    if (!kod) return { ok: false, fel: 'full' };
+    this.sql.exec('INSERT INTO banor (kod, ritning, av, t) VALUES (?, ?, ?, ?)', kod, ritning, id, nu);
+    this.sql.exec('DELETE FROM banor WHERE av = ? AND kod IN (SELECT kod FROM banor WHERE av = ? ORDER BY t DESC LIMIT -1 OFFSET 200)', id, id);
+    this.sql.exec('DELETE FROM banor WHERE kod IN (SELECT kod FROM banor ORDER BY t DESC LIMIT -1 OFFSET 50000)');
+    return { ok: true, kod };
+  }
+  banaHamta(kod) {
+    const r = this.rad('SELECT ritning FROM banor WHERE kod = ?', kod);
+    if (!r) return { ok: false, fel: 'kod' };
+    this.sql.exec('UPDATE banor SET spelad = spelad + 1 WHERE kod = ?', kod);
+    return { ok: true, delar: JSON.parse(r.ritning) };
   }
   reg(id, p, nu) {
     let r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
@@ -427,6 +474,7 @@ export class Hub extends DurableObject {
   bort(id) {
     const r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
     if (r) { this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
+    this.sql.exec('DELETE FROM banor WHERE av = ?', id);
     return { ok: true };
   }
   glomToken(tokens) { for (const t of tokens) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ?', t); }

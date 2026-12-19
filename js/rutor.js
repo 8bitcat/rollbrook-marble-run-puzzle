@@ -312,7 +312,7 @@ const RUTA = {
     knapp('fler_v', r.ix, r.y + r.h - 34, r.iw, 22, T(['More games from 8bitcat', 'Fler spel från 8bitcat']), () => ovanpa('fler'), { farg: 'bla', ikon: RT.ikon('fler') });
   },
   kod(d) {
-    const r = ram(200, 240, T(['Friend code', 'Kompiskod']));
+    const r = ram(200, 240, d.bana ? T(['Track code', 'Bankod']) : T(['Friend code', 'Kompiskod']));
     const s = d.s || '';
     lapp(r.ix, r.iy, r.iw, 22);
     skriv((s + '······'.slice(s.length)).replace(/(.{3})(.{3})/, '$1 $2'), V.W / 2, r.iy + 4, { align: 'c', color: ink, scale: 2 });
@@ -321,7 +321,7 @@ const RUTA = {
       const x = r.ix + (i % 3) * (kw + 4), y = r.iy + 28 + Math.floor(i / 3) * 26;
       knapp('tk' + tk, x, y, kw, 22, tk, () => {
         if (tk === '<') d.s = s.slice(0, -1);
-        else if (tk === 'OK') { if (s.length === 6) { H.laggTill?.(s); stang(); } }
+        else if (tk === 'OK') { if (s.length === 6) { if (d.bana) H.hamtaBana?.(s); else H.laggTill?.(s); stang(); } }
         else if (s.length < 6) d.s = s + tk;
       }, { farg: tk === 'OK' ? (s.length === 6 ? 'gron' : 'gra') : 'tra' });
     });

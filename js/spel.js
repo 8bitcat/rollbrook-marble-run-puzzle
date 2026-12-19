@@ -18,7 +18,7 @@ export const dagensBana = () => DAGENS[((dagNr() % DAGENS.length) + DAGENS.lengt
 export function startaBana(nr, { dagens = false, verkstad = null } = {}) {
   SP.nr = nr; SP.dagens = dagens; SP.verkstad = !!verkstad;
   SP.bana = verkstad || (dagens ? dagensBana() : BANOR[nr]);
-  const sparat = verkstad ? S.verkstad : dagens ? (S.dagens.datum === idag() ? S.dagens.sparat : null) : S.sparat[nr];
+  const sparat = verkstad ? (verkstad.kompis ? null : S.verkstad) : dagens ? (S.dagens.datum === idag() ? S.dagens.sparat : null) : S.sparat[nr];
   SP.delar = (sparat || []).map((d) => ({ ...d })).filter((d) => !upptagen(SP.bana, d.k, d.r));
   SP.historik = []; SP.hjalp = []; SP.laget = 'bygg'; SP.V = null; SP.spar = []; SP.res = null; SP.fart = 1;
   SP.korningar = 0;
@@ -26,7 +26,7 @@ export function startaBana(nr, { dagens = false, verkstad = null } = {}) {
 }
 function sparaUtlagt() {
   const kopia = SP.delar.map(({ t, k, r, hjalp }) => ({ t, k, r, hjalp }));
-  if (SP.verkstad) S.verkstad = kopia; else if (SP.dagens) { S.dagens.sparat = kopia; } else S.sparat[SP.nr] = kopia;
+  if (SP.verkstad) { if (!SP.bana.kompis) S.verkstad = kopia; } else if (SP.dagens) { S.dagens.sparat = kopia; } else S.sparat[SP.nr] = kopia;
   spara();
 }
 function minns() { SP.historik.push(JSON.stringify(SP.delar)); if (SP.historik.length > 60) SP.historik.shift(); }
@@ -151,6 +151,8 @@ export function uppdatera(dt) {
     vid(SP.res.klar ? 'vinst' : 'miss', SP.res);
   }
 }
+// ritningen som jämförs när en löst verkstadsbana ska delas (samma delar på samma platser, i vilken ordning som helst)
+export const ritning = (delar = SP.delar) => delar.map(({ t, k, r }) => t + k + ',' + r).sort().join(';');
 export const kulor = () => SP.V?.kulor || [];
 export const vaxlar = () => SP.V?.vaxlar || [];
 export { KOL, RAD };

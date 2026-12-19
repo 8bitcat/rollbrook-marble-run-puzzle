@@ -19,6 +19,8 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://rollbrook.8bi
 | `GET /vanner?id=&dag=` | | `{ kod, vanner:[…] }` |
 | `POST /dag` | `{ id, dag, stjarnor, tips, ledtradar, streak, rang }` | `{ ok }` |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
+| `POST /bana` | `{ id, delar:[[t,k,r],…] }` | `{ ok:true, kod }` – en löst verkstadsbana (1–40 delar), samma ritning ger samma kod |
+| `GET /bana/<kod>` | | `{ ok:true, delar }` eller `{ ok:false, fel:'kod' }` |
 | `GET /v/<kod>` | | landningssida (mörkblå) med «Open Rollbrook» → `rollbrook://v/<kod>` + App Store-länk |
 | `GET /` | | 200, en rad text |
 
@@ -61,10 +63,11 @@ Pushens data: `{ djup: 'dagens', typ: 'van' | 'tillbaka' }`, titel «Rollbrook»
 
 En rad per installation: id, kod, smeknamn, språk, tidszon, pushkod, rang, streak, senaste dagens resultat
 (dag, stjärnor, tips, ledtrådar, tid), när appen senast hördes av och bokföring för pushen (datum för senaste
-kompispush, hur många kom tillbaka-push som gått). Plus kompisparen (två koder). Inget annat: ingen e-post,
+kompispush, hur många kom tillbaka-push som gått). Plus kompisparen (två koder) och de verkstadsbanor spelaren
+delat (delarnas lägen, vem som delade dem, hur många gånger de spelats; högst 200 per installation). Inget annat: ingen e-post,
 inget riktigt namn, ingen IP-adress, ingen plats.
 
-En installation som varit tyst i 180 dagar tas bort helt. `POST /bort { id }` tar bort den direkt.
+En installation som varit tyst i 180 dagar tas bort helt. `POST /bort { id }` tar bort den direkt, med de delade banorna.
 
 **App Privacy** (deklareras av huvudsessionen): Identifiers → User ID (installations-id och kompiskod) och Device ID
 (pushkoden), Gameplay Content (dagens resultat, rang, streak) och smeknamnet under Other User Content. Syfte App

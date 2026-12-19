@@ -16,6 +16,8 @@
 //   await vanner.rapportera({ dag, stjarnor, tips, ledtradar, streak, rang }) → { ok }
 //                                    (utan nät sparas resultatet och skickas vid nästa reg())
 //   await vanner.topp(dag?)          veckotopplistan för dagens dykning (eller senast hämtade, cachad:true)
+//   await vanner.delaBana(delar)     → { ok:true, kod } | { ok:false, fel } (en löst verkstadsbana)
+//   await vanner.hamtaBana(kod)      → { ok:true, kod, delar:[{t,k,r}] } | { ok:false, fel:'kod'|'nat' }
 //   vanner.delaLank()                https://rollbrook.8bitcat.io/v/<kod>, eller null utan kod
 //   vanner.kodUrLank(text)           sex siffror ur «rollbrook://v/123456», en https-länk eller inskriven text, annars null
 export const SERVER = 'https://rollbrook.8bitcat.io';
@@ -164,6 +166,24 @@ export const vanner = {
     } catch { /* inget nät */ }
     const c = lasJson('topp');
     return c ? { ...c, cachad: true } : null;
+  },
+
+  // verkstadsbanor (rapporten s2): en löst bana blir en sexsiffrig kod som en kompis kan spela
+  async delaBana(delar) {
+    try {
+      const j = await anrop('POST', '/bana', { id: this.id(), delar: delar.map((d) => [d.t, d.k, d.r]) });
+      return j && j.ok && /^\d{6}$/.test(j.kod || '') ? { ok: true, kod: j.kod } : { ok: false, fel: j ? String(j.fel || 'nat') : 'nat' };
+    } catch { return { ok: false, fel: 'nat' }; }
+  },
+  async hamtaBana(kod) {
+    try {
+      kod = siffror(kod);
+      if (kod.length !== 6) return { ok: false, fel: 'kod' };
+      const j = await anrop('GET', `/bana/${kod}`);
+      if (!j) return { ok: false, fel: 'nat' };
+      if (!j.ok || !Array.isArray(j.delar)) return { ok: false, fel: 'kod' };
+      return { ok: true, kod, delar: j.delar.map(([t, k, r]) => ({ t, k, r })) };
+    } catch { return { ok: false, fel: 'nat' }; }
   },
 
   delaLank() { const k = this.kod(); return k ? `${SERVER}/v/${k}` : null; },

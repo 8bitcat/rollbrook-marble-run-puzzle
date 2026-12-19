@@ -7,7 +7,7 @@ import { S, nySpelare, spara, markeraDag, speldagar, svitKlar, idag, ladaErbjuda
 import { KOP, PER_VANING, TECKEN_TYP, NY_DEL, VANINGAR, SKAL, SKALORDNING } from './data.js';
 import { MASTARE } from './mastare.js';
 import { BANOR } from './banor.js';
-import { SP, startaBana, kor, stoppa, uppdatera, angra, rensa, ledtrad, vaxlaFart, vidHandelse, dagNr } from './spel.js';
+import { SP, startaBana, kor, stoppa, uppdatera, angra, rensa, ledtrad, vaxlaFart, vidHandelse, dagNr, ritning } from './spel.js';
 import { ritaSpel, spelPek, vidSpelvy, layout, L, cellXY, studsade, DR, plaskade, koppTraff, rensaEffekter, snappade } from './spelvy.js';
 import { ritaKvarn, tandVaning, tandPagar } from './kvarn.js';
 import { R, visa, stang, oppen, ritaRuta, handlingar, rutaVaxer } from './rutor.js';
@@ -16,7 +16,7 @@ import { ritaGuide, guideTryck, guideHandelse, guideHandlingar, guideAktiv, star
 import { startShop, buy, restore, priceText, SKU, prisFor } from './shop.js';
 import { startNotify, canAsk, askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { happyMoment } from './rate.js';
-import { shareInvite } from './share.js';
+import { shareInvite, shareTrack } from './share.js';
 import { vanner } from './vanner.js';
 import { startaAppuppdatering, appinfo, vidAppinfo } from './appupdate.js';
 import { C, BH } from './fysik.js';
@@ -60,17 +60,38 @@ function spela(nr) {
   // erbjudandena också här: «Nästa bana» går förbi kvarnen, så den som spelar i ett svep såg dem aldrig (rapporten p1)
   erbjudanden();
 }
+// verkstadens delning (rapporten s2): bara en bana som just körts med alla kulor rätt går att dela
+async function delaBana() {
+  if (!SP.verkstad || SP.bana.kompis) return;
+  if (!SP.delar.length || G.okRitning !== ritning()) { toast(T(['First run the track so every marble lands in its own cup.', 'Kör banan först, så att alla kulor hamnar i sin kopp.'])); return; }
+  const r = await vanner.delaBana(SP.delar);
+  if (!r.ok) { toast(T(['No connection right now.', 'Inget nät just nu.']), PAL.rod0); return; }
+  st8('verkstad_delad');
+  toast(T(['Your track code is {0}.', 'Din bankod är {0}.'], r.kod.replace(/(\d{3})(\d{3})/, '$1 $2')), PAL.gul0);
+  shareTrack(r.kod);
+}
+async function hamtaBana(kod) {
+  const r = await vanner.hamtaBana(kod);
+  if (!r.ok) { toast(r.fel === 'kod' ? T(['No track has that code.', 'Ingen bana har den koden.']) : T(['No connection right now.', 'Inget nät just nu.']), PAL.rod0); return; }
+  st8('kompisbana_start'); stang(); verkstad(r);
+}
 // Verkstaden (rapporten s2): fyra trattar, fyra koppar och alla delar spelaren har låst upp, utan mål
-function verkstadBana() {
+function verkstadBana(kompis = null) {
+  const karta = ['1.2..3.4', ...Array(10).fill('........'), 'Y.G..B.R'], kulor = ['RR', 'BB', 'GG', 'YY'];
+  // en kompis bana: tom tavla, lådan har kompisens delar och målet är lika många delar
+  if (kompis) {
+    const lada = {};
+    for (const d of kompis.delar) { const t = TECKEN_TYP[d.t]; if (t) lada[t] = (lada[t] || 0) + 1; }
+    return { karta, kulor, lada, par: kompis.delar.length, losning: kompis.delar.map((d) => [d.t, d.k, d.r]), kompis: kompis.kod };
+  }
   const k = antalKlara(), lada = { ramp: 8, tratt: 3 };
   if (k >= NY_DEL.studs) lada.studs = 3;
   if (k >= NY_DEL.vaxel) lada.vaxel = 2;
   if (k >= NY_DEL.magnet) lada.magnet = 2;
-  const karta = ['1.2..3.4', ...Array(10).fill('........'), 'Y.G..B.R'];
-  return { karta, kulor: ['RR', 'BB', 'GG', 'YY'], lada, par: 99, losning: [] };
+  return { karta, kulor, lada, par: 99, losning: [] };
 }
-function verkstad() {
-  startaBana(0, { verkstad: verkstadBana() });
+function verkstad(kompis = null) {
+  startaBana(0, { verkstad: verkstadBana(kompis) });
   if (G.var !== 'spel') G.overgang = performance.now();
   G.var = 'spel';
   ljud.musik('bygga');
@@ -120,7 +141,13 @@ vidHandelse((typ, d) => {
 });
 function vinst(res) {
   // verkstaden har inget mål: bara glädjen (och ingen svit, inga stjärnor)
-  if (SP.verkstad) { ljud.spela('win'); st8('verkstad_klar'); toast(T(['Every marble in its cup. Nice run!', 'Alla kulor i sin kopp. Snygg bana!']), PAL.gul0); return; }
+  if (SP.verkstad) {
+    ljud.spela('win');
+    if (SP.bana.kompis) { st8('kompisbana_klar'); toast(T(['You solved track {0}!', 'Du klarade bana {0}!'], SP.bana.kompis.replace(/(\d{3})(\d{3})/, '$1 $2')), PAL.gul0); return; }
+    G.okRitning = ritning(); st8('verkstad_klar');
+    toast(T(['Every marble in its cup! The green button sends the track to a friend.', 'Alla kulor i sin kopp! Den gröna knappen skickar banan till en kompis.']), PAL.gul0);
+    return;
+  }
   const par = SP.bana.par, n = stjarnorFor(res.delar, par);
   ljud.spela('win');
   const sv = svitKlar();
@@ -196,6 +223,8 @@ vidSpelvy((typ, d) => {
   if (oppen()) return;
   switch (typ) {
     case 'meny': visa('paus'); break;
+    case 'delaBana': delaBana(); break;
+    case 'bankod': visa('kod', { s: '', bana: true }); break;
     case 'mal': if (!SP.verkstad) visa('mal', { par: SP.bana.par, mastare: !SP.dagens && !!MASTARE[SP.nr] }); break;
     case 'info': visa('delinfo', { typ: d.typ }); break;
     case 'angra': angra(); break;
@@ -270,6 +299,7 @@ handlingar({
   nollstall: async () => { const r = await vanner.nollstall(); toast(r.ok ? T(['Friend code erased. You got a new one.', 'Kompiskoden är raderad. Du har fått en ny.']) : T(['No connection right now.', 'Inget nät just nu.'])); st8('kod_nollstalld'); },
   minKod: () => vanner.kod(), bjudIn: () => { const k = vanner.kod(); if (k) { st8('bjud_in'); shareInvite(k); } else toast(T(['No connection right now.', 'Inget nät just nu.'])); },
   vanLista: () => G.vanLista,
+  delaBana, hamtaBana,
   laggTill: async (kod) => { const r = await vanner.laggTill(kod); if (r?.ok) { G.vanLista = r.vanner || G.vanLista; toast(T(['Friend added!', 'Kompis tillagd!']), PAL.gul0); st8('van_tillagd'); } else toast({ kod: T(['No one has that code.', 'Ingen har den koden.']), egen: T(['That is your own code.', 'Det är din egen kod.']), full: T(['Your friend list is full.', 'Kompislistan är full.']) }[r?.fel] || T(['No connection right now.', 'Inget nät just nu.']), PAL.rod0); },
   topp: () => G.topp,
   vaxlaMusik: () => { ljud.vaxlaMusik(); }, vaxlaLjud: () => ljud.vaxlaLjud(),
