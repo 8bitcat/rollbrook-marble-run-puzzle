@@ -56,6 +56,33 @@ export const PLAN = [
     delar: ['r', 'v', 'o', 'x', 'm', 'S'], hinkar: [2, i < 7 ? 2 : 3], blandat: i % 2 === 1, farger: [2, i < 5 ? 3 : 4], kulor: [2, 4],
     par: [3 + (i >= 6 ? 1 : 0), 4 + (i >= 10 ? 1 : 0)], stenar: [2, 4 + (i >> 2)], fast: i % 4 === 3 ? ['tunnel'] : i % 5 === 2 ? ['sluss'] : [],
   })),
+  // Våning 4: Hisshuset – kulhissen (h/H) lyfter kulan två rader (rapporten s1)
+  F({ delar: ['r', 'h'], ny: ['h'], par: [1, 2], stenar: [0, 1] }),
+  F({ delar: ['r', 'v', 'h'], ny: ['h'], par: [2, 2], stenar: [1, 1] }),
+  F({ delar: ['r', 'h', 'o'], ny: ['h'], hinkar: [2, 2], farger: [2, 2], par: [2, 3], stenar: [1, 2] }),
+  ...Array.from({ length: 12 }, (_, i) => F({
+    delar: ['r', 'v', 'o', 'x', 'm', 'S', 'h'].slice(0, 4 + (i % 4)).concat(i % 4 >= 3 ? [] : ['h']), ny: i % 3 === 2 ? undefined : ['h'],
+    hinkar: [2, i < 6 ? 2 : 3], blandat: i % 2 === 1, farger: [2, i < 4 ? 3 : 4], kulor: [2, 4],
+    par: [3 + (i >= 6 ? 1 : 0), 4 + (i >= 8 ? 1 : 0)], stenar: [1, 3 + (i >> 2)],
+  })),
+  // Våning 5: Tunnelkällaren – tunneln spelaren lägger (u in, U ut), ofta förbi stenar
+  F({ delar: ['r', 'u'], ny: ['u'], par: [2, 2], stenar: [1, 2] }),
+  F({ delar: ['r', 'v', 'u'], ny: ['u'], par: [2, 3], stenar: [2, 3] }),
+  F({ delar: ['r', 'o', 'u'], ny: ['u'], hinkar: [2, 2], farger: [2, 2], par: [2, 3], stenar: [2, 3] }),
+  ...Array.from({ length: 12 }, (_, i) => F({
+    delar: ['r', 'v', 'o', 'x', 'h', 'S', 'm'].slice(0, 3 + (i % 5)).concat(['u']), ny: i % 3 === 2 ? undefined : ['u'],
+    hinkar: [2, i < 6 ? 2 : 3], blandat: i % 2 === 0, farger: [2, i < 4 ? 3 : 4], kulor: [2, 4],
+    par: [3 + (i >= 5 ? 1 : 0), 4 + (i >= 8 ? 1 : 0)], stenar: [2, 4 + (i >> 2)], fast: i % 5 === 4 ? ['tunnel'] : [],
+  })),
+  // Våning 6: Kvarnhjulets topp – kugghjulsrännan (k/K) som vänds var 1,4 s, och allt det andra
+  F({ delar: ['r', 'k'], ny: ['k'], kulor: [3, 4], par: [1, 2], stenar: [0, 1] }),
+  F({ delar: ['r', 'v', 'k'], ny: ['k'], kulor: [3, 4], par: [2, 2], stenar: [1, 2] }),
+  F({ delar: ['r', 'k', 'o'], ny: ['k'], hinkar: [2, 2], farger: [2, 2], kulor: [3, 4], par: [2, 3], stenar: [1, 2] }),
+  ...Array.from({ length: 12 }, (_, i) => F({
+    delar: ['r', 'v', 'o', 'x', 'm', 'S', 'h', 'u'].slice(0, 3 + (i % 6)).concat(['k']), ny: i % 3 === 2 ? undefined : ['k'],
+    hinkar: [2, i < 5 ? 2 : 3], blandat: i % 2 === 1, farger: [2, i < 3 ? 3 : 4], kulor: [2, 4],
+    par: [3 + (i >= 4 ? 1 : 0), 4 + (i >= 7 ? 1 : 0)], stenar: [2, 4 + (i >> 2)],
+  })),
 ];
 // dagens bana: en egen hög, blandade delar, par 2–4
 const DAGENS = Array.from({ length: 60 }, (_, i) => F({
@@ -73,7 +100,13 @@ function rng(fro) {
   return f;
 }
 const FARG = ['R', 'B', 'G', 'Y'];
-const typAv = (t) => ({ r: 'ramp', l: 'ramp', v: 'tratt', o: 'studs', x: 'vaxel', X: 'vaxel', m: 'magnet', n: 'magnet', R: 'sluss', B: 'sluss', G: 'sluss', Y: 'sluss' }[t]);
+const typAv = (t) => ({ r: 'ramp', l: 'ramp', v: 'tratt', o: 'studs', x: 'vaxel', X: 'vaxel', m: 'magnet', n: 'magnet', h: 'hiss', H: 'hiss', u: 'tunnel', U: 'tunnel', k: 'kugg', K: 'kugg', R: 'sluss', B: 'sluss', G: 'sluss', Y: 'sluss' }[t]);
+// lösningen har den nya delen (växel/magnet/sluss/hiss/kugge i båda riktningar, tunneln som ett helt par)
+const harNy = (los, ny) => ny.some((t) => ({
+  x: () => los.some((d) => d.t === 'x' || d.t === 'X'), m: () => los.some((d) => d.t === 'm' || d.t === 'n'),
+  S: () => los.some((d) => 'RBGY'.includes(d.t)), h: () => los.some((d) => d.t === 'h' || d.t === 'H'),
+  k: () => los.some((d) => d.t === 'k' || d.t === 'K'), u: () => los.some((d) => d.t === 'u') && los.some((d) => d.t === 'U'),
+}[t] || (() => los.some((d) => d.t === t)))());
 
 function forsok(cfg, R) {
   const karta = Array.from({ length: RAD }, () => Array(KOL).fill('.'));
@@ -110,6 +143,8 @@ function forsok(cfg, R) {
     if (t === 'x') t = R.val(['x', 'X']);
     if (t === 'm') t = R.val(['m', 'n']);
     if (t === 'S') t = R.val(farger);
+    if (t === 'h') t = R.val(['h', 'H']);
+    if (t === 'k') t = R.val(['k', 'K']);
     // nära kulornas väg: under en hink eller nära en tidigare del
     let k, r, ok = false;
     for (let j = 0; j < 30 && !ok; j++) {
@@ -119,6 +154,13 @@ function forsok(cfg, R) {
     }
     if (!ok) return null;
     delar.push({ t, k, r });
+    // tunneln läggs som ett par: utgången någon annanstans på tavlan, oftast längre ner
+    if (t === 'u') {
+      let ut = null;
+      for (let j = 0; j < 40 && !ut; j++) { const kk = R.int(0, 7), rr = R.int(R() < 0.8 ? Math.min(10, r + 1) : 1, 10); if (ledig(kk, rr)) ut = { t: 'U', k: kk, r: rr }; }
+      if (!ut) return null;
+      delar.push(ut); i++;
+    }
   }
   // kopparna under hela tavlan
   const prov = karta.map((rad) => rad.join(''));
@@ -143,13 +185,15 @@ function forsok(cfg, R) {
     for (let i = 0; i < los.length; i++) { const f = los.filter((_, j) => j !== i); if (klarar(f)) { los = f; byt = true; break; } }
   }
   if (los.length < cfg.par[0] || los.length > cfg.par[1]) return null;
-  if (cfg.ny && !los.some((d) => cfg.ny.includes(d.t) || (cfg.ny.includes('x') && d.t === 'X') || (cfg.ny.includes('m') && d.t === 'n') || (cfg.ny.includes('S') && 'RBGY'.includes(d.t)))) return null;
+  if (cfg.ny && !harNy(los, cfg.ny)) return null;
+  // en ensam tunnelhalva gör ingenting: lösningen ska ha hela par
+  if (los.filter((d) => d.t === 'u').length !== los.filter((d) => d.t === 'U').length) return null;
   // banan får inte bli för lätt: en enda del någonstans ska inte räcka när par är 3 eller mer (stickprov)
   // lådan: lösningens delar + extra
   const lada = {};
   const tl = (t) => ('RBGY'.includes(t) ? 'S' + t : typAv(t));
   for (const d of los) lada[tl(d.t)] = (lada[tl(d.t)] || 0) + 1;
-  for (let i = 0; i < cfg.extra; i++) { let t = R.val(cfg.delar); if (t === 'S') t = R.val(farger); lada[tl(t)] = (lada[tl(t)] || 0) + 1; }
+  for (let i = 0; i < cfg.extra; i++) { let t = R.val(cfg.delar); if (t === 'S') t = R.val(farger); if (t === 'u') continue; lada[tl(t)] = (lada[tl(t)] || 0) + 1; }
   return { karta: bana.karta, kulor, lada, par: los.length, losning: los.map((d) => [d.t, d.k, d.r]) };
 }
 

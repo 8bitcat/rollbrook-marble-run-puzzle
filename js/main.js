@@ -49,11 +49,11 @@ function spela(nr) {
   startaBana(nr);
   if (G.var !== 'spel') G.overgang = performance.now();
   G.var = 'spel';
-  ljud.musik(Math.floor(nr / PER_VANING) === 1 ? 'loftet' : Math.floor(nr / PER_VANING) === 2 ? 'stenen' : 'bygga');
+  ljud.musik(['bygga', 'loftet', 'stenen'][Math.floor(nr / PER_VANING) % 3]);
   // en ny sorts del: en ruta som visar den första gången
   for (const [typ, fran] of Object.entries(NY_DEL)) if (nr === fran && !S.sett['ny_' + typ]) {
     S.sett['ny_' + typ] = true; spara();
-    const visas = typ === 'sluss' ? 'SR' : typ === 'tunnel' ? null : typ;
+    const visas = typ === 'sluss' ? 'SR' : typ === 'tunnel' ? null : typ === 'deltunnel' ? 'tunnel' : typ;
     if (visas) visa('nydel', { typ: Object.keys(BANOR[nr].lada).find((k) => k === visas || (visas === 'SR' && k[0] === 'S')) || visas });
     else visa('info', { titel: T(['Tunnels', 'Tunnlar']), text: T(['A marble that rolls into a tunnel pops out of the tunnel with the same colour flag further down.', 'En kula som rullar in i en tunnel kommer ut ur tunneln med samma färgflagga längre ner.']) });
   }
@@ -88,6 +88,9 @@ function verkstadBana(kompis = null) {
   if (k >= NY_DEL.studs) lada.studs = 3;
   if (k >= NY_DEL.vaxel) lada.vaxel = 2;
   if (k >= NY_DEL.magnet) lada.magnet = 2;
+  if (k >= NY_DEL.hiss) lada.hiss = 2;
+  if (k >= NY_DEL.deltunnel) lada.tunnel = 2;
+  if (k >= NY_DEL.kugg) lada.kugg = 2;
   return { karta, kulor, lada, par: 99, losning: [] };
 }
 function verkstad(kompis = null) {

@@ -10,7 +10,11 @@
 //   m  magnetränna åt höger     n  magnetränna åt vänster
 //   t  tunnel in (paras i ordning med T)        T    tunnel ut
 //   R B G Y  på rad 11: kopp i färgen · på andra rader: färgsluss (bara den färgen faller igenom)
-// Delar spelaren lägger ut har samma tecken (ränna, tratt, studs, växel, magnet, sluss) och ligger i bana.lada.
+//   h  hiss som släpper ut åt höger  H  hiss åt vänster   (våning 4: lyfter kulan två rader och släpper den åt sidan)
+//   u  tunnel in som spelaren lägger U  tunnel ut          (våning 5: paras i den ordning de lades ut)
+//   k  kugghjulsränna, börjar åt höger  K  börjar åt vänster (våning 6: vänds av sig själv var 1,4 s)
+// Delar spelaren lägger ut har samma tecken (ränna, tratt, studs, växel, magnet, sluss, hiss, tunnel, kugghjul)
+// och ligger i bana.lada.
 
 export const KOL = 8, RAD = 12, C = 24, BW = KOL * C, BH = RAD * C;
 export const R_KULA = 4;
@@ -22,11 +26,22 @@ export const STEG_PER_S = 120;
 export const SLAPP_S = 0.7;              // en kula var 0,7 s ur varje hink
 export const MAX_S = 30;                 // längsta körningen
 
-export const ROTERBAR = { r: 'l', l: 'r', x: 'X', X: 'x', m: 'n', n: 'm' };
+export const ROTERBAR = { r: 'l', l: 'r', x: 'X', X: 'x', m: 'n', n: 'm', h: 'H', H: 'h', u: 'U', U: 'u', k: 'K', K: 'k' };
+export const HISS_RADER = 2;             // hissen lyfter kulan två rader
+export const KUGG_S = 1.4;               // kugghjulsrännan vänds var 1,4 s (två släpptider)
+const HISS_FART = 1.2, KUGG_VINKEL = 0.46, KUGG_STEG = 14;
 export const DELNAMN = {
   r: 'ramp', l: 'ramp', v: 'tratt', o: 'studs', x: 'vaxel', X: 'vaxel', m: 'magnet', n: 'magnet',
-  R: 'sluss', B: 'sluss', G: 'sluss', Y: 'sluss',
+  R: 'sluss', B: 'sluss', G: 'sluss', Y: 'sluss', h: 'hiss', H: 'hiss', u: 'tunnel', U: 'tunnel', k: 'kugg', K: 'kugg',
 };
+
+// tunnlarna: kartans t/T i ordning, sedan spelarens u/U i den ordning de lades ut
+export function allaTunnlar(bana, delar = []) {
+  const fasta = tolka(bana).tunnlar;
+  const ins = delar.filter((d) => d.t === 'u'), uts = delar.filter((d) => d.t === 'U');
+  const egna = ins.map((a, i) => ({ in: { k: a.k, r: a.r }, ut: uts[i] ? { k: uts[i].k, r: uts[i].r } : null, egen: true })).filter((p) => p.ut);
+  return [...fasta, ...egna];
+}
 
 // tolkar kartan till en lista med fasta saker
 export function tolka(bana) {
@@ -59,7 +74,7 @@ export function nyVarld(M, bana, delar) {
   const { Engine, Bodies, Composite, Body, Events } = M;
   const engine = Engine.create({ positionIterations: 10, velocityIterations: 8, enableSleeping: false });
   engine.gravity.y = 1; engine.gravity.scale = 0.0011;
-  const V = { M, engine, bana, kulor: [], vaxlar: [], magneter: [], tunnlar: [], koppar: [], tid: 0, steg: 0, klar: false, hinkar: [], handelser: [] };
+  const V = { M, engine, bana, kulor: [], vaxlar: [], magneter: [], tunnlar: [], koppar: [], hissar: [], kuggar: [], lyft: [], tid: 0, steg: 0, klar: false, hinkar: [], handelser: [] };
   const lagg = (b) => { Composite.add(engine.world, b); return b; };
   const statisk = { isStatic: true, friction: 0.02, frictionStatic: 0.01, restitution: 0.15, collisionFilter: { category: KAT_FAST, mask: 0xffff } };
   const planka = (x1, y1, x2, y2, tj = 3, o = {}) => {
@@ -71,7 +86,8 @@ export function nyVarld(M, bana, delar) {
   lagg(Bodies.rectangle(-6, BH / 2, 12, BH * 2, statisk));
   lagg(Bodies.rectangle(BW + 6, BH / 2, 12, BH * 2, statisk));
 
-  const { fast, hinkar, koppar, tunnlar } = tolka(bana);
+  const { fast, hinkar, koppar } = tolka(bana);
+  const tunnlar = allaTunnlar(bana, delar || []);
   const alla = [...fast, ...(delar || []).map((d) => ({ ...d, fast: false }))];
   // rännor bredvid varandra i samma rad och åt samma håll blir en enda lång ränna (y+3 → y+21 över hela längden)
   const ramp = new Map();
@@ -126,6 +142,22 @@ export function nyVarld(M, bana, delar) {
         lagg(planka(x - 1, y + 9, x + C + 1, y + 16, 3, { collisionFilter: { category: KAT_SLUSS, mask }, friction: 0.01 }));
         break;
       }
+      case 'h': case 'H': {
+        // hissen: en sensor i rutan fångar kulan, som lyfts HISS_RADER rader och släpps ut åt sidan (steg())
+        const s = lagg(Bodies.rectangle(x + C / 2, y + 13, C - 8, 18, { isStatic: true, isSensor: true, collisionFilter: { category: KAT_SENSOR, mask: 0xffff } }));
+        V.hissar.push({ d, sensor: s, hoger: d.t === 'h', k: d.k, r: d.r, x: x + C / 2, mal: Math.max(1, d.r - HISS_RADER) * C + 8 });
+        break;
+      }
+      case 'k': case 'K': {
+        // kugghjulsrännan: en planka som vänds runt mitten av sig själv var KUGG_S sekund
+        const hoger = d.t === 'k';
+        const p = planka(x + 2, y + 12, x + C - 2, y + 12, 3);
+        Body.setAngle(p, hoger ? KUGG_VINKEL : -KUGG_VINKEL);
+        Body.setPosition(p, { x: x + C / 2, y: y + 13 });
+        lagg(p);
+        V.kuggar.push({ d, plank: p, start: hoger, hoger, vinkel: hoger ? KUGG_VINKEL : -KUGG_VINKEL, k: d.k, r: d.r });
+        break;
+      }
       default: break;
     }
   }
@@ -156,6 +188,12 @@ export function nyVarld(M, bana, delar) {
       const annan = kula === a ? b : a;
       for (const v of V.vaxlar) if (annan === v.sensor) v.inne.add(kula.id);
       for (const m of V.magneter) if (annan === m.sensor) { Body.setVelocity(kula, { x: m.hoger ? 3.2 : -3.2, y: -0.4 }); V.handelser.push(['magnet', kula.plugin.k]); }
+      for (const h of V.hissar) if (annan === h.sensor && !kula.plugin.hiss?.includes(h)) {
+        (kula.plugin.hiss || (kula.plugin.hiss = [])).push(h);   // en hiss lyfter samma kula en gång (ingen evig loop)
+        kula.collisionFilter.mask = 0;
+        V.lyft.push({ kula, h });
+        V.handelser.push(['hiss', kula.plugin.k]);
+      }
       for (const t of V.tunnlar) if (annan === t.sensor) {
         Body.setPosition(kula, { x: t.ut.k * C + C / 2, y: t.ut.r * C + C / 2 + 2 });
         Body.setVelocity(kula, { x: 0, y: 0.6 });
@@ -205,7 +243,28 @@ export function steg(V) {
   if (V.klar) return;
   V.tid += 1 / STEG_PER_S; V.steg++;
   for (const h of V.hinkar) if (!h.slappt && V.tid >= h.t) { h.slappt = true; slapp(V, h); }
+  // kugghjulsrännorna: läget följer klockan, och plankan vrids mjukt över KUGG_STEG steg
+  for (const q of V.kuggar) {
+    const hoger = Math.floor(V.tid / KUGG_S) % 2 === 0 ? q.start : !q.start;
+    if (hoger !== q.hoger) { q.hoger = hoger; V.handelser.push(['kugg', -1]); }
+    const mal = hoger ? KUGG_VINKEL : -KUGG_VINKEL;
+    if (q.vinkel !== mal) {
+      const d = (2 * KUGG_VINKEL) / KUGG_STEG;
+      q.vinkel = Math.abs(mal - q.vinkel) <= d ? mal : q.vinkel + Math.sign(mal - q.vinkel) * d;
+      V.M.Body.setAngle(q.plank, q.vinkel);
+    }
+  }
   V.M.Engine.update(V.engine, DT);
+  // hissarna: kulan åker rakt upp och släpps ut åt sidan när den är framme
+  for (let i = V.lyft.length - 1; i >= 0; i--) {
+    const { kula, h } = V.lyft[i];
+    const y = kula.position.y - HISS_FART;
+    if (y > h.mal) { V.M.Body.setPosition(kula, { x: h.x, y }); V.M.Body.setVelocity(kula, { x: 0, y: 0 }); continue; }
+    V.M.Body.setPosition(kula, { x: h.x + (h.hoger ? 9 : -9), y: h.mal });
+    V.M.Body.setVelocity(kula, { x: h.hoger ? 1.5 : -1.5, y: 0 });
+    kula.collisionFilter.mask = 0xffff;
+    V.lyft.splice(i, 1);
+  }
   let alla = V.hinkar.every((h) => h.slappt);
   for (const k of V.kulor) {
     if (k.ute) continue;
@@ -220,7 +279,7 @@ export function steg(V) {
     const c = V.koppar.find((c) => p.x > c.x0 - 1 && p.x < c.x1 + 1 && p.y > c.y0 && p.y < c.y1 + 2);
     if (c && k.kopp !== c) V.handelser.push(['kopp', k.k, c.farg === k.farg, c.k]);
     k.kopp = c || null;
-    if (k.still < 50) alla = false;
+    if (k.still < 50 || V.lyft.some((l) => l.kula === k.b)) alla = false;
   }
   if (alla || V.tid >= MAX_S) V.klar = true;
 }
@@ -248,7 +307,7 @@ export function korHela(M, bana, delar, o = {}) {
 
 // spegelvänd bana (dagens bana på udda dagar)
 export function spegla(bana) {
-  const byt = { r: 'l', l: 'r', x: 'X', X: 'x', m: 'n', n: 'm' };
+  const byt = { r: 'l', l: 'r', x: 'X', X: 'x', m: 'n', n: 'm', h: 'H', H: 'h', k: 'K', K: 'k' };
   const karta = bana.karta.map((rad) => [...rad.padEnd(KOL, '.')].reverse().map((t) => byt[t] || t).join(''));
   const losning = (bana.losning || []).map(([t, k, r]) => [byt[t] || t, KOL - 1 - k, r]);
   return { ...bana, karta, losning, speglad: true };

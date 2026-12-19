@@ -37,12 +37,14 @@ export const ladTyper = () => LADORDNING.filter((t) => ladan()[t]);
 export const kvar = (typ) => (ladan()[typ] || 0) - SP.delar.filter((d) => TECKEN_TYP[d.t] === typ).length;
 export const delPa = (k, r) => SP.delar.findIndex((d) => d.k === k && d.r === r);
 export const ledig = (k, r, utom = -1) => !upptagen(SP.bana, k, r) && SP.delar.every((d, i) => i === utom || d.k !== k || d.r !== r);
-const forstaTecken = { ramp: 'r', tratt: 'v', studs: 'o', vaxel: 'x', magnet: 'm', SR: 'R', SB: 'B', SG: 'G', SY: 'Y' };
+export const forstaTecken = { ramp: 'r', tratt: 'v', studs: 'o', vaxel: 'x', magnet: 'm', hiss: 'h', tunnel: 'u', kugg: 'k', SR: 'R', SB: 'B', SG: 'G', SY: 'Y' };
 
+// den andra tunneln man lägger blir en utgång (den första en ingång), så att ett par fungerar direkt
+export const nastaTecken = (typ) => typ === 'tunnel' && SP.delar.filter((d) => d.t === 'u').length > SP.delar.filter((d) => d.t === 'U').length ? 'U' : forstaTecken[typ];
 export function lagg(typ, k, r, t) {
   if (SP.laget !== 'bygg' || kvar(typ) <= 0 || !ledig(k, r)) return false;
   minns();
-  SP.delar.push({ t: t || forstaTecken[typ], k, r });
+  SP.delar.push({ t: t || nastaTecken(typ), k, r });
   rensaSpar(); sparaUtlagt(); vid('lagd', { typ, k, r });
   return true;
 }
@@ -155,4 +157,5 @@ export function uppdatera(dt) {
 export const ritning = (delar = SP.delar) => delar.map(({ t, k, r }) => t + k + ',' + r).sort().join(';');
 export const kulor = () => SP.V?.kulor || [];
 export const vaxlar = () => SP.V?.vaxlar || [];
+export const kuggar = () => SP.V?.kuggar || [];
 export { KOL, RAD };

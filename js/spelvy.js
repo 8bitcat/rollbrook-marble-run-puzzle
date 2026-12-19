@@ -2,8 +2,8 @@
 // tryck på en utlagd del för att vända den, dra den för att flytta den, eller dra ut den ur tavlan för att ta bort den.
 import { g, V, PAL, rect, px, panel, knapp, zon, skriv, textW, pek, prick, stycke } from './skarm.js';
 import * as RT from './ritning.js';
-import { C, BW, BH, KOL, RAD, tolka, ROTERBAR } from './fysik.js';
-import { SP, ladTyper, kvar, delPa, ledig, lagg, flytta, taBort, rotera, kulor, vaxlar } from './spel.js';
+import { C, BW, BH, KOL, RAD, tolka, ROTERBAR, allaTunnlar, HISS_RADER } from './fysik.js';
+import { SP, ladTyper, kvar, delPa, ledig, lagg, flytta, taBort, rotera, kulor, vaxlar, kuggar, nastaTecken } from './spel.js';
 import { TECKEN_TYP, DELAR, PER_VANING, VANINGAR } from './data.js';
 import { S, harLedtrad, obegransat } from './lager.js';
 import { T, tal } from './sprak.js';
@@ -108,6 +108,12 @@ function delBild(t, spoke = false) {
     case 'R': case 'B': case 'G': case 'Y': return RT.sluss(t, spoke);
     case 'r': return RT.ranna(1, true, spoke);
     case 'l': return RT.ranna(1, false, spoke);
+    case 'h': return RT.hiss(true, spoke);
+    case 'H': return RT.hiss(false, spoke);
+    case 'u': return RT.deltunnel(false, -1, spoke);
+    case 'U': return RT.deltunnel(true, -1, spoke);
+    case 'k': return RT.kuggRanna(3, spoke);
+    case 'K': return RT.kuggRanna(-3, spoke);
     default: return null;
   }
 }
@@ -182,14 +188,30 @@ export function ritaSpel(t) {
   // utlagda delar (den man drar ritas vid fingret)
   const utlagda = SP.delar.filter((_, i) => !(DR.aktiv && DR.flyttad && i === DR.i));
   ritaRannor(utlagda, false);
+  // hissarnas schakt: två skenor upp till raden där kulan släpps, med en liten avsats åt utgångens håll
+  for (const d of [...fast, ...utlagda]) if (d.t === 'h' || d.t === 'H') {
+    const { x, y } = cellXY(d.k, d.r), top = cellXY(d.k, Math.max(1, d.r - HISS_RADER)).y + 4;
+    for (const sx of [x + 4, x + 20]) { rect(sx, top, 2, y - top + 2, PAL.tra3); rect(sx, top, 1, y - top + 2, PAL.tra2); }
+    const ax = d.t === 'h' ? x + 20 : x - 2;
+    rect(ax, top + 6, 8, 2, PAL.tra3); rect(ax, top + 6, 8, 1, PAL.tra1);
+  }
   const korVax = new Map();
   for (const v of vaxlar()) korVax.set(v.k * 100 + v.r, v.hoger);
+  // kugghjulsrännorna under körningen: plankans vinkel i sju steg och kugghjulet som snurrar
+  const korKugg = new Map();
+  for (const q of kuggar()) korKugg.set(q.k * 100 + q.r, Math.round(q.vinkel / 0.46 * 3));
+  // spelarens tunnlar: ett par har samma färgflagga som kartans tunnlar, en ensam tunnel är grå
+  const tpar = allaTunnlar(SP.bana, utlagda), fastaT = tpar.filter((p) => !p.egen).length;
+  const tnr = new Map();
+  tpar.forEach((p, i) => { if (p.egen) { tnr.set(p.in.k * 100 + p.in.r, i); tnr.set(p.ut.k * 100 + p.ut.r, i); } });
   for (const d of [...fast, ...utlagda]) {
     if (d.t === '#' || d.t === 'r' || d.t === 'l') continue;
     const { x, y } = cellXY(d.k, d.r);
     let b = delBild(d.t);
     if ((d.t === 'x' || d.t === 'X') && korVax.has(d.k * 100 + d.r)) b = RT.vaxel(korVax.get(d.k * 100 + d.r));
     if (d.t === 'o') { const st = studsTid.get(d.k * 100 + d.r); if (st && performance.now() - st < 120) b = RT.studs(false, 1); }
+    if ((d.t === 'k' || d.t === 'K') && korKugg.has(d.k * 100 + d.r)) b = RT.kuggRanna(korKugg.get(d.k * 100 + d.r), false, Math.floor(t * 6));
+    if ((d.t === 'u' || d.t === 'U') && tnr.has(d.k * 100 + d.r)) b = RT.deltunnel(d.t === 'U', tnr.get(d.k * 100 + d.r));
     if (b) g.drawImage(b, x - 1, y - 1 - snappLyft(d.k, d.r));
   }
   ritaDamm();
@@ -212,7 +234,7 @@ export function ritaSpel(t) {
   // utlagda ledtrådsdelar får en liten glödlampa
   for (const d of utlagda) if (d.hjalp) { const { x, y } = cellXY(d.k, d.r); rect(x + C - 4, y + 1, 3, 3, PAL.gul1); px(x + C - 4, y + 1, PAL.vit); }
   // tunnlar
-  tunnlar.forEach((p, i) => { let c = cellXY(p.in.k, p.in.r); g.drawImage(RT.tunnel(false, i), c.x, c.y); c = cellXY(p.ut.k, p.ut.r); g.drawImage(RT.tunnel(true, i), c.x, c.y); });
+  tunnlar.slice(0, fastaT).forEach((p, i) => { let c = cellXY(p.in.k, p.in.r); g.drawImage(RT.tunnel(false, i), c.x, c.y); c = cellXY(p.ut.k, p.ut.r); g.drawImage(RT.tunnel(true, i), c.x, c.y); });
   // koppar
   for (const c of koppar) {
     const { x, y } = cellXY(c.k, c.r);
@@ -245,7 +267,7 @@ export function ritaSpel(t) {
   g.restore();
   // delen man drar
   if (DR.aktiv && DR.flyttad) {
-    const t0 = DR.i >= 0 ? SP.delar[DR.i]?.t : ({ ramp: 'r', tratt: 'v', studs: 'o', vaxel: 'x', magnet: 'm', SR: 'R', SB: 'B', SG: 'G', SY: 'Y' }[DR.typ]);
+    const t0 = DR.i >= 0 ? SP.delar[DR.i]?.t : nastaTecken(DR.typ);
     const b = delBild(t0);
     if (b) { g.globalAlpha = 0.85; g.drawImage(b, Math.round(DR.x - 13), Math.round(DR.y - 20)); g.globalAlpha = 1; }
   }

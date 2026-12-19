@@ -11,21 +11,28 @@ export const DELAR = {
   SR: { tecken: ['R'], namn: ['Red gate', 'Röd sluss'], text: ['Only red marbles fall through. The rest roll off to the right.', 'Bara röda kulor faller igenom. De andra rullar av åt höger.'] },
   SB: { tecken: ['B'], namn: ['Blue gate', 'Blå sluss'], text: ['Only blue marbles fall through. The rest roll off to the right.', 'Bara blå kulor faller igenom. De andra rullar av åt höger.'] },
   SG: { tecken: ['G'], namn: ['Green gate', 'Grön sluss'], text: ['Only green marbles fall through. The rest roll off to the right.', 'Bara gröna kulor faller igenom. De andra rullar av åt höger.'] },
+  hiss: { tecken: ['h', 'H'], namn: ['Marble lift', 'Kulhiss'], text: ['Catches a marble, lifts it two rows and lets it out at the top. Tap it to pick the side.', 'Fångar en kula, lyfter den två rader och släpper ut den högst upp. Tryck för att välja sida.'] },
+  tunnel: { tecken: ['u', 'U'], namn: ['Tunnel', 'Tunnel'], text: ['Lay two: one in, one out. A marble that rolls in pops out of the other. Tap one to swap in and out.', 'Lägg två: en in och en ut. En kula som rullar in kommer ut ur den andra. Tryck för att byta in och ut.'] },
+  kugg: { tecken: ['k', 'K'], namn: ['Gear chute', 'Kugghjulsränna'], text: ['A cog tips the chute the other way every 1.4 seconds. Tap it to pick the first side.', 'Ett kugghjul vänder rännan åt andra hållet var 1,4 sekund. Tryck för att välja första sidan.'] },
   SY: { tecken: ['Y'], namn: ['Yellow gate', 'Gul sluss'], text: ['Only yellow marbles fall through. The rest roll off to the right.', 'Bara gula kulor faller igenom. De andra rullar av åt höger.'] },
 };
-export const LADORDNING = ['ramp', 'tratt', 'studs', 'vaxel', 'magnet', 'SR', 'SB', 'SG', 'SY'];
-export const TECKEN_TYP = { r: 'ramp', l: 'ramp', v: 'tratt', o: 'studs', x: 'vaxel', X: 'vaxel', m: 'magnet', n: 'magnet', R: 'SR', B: 'SB', G: 'SG', Y: 'SY' };
+export const LADORDNING = ['ramp', 'tratt', 'studs', 'vaxel', 'magnet', 'hiss', 'tunnel', 'kugg', 'SR', 'SB', 'SG', 'SY'];
+export const TECKEN_TYP = { r: 'ramp', l: 'ramp', v: 'tratt', o: 'studs', x: 'vaxel', X: 'vaxel', m: 'magnet', n: 'magnet', h: 'hiss', H: 'hiss', u: 'tunnel', U: 'tunnel', k: 'kugg', K: 'kugg', R: 'SR', B: 'SB', G: 'SG', Y: 'SY' };
 // första gången en ny del dyker upp i lådan visas den här rutan
-export const NY_DEL = { tratt: 3, studs: 6, vaxel: 15, sluss: 18, magnet: 23, tunnel: 25 };
+// (tunnel = kartans fasta tunnlar på våning 2; deltunnel = tunneln spelaren själv lägger på våning 5)
+export const NY_DEL = { tratt: 3, studs: 6, vaxel: 15, sluss: 18, magnet: 23, tunnel: 25, hiss: 45, deltunnel: 60, kugg: 75 };
 
-// kvarnens våningar: 15 banor var. Våning 4–6 byggs i kommande uppdateringar.
+// kvarnens våningar: 15 banor var. Våning 4–6 (rapporten s1) har en ny del var: hissen, tunneln och kugghjulet.
 export const PER_VANING = 15;
 export const VANINGAR = [
   { namn: ['The Wheel House', 'Hjulhuset'], text: ['Chutes, funnels and bumpers get the water wheel turning.', 'Rännor, trattar och studsar får vattenhjulet att snurra.'], farg: 'tra' },
   { namn: ['The Sorting Loft', 'Sorteringsloftet'], text: ['Switches, colour gates, magnet chutes and tunnels.', 'Växlar, färgslussar, magnetrännor och tunnlar.'], farg: 'bla' },
   { namn: ['The Millstone Floor', 'Kvarnstensvåningen'], text: ['Everything at once, with more colours and more stones.', 'Allt på en gång, med fler färger och fler stenar.'], farg: 'rod' },
+  { namn: ['The Lift House', 'Hisshuset'], text: ['Marble lifts carry marbles back up the board.', 'Kulhissar bär kulorna upp på tavlan igen.'], farg: 'gron' },
+  { namn: ['The Tunnel Cellar', 'Tunnelkällaren'], text: ['Lay your own tunnels under the stones.', 'Lägg egna tunnlar under stenarna.'], farg: 'bla' },
+  { namn: ['The Wheel Top', 'Kvarnhjulets topp'], text: ['Gear chutes tip back and forth while the marbles roll.', 'Kugghjulsrännor vickar fram och tillbaka medan kulorna rullar.'], farg: 'gul' },
 ];
-export const BYGGDA_VANINGAR = 3;
+export const BYGGDA_VANINGAR = 6;
 
 // glaskulornas utseenden (kulsamlingen). Färgen visar alltid vilken kopp kulan ska till; mönstret är utseendet.
 export const SKAL = {

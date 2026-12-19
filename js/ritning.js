@@ -192,6 +192,48 @@ export function sluss(f, spoke = false) {
     P.rect(1, 6, 2, 12, spoke ? R.rit[3] : R.jarn[2]); P.rect(23, 6, 2, 14, spoke ? R.rit[3] : R.jarn[2]);
   });
 }
+// kulhissen (våning 4): två stolpar, linan och en kopparskopa nere i rutan; pilen visar var kulan kommer ut
+export function hiss(hoger, spoke = false) {
+  return gor(`hiss${hoger}${spoke}`, 26, 26, (P) => {
+    const rp = spoke ? R.rit : R.tra, mp = spoke ? R.rit : R.koppar;
+    P.rect(4, 1, 2, 24, rp[3]); P.rect(4, 1, 1, 24, rp[1]);
+    P.rect(20, 1, 2, 24, rp[3]); P.rect(21, 1, 1, 24, rp[2]);
+    P.rect(12, 1, 1, 14, spoke ? R.rit[2] : R.jarn[2]);
+    // skopan
+    P.rect(7, 15, 12, 2, mp[1]); P.rect(8, 17, 10, 3, mp[2]); P.rect(9, 20, 8, 1, mp[3]); P.px(7, 15, mp[0]); P.px(8, 15, mp[0]);
+    // hjulet uppe
+    klot(P, 12, 3, 2, 2, spoke ? R.rit : R.jarn);
+    // pil åt sidan kulan släpps
+    const px = hoger ? 15 : 9, d = hoger ? 1 : -1;
+    for (let i = 0; i < 3; i++) { P.px(px + d * i, 7 + i, R.gul[1]); P.px(px + d * i, 11 - i, R.gul[1]); }
+  });
+}
+// tunneln spelaren lägger (våning 5): samma hål som kartans tunnlar men på en träplatta med kopparkant
+export function deltunnel(ut, nr, spoke = false) {
+  return gor(`deltunnel${ut}${nr}${spoke}`, 26, 26, (P) => {
+    const rp = spoke ? R.rit : R.koppar;
+    P.rect(3, 4, 20, 19, rp[2]); P.rect(3, 4, 20, 1, rp[0]); P.rect(3, 4, 1, 19, rp[1]); P.rect(22, 4, 1, 19, rp[3]); P.rect(3, 22, 20, 1, rp[3]);
+    P.ellips(13, 14, 6, 6, H('#2a1c1e'));
+    P.ellips(13, 14, 5, 5, H('#3a2a2a'));
+    const f = nr < 0 ? R.sten[1] : [R.gul[1], R.rod[1], R.bla[1], R.gron[1]][nr % 4];
+    P.rect(5, 6, 4, 3, f);
+    const pil = ut ? [[13, 16], [12, 15], [14, 15], [13, 17]] : [[13, 12], [12, 11], [14, 11], [13, 13]];
+    for (const [x, y] of pil) P.px(x, y, R.vit[0]);
+  });
+}
+// kugghjulsrännan (våning 6): en planka som vrids runt ett kugghjul. lage −3…3 = vinkeln i sju steg
+export function kuggRanna(lage, spoke = false, f = 0) {
+  return gor(`kugg${lage}${spoke}${f}`, 26, 26, (P) => {
+    const rp = spoke ? R.rit : R.tra, a = 0.46 * lage / 3, cx = 13, cy = 14, hl = 10.5;
+    const jp = spoke ? R.rit : R.jarn;
+    // kugghjulet bakom plankan
+    klot(P, cx, cy + 1, 5, 5, jp);
+    const t = [[0, -6], [6, 0], [0, 6], [-6, 0], [4, -4], [4, 4], [-4, 4], [-4, -4]];
+    for (let i = f % 2; i < 8; i += 2) P.rect(cx + t[i][0] - (t[i][0] > 0 ? 1 : 0), cy + 1 + t[i][1] - (t[i][1] > 0 ? 1 : 0), 2, 2, jp[2]);
+    planka(P, cx - Math.cos(a) * hl, cy - Math.sin(a) * hl, cx + Math.cos(a) * hl, cy + Math.sin(a) * hl, rp, 3);
+    klot(P, cx, cy + 1, 1, 1, spoke ? R.rit : R.koppar);
+  });
+}
 export function sten() {
   return gor('sten', 24, 24, (P) => {
     P.rect(0, 0, 24, 24, R.sten[2]);
@@ -435,6 +477,9 @@ export function delIkon(typ) {
     else if (typ === 'studs') klot(P, 9, 9, 5, 5, R.gummi);
     else if (typ === 'vaxel') { planka(P, 2, 6, 15, 12, R.tra, 3); klot(P, 9, 9, 1, 1, R.jarn); }
     else if (typ === 'magnet') { planka(P, 1, 12, 16, 12, R.jarn, 3); for (let x = 2; x < 16; x += 5) P.rect(x, 12, 2, 2, R.rod[1]); P.px(12, 6, R.gul[1]); P.px(13, 7, R.gul[1]); P.px(12, 8, R.gul[1]); }
+    else if (typ === 'hiss') { P.rect(2, 1, 2, 16, R.tra[3]); P.rect(14, 1, 2, 16, R.tra[3]); P.rect(8, 1, 1, 9, R.jarn[2]); P.rect(5, 10, 8, 2, R.koppar[1]); P.rect(6, 12, 6, 3, R.koppar[2]); P.px(11, 4, R.gul[1]); P.px(12, 5, R.gul[1]); P.px(11, 6, R.gul[1]); }
+    else if (typ === 'tunnel') { P.rect(1, 2, 16, 15, R.koppar[2]); P.rect(1, 2, 16, 1, R.koppar[0]); P.ellips(9, 10, 5, 5, H('#2a1c1e')); P.ellips(9, 10, 4, 4, H('#3a2a2a')); P.rect(3, 4, 3, 2, R.gul[1]); }
+    else if (typ === 'kugg') { klot(P, 9, 10, 5, 5, R.jarn); for (const [dx, dy] of [[0, -6], [6, 0], [0, 6], [-6, 0]]) P.rect(9 + dx - (dx > 0 ? 1 : 0), 10 + dy - (dy > 0 ? 1 : 0), 2, 2, R.jarn[2]); planka(P, 1, 6, 16, 12, R.tra, 3); }
     else if (typ[0] === 'S') { planka(P, 1, 7, 16, 11, KULRAMP[typ[1]], 3); P.rect(1, 4, 2, 9, R.jarn[2]); P.rect(15, 4, 2, 10, R.jarn[2]); }
   });
 }
