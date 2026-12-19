@@ -5,7 +5,8 @@ import { text, textW, wrap, LINE } from './font.js';
 
 // ===== färgerna =====
 // Ramperna går från ljust till mörkt. Accenterna: natt #23324a, salvia #7a9a6c, grädde #f4ecd8, tegel #d9583b och
-// ritningsblått #3f8ccf. Menyerna ser ut som ritningar på blått papper som är uppnålade på en björkvägg.
+// ritningsblått #3f8ccf (bara i ikonen och kulorna). Menyerna är varmt ritpapper med blyertsrutnät i en träram,
+// uppnålade på en björkvägg (Drömgården-stilen: pergament, brun kant, ljus överkant, mörk underkant).
 const ramp = (namn, ...toner) => Object.fromEntries(toner.map((t, i) => [namn + i, t]));
 export const PAL = {
   kontur: '#2a1c1e', ink: '#3a2622', ink2: '#5a3e30', skugga: 'rgba(30,26,20,0.30)',
@@ -13,7 +14,7 @@ export const PAL = {
   ...ramp('tra', '#e8b878', '#c98e52', '#a46a3a', '#7c4a2a', '#56321e'),
   ...ramp('bjork', '#f6e6c4', '#ead2a0', '#d8b880', '#b8945c', '#8c6a40'),
   ...ramp('pap', '#fff4dc', '#f4ecd8', '#e0c890', '#c8a468', '#9c7a48'),
-  ...ramp('rit', '#9cc8ec', '#5aa0dc', '#3f8ccf', '#2f6fae', '#24528a'), ritlinje: '#4f98d6',
+  ...ramp('rit', '#9cc8ec', '#5aa0dc', '#3f8ccf', '#2f6fae', '#24528a'), ritlinje: '#eadcbc', ritram: '#d8c49a',
   ...ramp('sten', '#d8d0c0', '#b0a898', '#8a8278', '#645e58', '#443e3c'),
   ...ramp('gul', '#fff0a0', '#f6d050', '#d8a030', '#a87020'),
   ...ramp('rod', '#ff9a84', '#e8604c', '#d9583b', '#8c2636'),
@@ -91,7 +92,7 @@ function ram(x, y, w, h, kant, fyll) { rect(x, y, w, h, kant); rect(x + 1, y + 1
 function nal(x, y) { rect(x, y, 3, 3, PAL.rod3); rect(x, y, 2, 2, PAL.rod1); px(x, y, PAL.rod0); }
 
 // ===== ark =====
-// 'rit' = blå ritning med rutnät, vit ram och nålar · 'pap' = gräddvitt pappersark · 'mork' = halvgenomskinlig natt
+// 'rit' = ritpapper i träram med blyertsrutnät och nålar · 'pap' = gräddvitt pappersark · 'mork' = halvgenomskinlig natt
 export function panel(x, y, w, h, typ = 'rit') {
   [x, y, w, h] = [x, y, w, h].map(Math.round);
   if (typ === 'mork') {
@@ -101,13 +102,15 @@ export function panel(x, y, w, h, typ = 'rit') {
   }
   alfa(0.3, () => rect(x + 2, y + 3, w, h, '#1e1a14'));
   if (typ === 'rit') {
-    ram(x, y, w, h, PAL.rit4, PAL.rit2);
-    for (let gx = x + 9; gx < x + w - 2; gx += 8) rect(gx, y + 2, 1, h - 4, PAL.ritlinje);
-    for (let gy = y + 9; gy < y + h - 2; gy += 8) rect(x + 2, gy, w - 4, 1, PAL.ritlinje);
-    rect(x + 1, y + 1, w - 2, 1, PAL.rit0); rect(x + 1, y + h - 2, w - 2, 1, PAL.rit3);
-    // ritningens vita ramstreck, fyra bildpunkter in
-    const [ix, iy, iw, ih] = [x + 4, y + 4, w - 8, h - 8];
-    rect(ix, iy, iw, 1, PAL.rit0); rect(ix, iy + ih - 1, iw, 1, PAL.rit0); rect(ix, iy, 1, ih, PAL.rit0); rect(ix + iw - 1, iy, 1, ih, PAL.rit0);
+    // ritpapper: pergament i träram, blyertsrutnät och en tunn ramlinje fyra bildpunkter in
+    ram(x, y, w, h, PAL.tra4, PAL.pap1);
+    rect(x + 1, y + 1, w - 2, 1, PAL.tra2); rect(x + 1, y + 1, 1, h - 2, PAL.tra2);
+    rect(x + 1, y + h - 2, w - 2, 1, PAL.tra3); rect(x + w - 2, y + 1, 1, h - 2, PAL.tra3);
+    for (let gx = x + 10; gx < x + w - 3; gx += 8) rect(gx, y + 3, 1, h - 6, PAL.ritlinje);
+    for (let gy = y + 10; gy < y + h - 3; gy += 8) rect(x + 3, gy, w - 6, 1, PAL.ritlinje);
+    rect(x + 2, y + 2, w - 4, 1, PAL.vit); rect(x + 2, y + h - 4, w - 4, 2, PAL.pap2);
+    const [ix, iy, iw, ih] = [x + 4, y + 5, w - 8, h - 10];
+    rect(ix, iy, iw, 1, PAL.ritram); rect(ix, iy + ih - 1, iw, 1, PAL.ritram); rect(ix, iy, 1, ih, PAL.ritram); rect(ix + iw - 1, iy, 1, ih, PAL.ritram);
   } else {
     ram(x, y, w, h, PAL.pap3, PAL.pap1);
     rect(x + 1, y + 1, w - 2, 1, PAL.vit); rect(x + 1, y + h - 3, w - 2, 2, PAL.pap2);

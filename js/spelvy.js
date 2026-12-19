@@ -199,8 +199,10 @@ function ritaHud(t) {
   const y = V.top + 3;
   knapp('meny', 6, y, 22, 18, '', () => vid('meny'), { farg: 'tra', ikon: RT.ikon('meny') });
   const titel = SP.dagens ? T(['Daily level', 'Dagens bana']) : T(['Level {0}', 'Bana {0}'], SP.nr + 1);
-  panel(V.W / 2 - 58, y - 1, 116, 20, 'pap');
-  skriv(titel, V.W / 2, y + 5, { align: 'c', color: PAL.ink });
+  // skylten fyller platsen mellan menyknappen och stjärnorna (fast bredd hamnade under stjärnorna på breda telefoner)
+  const px0 = 32, pw = Math.min(140, V.W - 70 - px0), pcx = px0 + pw / 2;
+  panel(px0, y - 1, pw, 20, 'pap');
+  skriv(titel, pcx, y + 5, { align: 'c', color: PAL.ink });
   // målet: tre stjärnor med högst «par» delar
   const par = SP.bana.par, delar = SP.delar.length;
   const n = delar <= par ? 3 : delar <= par + 2 ? 2 : 1;

@@ -1,7 +1,7 @@
 // Rollbrook – startskärmen: bävrarnas kvarn vid bäcken. Varje våning är en del av kvarnen; en klar våning lyser och
 // vattenhjulet snurrar fortare. Stora SPELA tar nästa bana direkt; gåvan, dagens bana, butiken och kulsamlingen
 // ligger ett tryck bort (grundregel 2).
-import { g, V, PAL, rect, px, panel, knapp, zon, skriv, prick, textW } from './skarm.js';
+import { g, V, PAL, rect, px, panel, knapp, zon, skriv, prick, textW, skugga, band } from './skarm.js';
 import * as RT from './ritning.js';
 import { S, nastaBana, vaningOppen, vaningKlar, klaraPaVaning, gavaKlar, svitNu, obegransat, ager, idag, stjarnorTot, ANTAL_BANOR } from './lager.js';
 import { VANINGAR, PER_VANING, BYGGDA_VANINGAR } from './data.js';
@@ -63,7 +63,11 @@ export function ritaKvarn(t, oppna) {
   if (fart > 0) for (let i = 0; i < 6; i++) { const yy = hy - 6 + ((t * 40 + i * 9) % 30); rect(hx + 36 + (i % 2), Math.round(yy), 2, 3, PAL.vat1); }
   rect(hx + 30, hy - 10, 16, 3, PAL.tra2); rect(hx + 30, hy - 10, 16, 1, PAL.tra1);
   // buskar och Bram
-  g.drawImage(RT.buske(0), mx - 26, golv - 12); g.drawImage(RT.buske(1), V.W - 22, golv - 10);
+  // markskugga under allt som står på marken (ritas före föremålet)
+  const b0 = RT.buske(0), b1 = RT.buske(1), br = RT.bram('sta', 0);
+  skugga(mx - 26 + b0.width / 2, golv - 1, Math.round(b0.width / 2)); skugga(V.W - 22 + b1.width / 2, golv - 1, Math.round(b1.width / 2));
+  skugga(mx - 30 + br.width / 2, golv - 1, Math.round(br.width * 0.38));
+  g.drawImage(b0, mx - 26, golv - 12); g.drawImage(b1, V.W - 22, golv - 10);
   const bf = Math.floor(t * 1.5) % 6 === 5 ? 3 : Math.floor(t * 2) % 2;
   g.drawImage(RT.bram('sta', bf), mx - 30, golv - 32);
 
@@ -101,5 +105,6 @@ export function ritaKvarn(t, oppna) {
     skriv(s, x + tw / 2, ty + 21, { align: 'c', color: farg === 'gul' || farg === 'tra' ? PAL.ink : PAL.vit, shadow: 'rgba(0,0,0,0.25)' });
     if (prk && Math.floor(t * 2) % 2) prick(x + tw - 5, ty + 3);
   });
-  skriv(T(VANINGAR[Math.min(vn, BYGGDA_VANINGAR - 1)].namn), V.W / 2, ky - 10, { align: 'c', color: PAL.vit, shadow: PAL.vat4 });
+  // våningens namn på en björkskylt vid ån (förr lös vit text med blå kant)
+  band(V.W / 2, ky - 17, T(VANINGAR[Math.min(vn, BYGGDA_VANINGAR - 1)].namn));
 }

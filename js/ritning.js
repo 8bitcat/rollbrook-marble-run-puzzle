@@ -294,6 +294,9 @@ export function vaning(w, nr, lage, h = 30) {
     P.rect(0, 0, w, h, rp[1]);
     for (let y = 0; y < h; y += 5) { P.rect(0, y, w, 1, rp[0]); P.rect(0, y + 4, w, 1, rp[2]); }
     for (let x = 6; x < w; x += 23) P.rect(x, 0, 1, h, rp[3]);
+    // ljus från vänster: ljus hörnstolpe till vänster, skuggsida till höger, sel-out-kontur i mörkt trä
+    P.rect(1, 0, 2, h, rp[0]); P.rect(w - 4, 0, 3, h, rp[2]); P.rect(w - 2, 0, 1, h, rp[3]);
+    P.rect(0, 0, 1, h, rp[4]); P.rect(w - 1, 0, 1, h, rp[4]);
     // bjälke nedtill
     P.rect(0, h - 3, w, 3, rp[3]); P.rect(0, h - 3, w, 1, rp[2]);
     // fönster (högre våningar får höga spröjsade fönster)
@@ -304,6 +307,7 @@ export function vaning(w, nr, lage, h = 30) {
       const ljus = lage === 'klar' ? R.gul[1] : lage === 'pagar' ? R.gul[0] : H('#3a4a6a');
       P.rect(fx + 1, fy + 1, 10, fh - 2, ljus);
       if (lage === 'klar' || lage === 'pagar') { P.rect(fx + 1, fy + 1, 10, 1, R.vit[0]); P.px(fx + 2, fy + 2, R.vit[0]); }
+      else { P.px(fx + 2, fy + 2, H('#6a86b0')); P.px(fx + 3, fy + 3, H('#6a86b0')); }   // himlens reflex i ett mörkt fönster
       P.rect(fx + 6, fy + 1, 1, fh - 2, rp[4]);
       for (let yy = fy + 7; yy < fy + fh - 2; yy += 7) P.rect(fx + 1, yy, 10, 1, rp[4]);
       P.rect(fx - 1, fy + fh, 14, 2, rp[2]);

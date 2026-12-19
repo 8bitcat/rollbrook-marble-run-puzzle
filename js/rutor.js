@@ -25,7 +25,8 @@ export function stang() {
 export const oppen = () => !!R.namn;
 
 // ---------- byggstenar ----------
-const vit = PAL.vit, vit2 = PAL.rit0, ink = PAL.ink;
+// text direkt på ritpapperet: mörkt bläck (vit/vit2 heter så sedan rutorna var blå)
+const vit = PAL.ink, vit2 = PAL.ink2, ink = PAL.ink;
 function dimma(a = 0.55) { g.globalAlpha = a; rect(0, 0, V.W, V.H, PAL.natt); g.globalAlpha = 1; zon('dimma', 0, 0, V.W, V.H, null, { ljud: null }); }
 function ram(w, h, titel, o = {}) {
   dimma(o.dimma ?? 0.55);
@@ -53,11 +54,11 @@ function rullaSlut(r) {
   klippZoner(r.fran, r.y, r.y + r.h);
   if (r.max > 0) {
     const d = R.data, lh = Math.max(12, Math.round(r.h * r.h / (r.h + r.max))), ly = r.y + Math.round((r.h - lh) * (d.sy / r.max));
-    rect(r.x + r.w + 3, r.y, 2, r.h, PAL.rit3); rect(r.x + r.w + 3, ly, 2, lh, PAL.rit0);
+    rect(r.x + r.w + 3, r.y, 2, r.h, PAL.pap2); rect(r.x + r.w + 3, ly, 2, lh, PAL.tra2);
   }
 }
 // ett pappersark (lapp) på ritningen
-function lapp(x, y, w, h, f = PAL.pap1) { rect(x, y, w, h, PAL.rit4); rect(x + 1, y + 1, w - 2, h - 2, f); rect(x + 1, y + 1, w - 2, 1, PAL.vit); rect(x + 1, y + h - 2, w - 2, 1, PAL.pap2); }
+function lapp(x, y, w, h, f = PAL.vit) { rect(x, y, w, h, PAL.pap4); rect(x + 1, y + 1, w - 2, h - 2, f); rect(x + 1, y + 1, w - 2, 1, PAL.vit); rect(x + 1, y + h - 2, w - 2, 1, PAL.pap2); }
 function stjarnRad(x, y, n) { for (let i = 0; i < 3; i++) g.drawImage(RT.stjarna(i < n), x + i * 11, y); }
 
 export function ritaRuta(t) {
@@ -103,7 +104,7 @@ const RUTA = {
     const r = ram(220, 168, T(['New part!', 'Ny del!']), { stang: false });
     lapp(V.W / 2 - 22, r.iy, 44, 34);
     g.drawImage(RT.delIkon(d.typ), V.W / 2 - 9, r.iy + 8);
-    skriv(T(def.namn || ['', '']), V.W / 2, r.iy + 42, { align: 'c', color: PAL.gul0 });
+    skriv(T(def.namn || ['', '']), V.W / 2, r.iy + 42, { align: 'c', color: PAL.rod3 });
     stycke(T(def.text || ['', '']), r.ix, r.iy + 56, r.iw, { color: vit, align: 'c' });
     knapp('nydel_ok', r.ix + 30, r.y + r.h - 32, r.iw - 60, 22, T(['Got it', 'Uppfattat']), () => stang(), { farg: 'gul' });
   },
@@ -140,7 +141,7 @@ const RUTA = {
     y += 32;
     skriv(T(['{0} parts used · goal {1}', '{0} delar · mål {1}'], res.delar, d.par), V.W / 2, y, { align: 'c', color: vit });
     y += 12;
-    if (d.rekord) { skriv(T(['New best!', 'Nytt rekord!']), V.W / 2, y, { align: 'c', color: PAL.gul0 }); y += 12; }
+    if (d.rekord) { skriv(T(['New best!', 'Nytt rekord!']), V.W / 2, y, { align: 'c', color: PAL.rod3 }); y += 12; }
     if (n < 3 && !d.dagens) { y += stycke(T(['Try with fewer parts for three stars.', 'Prova med färre delar för tre stjärnor.']), r.ix, y, r.iw, { color: vit2, align: 'c' }); }
     g.drawImage(RT.bram('glad', Math.floor(t * 4) % 2), V.W / 2 - 14, r.y + r.h - 110);
     for (let i = 0; i < 20; i++) { const q = ((t * 0.6 + i * 0.37) % 1), x = Math.round(V.W / 2 + Math.sin(i * 2.3) * (30 + q * 80)), yy = Math.round(r.y + q * 120 - 10); rect(x, yy, 2, 2, ['#f6d050', '#e8604c', '#5a90dc', '#86c04a'][i % 4]); }
@@ -249,7 +250,7 @@ const RUTA = {
     const r = ram(236, Math.min(V.H - V.top - V.bot - 26, 340), T(['Friends', 'Kompisar']));
     const kod = H.minKod?.() || '······';
     skriv(T(['Your friend code', 'Din kompiskod']), V.W / 2, r.iy, { align: 'c', color: vit2 });
-    skriv(kod.replace(/(\d{3})(\d{3})/, '$1 $2'), V.W / 2, r.iy + 11, { align: 'c', color: PAL.gul0, scale: 2 });
+    skriv(kod.replace(/(\d{3})(\d{3})/, '$1 $2'), V.W / 2, r.iy + 11, { align: 'c', color: PAL.rod3, scale: 2 });
     const bw = Math.floor(r.iw / 2) - 2;
     knapp('bjud', r.ix, r.iy + 32, bw, 22, T(['Invite', 'Bjud in']), () => H.bjudIn?.(), { farg: 'gron', ikon: RT.ikon('dela') });
     knapp('laggtill', r.ix + bw + 4, r.iy + 32, bw, 22, T(['Add code', 'Lägg till']), () => ovanpa('kod', { s: '' }), { farg: 'tra' });
@@ -286,12 +287,12 @@ const RUTA = {
 
   // ===== dagens bana och veckans topplista =====
   dagens(d, t) {
-    const r = ram(226, 196, T(['Daily level', 'Dagens bana']), { bandFarg: PAL.rit0 });
+    const r = ram(226, 196, T(['Daily level', 'Dagens bana']));
     const gjord = S.dagens.datum === idag() && S.dagens.gjord;
     let y = r.iy;
     y += stycke(T(['The same level for everyone today. Solve it with as few parts as you can. Fewest parts tops the weekly list.', 'Samma bana för alla i dag. Lös den med så få delar du kan. Minst delar hamnar överst i veckans topplista.']), r.ix, y, r.iw, { color: vit }) + 6;
-    if (!harSkal('bubbla')) { g.drawImage(RT.kula('R', 'bubbla'), r.ix, y); y += stycke(T(['First solve: the rare Bubbly marble.', 'Första lösningen: den sällsynta Bubbliga kulan.']), r.ix + 14, y, r.iw - 14, { color: PAL.gul0 }) + 4; }
-    if (gjord) skriv(T(['Solved today with {0} parts', 'Löst i dag med {0} delar'], S.dagens.delar), V.W / 2, y + 2, { align: 'c', color: PAL.gul0 });
+    if (!harSkal('bubbla')) { g.drawImage(RT.kula('R', 'bubbla'), r.ix, y); y += stycke(T(['First solve: the rare Bubbly marble.', 'Första lösningen: den sällsynta Bubbliga kulan.']), r.ix + 14, y, r.iw - 14, { color: PAL.rod3 }) + 4; }
+    if (gjord) skriv(T(['Solved today with {0} parts', 'Löst i dag med {0} delar'], S.dagens.delar), V.W / 2, y + 2, { align: 'c', color: PAL.rod3 });
     knapp('dagens_start', r.ix, r.y + r.h - 62, r.iw, 26, gjord ? T(['Play again', 'Spela igen']) : T(['Start', 'Starta']), () => { stang(); H.dagens?.(); }, { farg: 'gron', ikon: RT.ikon('kor') });
     knapp('dagens_topp', r.ix, r.y + r.h - 32, r.iw, 22, T(['Weekly top list', 'Veckans topplista']), () => ovanpa('topp'), { farg: 'bla', ikon: RT.ikon('trofe') });
   },
@@ -310,7 +311,7 @@ const RUTA = {
         y += 18;
       }
       if (!(tp.topp || []).length) y += stycke(T(['Nobody has solved a daily level this week yet. Be the first!', 'Ingen har löst en daglig bana den här veckan än. Bli först!']), r.ix, y, r.iw, { color: vit, align: 'c' });
-      if (tp.min) { y += 4; skriv(T(['You: place {0} of {1}', 'Du: plats {0} av {1}'], tp.min.plats, tp.antal), V.W / 2, y, { align: 'c', color: PAL.gul0 }); }
+      if (tp.min) { y += 4; skriv(T(['You: place {0} of {1}', 'Du: plats {0} av {1}'], tp.min.plats, tp.antal), V.W / 2, y, { align: 'c', color: PAL.rod3 }); }
       if (tp.cachad) skriv(T(['(offline)', '(utan nät)']), V.W / 2, r.y + r.h - 46, { align: 'c', color: vit2 });
     }
     knapp('topp_dagens', r.ix, r.y + r.h - 32, r.iw, 22, T(['Play the daily level', 'Spela dagens bana']), () => { stang(); H.dagens?.(); }, { farg: 'gron' });
@@ -342,7 +343,7 @@ const RUTA = {
     SPRAKLISTA.forEach(([k, n], i) => knapp('sp_' + k, r.ix + (i % 2) * (bw + 4), r.iy + Math.floor(i / 2) * 22, bw, 20, n, () => bytSprak(k), { farg: k === SPRAK ? 'gul' : 'tra' }));
   },
   fler() {
-    const r = ram(236, Math.min(V.H - V.top - V.bot - 26, 340), T(['More games', 'Fler spel']), { bandFarg: PAL.rit0 });
+    const r = ram(236, Math.min(V.H - V.top - V.bot - 26, 340), T(['More games', 'Fler spel']));
     const lista = H.flerLista?.() || [];
     if (!lista.length) { skriv(T(['Loading…', 'Hämtar …']), V.W / 2, r.iy + 10, { align: 'c', color: vit2 }); return; }
     const per = Math.floor((r.h - 30) / 26);
@@ -360,9 +361,9 @@ const RUTA = {
     const k = d.k, p = KOP[k];
     const r = ram(224, 204, T(['Special offer', 'Erbjudande']), { bandFarg: PAL.rod0 });
     lapp(V.W / 2 - 14, r.iy - 2, 28, 24); g.drawImage(kopIkon(k), Math.round(V.W / 2 - 8), r.iy + 2);
-    skriv(T(p.namn), V.W / 2, r.iy + 28, { align: 'c', color: PAL.gul0 });
+    skriv(T(p.namn), V.W / 2, r.iy + 28, { align: 'c', color: PAL.rod3 });
     stycke(T(p.text), r.ix, r.iy + 41, r.iw, { color: vit, align: 'c' });
-    if (d.kvar) skriv(T(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], tid(d.kvar() / 60000)), V.W / 2, r.y + r.h - 72, { align: 'c', color: PAL.gul0 });
+    if (d.kvar) skriv(T(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], tid(d.kvar() / 60000)), V.W / 2, r.y + r.h - 72, { align: 'c', color: PAL.rod3 });
     knapp('erbj_kop', r.ix, r.y + r.h - 60, r.iw, 24, ager(k) ? T(['Owned', 'Köpt']) : H.pris?.(k) || p.usd, () => H.kop?.(k), { farg: 'gron', av: ager(k), ljud: null });
     knapp('erbj_nej', r.ix, r.y + r.h - 32, r.iw, 20, T(['Not now', 'Inte nu']), () => stang(), { farg: 'tra' });
   },
