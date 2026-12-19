@@ -3,13 +3,14 @@
 // ligger ett tryck bort (grundregel 2).
 import { g, V, PAL, rect, px, panel, knapp, zon, skriv, prick, textW, skugga, band } from './skarm.js';
 import * as RT from './ritning.js';
-import { S, nastaBana, vaningOppen, vaningKlar, klaraPaVaning, gavaKlar, svitNu, obegransat, ager, idag, stjarnorTot, ANTAL_BANOR } from './lager.js';
+import { S, nastaBana, vaningOppen, vaningKlar, klaraPaVaning, gavaKlar, svitNu, obegransat, ager, idag, stjarnorTot, ladaErbjudande, ANTAL_BANOR } from './lager.js';
 import { VANINGAR, PER_VANING, BYGGDA_VANINGAR } from './data.js';
 import { T, tal } from './sprak.js';
 
 export const K = { millX: 0, millW: 0, markY: 0 };
 // en våning som just blev klar tänds fönster för fönster, hjulet snurrar fort och pokalen stiger (rapporten a5)
 let tand = null;
+export const nedrakning = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
 export function tandVaning(v) { tand = { v, t0: performance.now() }; }
 export const tandPagar = () => !!tand && (performance.now() - tand.t0) < 4000;
 
@@ -111,6 +112,15 @@ export function ritaKvarn(t, oppna) {
     skriv(String(stjarnorTot()), x3 + 17, hy0 + 5, { color: PAL.ink });
   }
   knapp('install', V.W - 26, hy0 - 1, 22, 18, '', () => oppna('install'), { farg: 'tra', ikon: RT.ikon('kugge') });
+  // startpaketet syns så länge det gäller: lådan med nedräkningen under knapparna (rapporten p5)
+  const lk = S.erbj.lada ? ladaErbjudande() : null;
+  if (lk) {
+    const s = nedrakning(lk), lw = textW(s) + 26, lx = V.W - 4 - lw, ly = hy0 + 21;
+    panel(lx, ly, lw, 18, 'pap');
+    g.drawImage(RT.ikon('butik'), lx + 3, ly + 1);
+    skriv(s, lx + 21, ly + 6, { color: PAL.rod3 });
+    zon('lada_skylt', lx, ly, lw, 18, () => oppna('erbjudande', { k: 'lada', kvar: ladaErbjudande }), { ljud: 'tap' });
+  }
   knapp('vanner', V.W - 50, hy0 - 1, 22, 18, '', () => oppna('vanner'), { farg: 'tra', ikon: RT.ikon('vanner') });
 
   // knapparna nere

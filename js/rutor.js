@@ -2,7 +2,7 @@
 // En ruta i taget; nästa i kön visas när den förra stängs. main.js ger handlingarna (H).
 import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, prick, pek, zonAntal, klippZoner } from './skarm.js';
 import * as RT from './ritning.js';
-import { S, spara, ager, harSkal, gavaKlar, taGava, svitNu, idag, banaOppen, vaningOppen, vaningKlar, klaraPaVaning, obegransat, allaVaningar, ANTAL_BANOR } from './lager.js';
+import { S, spara, ager, harSkal, gavaKlar, taGava, svitNu, idag, banaOppen, vaningOppen, vaningKlar, klaraPaVaning, obegransat, allaVaningar, ladaErbjudande, ANTAL_BANOR } from './lager.js';
 import { VANINGAR, PER_VANING, KOP, KOPORDNING, GAVOR, SKAL, SKALORDNING, DELAR } from './data.js';
 import { BANOR } from './banor.js';
 import { T, tal, tid, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
@@ -23,6 +23,7 @@ export function stang() {
   if (n) visa(n[0], n[1]);
 }
 export const oppen = () => !!R.namn;
+const nedrakning = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
 export const rutaVaxer = () => !!R.namn && performance.now() - R.t0 < 120;
 
 // ---------- byggstenar ----------
@@ -231,13 +232,16 @@ const RUTA = {
     skriv(T(['Hints: {0}', 'Ledtrådar: {0}'], obegransat() ? '∞' : S.ledtradar), r.ix, r.iy - 2, { color: vit2 });
     const R2 = rulla(r.ix - 2, r.iy + 10, r.iw + 4, r.h - 36, total);
     let y = r.iy + 10 + R2.dy;
-    for (const k of KOPORDNING) {
+    // lådan överst med nedräkningen så länge startpaketet gäller (rapporten p5)
+    const ladaKvar = S.erbj?.lada ? ladaErbjudande() : null;
+    const ordning = ladaKvar ? ['lada', ...KOPORDNING.filter((k) => k !== 'lada')] : KOPORDNING;
+    for (const k of ordning) {
       const p = KOP[k], ag = ager(k), stor = k === 'hela', h = hojd(k);
       lapp(r.ix - 2, y, r.iw + 4, h, stor ? PAL.gul0 : PAL.pap1);
       g.drawImage(kopIkon(k), r.ix + 2, y + 6);
       skriv(T(p.namn), r.ix + 22, y + 5, { color: ink });
-      const tagg = p.basta ? T(['Best value', 'Bäst värde']) : p.popular ? T(['Popular', 'Populärast']) : null;
-      if (tagg && !ag) { const w = textW(tagg) + 6; rect(r.ix + r.iw - w, y + 3, w, 10, p.basta ? PAL.rod2 : PAL.bla2); skriv(tagg, r.ix + r.iw - w / 2, y + 4, { align: 'c', color: PAL.vit }); }
+      const tagg = k === 'lada' && ladaKvar ? nedrakning(ladaKvar) : p.basta ? T(['Best value', 'Bäst värde']) : p.popular ? T(['Popular', 'Populärast']) : null;
+      if (tagg && !ag) { const w = textW(tagg) + 6; rect(r.ix + r.iw - w, y + 3, w, 10, p.basta || (k === 'lada' && ladaKvar) ? PAL.rod2 : PAL.bla2); skriv(tagg, r.ix + r.iw - w / 2, y + 4, { align: 'c', color: PAL.vit }); }
       stycke(T(p.text), r.ix + 22, y + 17, textB, { color: PAL.ink2 });
       const pris = ag ? T(['Owned', 'Köpt']) : H.pris?.(k) || p.usd;
       // 27 bildpunkter = minst 44 pt vid skala 5 på en 3x-skärm (rapporten 19 dec: förut 33 pt)
