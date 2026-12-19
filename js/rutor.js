@@ -23,6 +23,7 @@ export function stang() {
   if (n) visa(n[0], n[1]);
 }
 export const oppen = () => !!R.namn;
+export const rutaVaxer = () => !!R.namn && performance.now() - R.t0 < 120;
 
 // ---------- byggstenar ----------
 // text direkt på ritpapperet: mörkt bläck (vit/vit2 heter så sedan rutorna var blå)
@@ -32,6 +33,13 @@ function ram(w, h, titel, o = {}) {
   dimma(o.dimma ?? 0.55);
   w = Math.min(w, V.W - 12); h = Math.min(h, V.H - V.top - V.bot - 16);
   const x = Math.round((V.W - w) / 2), y = Math.max(V.top + 10, Math.round((V.H - h) / 2) + (o.ner || 0));
+  // rutan växer fram på 4 bilder i heltalssteg (rapporten a6); innehållet ritas först när den är full storlek
+  const vf = Math.floor((performance.now() - R.t0) / 40);
+  if (vf < 3) {
+    const sk = [0.55, 0.75, 0.9][vf], vw = Math.round(w * sk), vhh = Math.round(h * sk);
+    panel(Math.round(x + (w - vw) / 2), Math.round(y + (h - vhh) / 2), vw, vhh, o.typ || 'rit');
+    throw VAXER;
+  }
   zon('ram', x, y, w, h, null, { ljud: null, nyp: 0 });
   panel(x, y, w, h, o.typ || 'rit');
   if (titel) band(V.W / 2, y - 7, titel, o.bandFarg);
@@ -64,11 +72,12 @@ function stjarnRad(x, y, n) { for (let i = 0; i < 3; i++) g.drawImage(RT.stjarna
 // Stängkrysset registreras om sist, så att det vinner över innehållet under det (det sist registrerade vinner).
 // Förr träffade ett tryck mitt på krysset «Ljud», «Svenska» eller första raden i Fler spel (rapporten 19 dec).
 let stangYta = null;
+const VAXER = { vaxer: true };
 export function ritaRuta(t) {
   if (!R.namn) return;
   const f = RUTA[R.namn];
   stangYta = null;
-  if (f) f(R.data || {}, t);
+  try { if (f) f(R.data || {}, t); } catch (e) { if (e !== VAXER) throw e; return; }
   if (stangYta) {
     // en egen kvadrat på minst 44 pt runt krysset (räknat om till bildpunkter för den här skärmen), utan nyp,
     // så att klippZoner eller guiden aldrig krymper den

@@ -1,7 +1,7 @@
 // Rollbrook – start, bildrutan och allt som binder ihop kvarnen, banorna, rutorna, ljudet och appen.
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
 import { T, tal } from './sprak.js';
-import { g, V, PAL, anpassa, panel, skriv, textW, zonerKlara, pekskarm, pek, zonAv, nyZon } from './skarm.js';
+import { g, V, PAL, rect, anpassa, panel, skriv, textW, zonerKlara, pekskarm, pek, zonAv, nyZon } from './skarm.js';
 import * as RT from './ritning.js';
 import { S, nySpelare, spara, markeraDag, speldagar, svitKlar, idag, ladaErbjudande, ager, anvandLedtrad, harLedtrad, stjarnorFor, nastaBana, banaOppen, klar, antalKlara, vaningKlar, harSkal, gavaKlar, ANTAL_BANOR } from './lager.js';
 import { KOP, PER_VANING, TECKEN_TYP, NY_DEL, VANINGAR } from './data.js';
@@ -9,7 +9,7 @@ import { BANOR } from './banor.js';
 import { SP, startaBana, kor, stoppa, uppdatera, angra, rensa, ledtrad, vaxlaFart, vidHandelse, dagNr } from './spel.js';
 import { ritaSpel, spelPek, vidSpelvy, layout, L, cellXY, studsade, DR, plaskade, koppTraff, rensaEffekter, snappade } from './spelvy.js';
 import { ritaKvarn, tandVaning, tandPagar } from './kvarn.js';
-import { R, visa, stang, oppen, ritaRuta, handlingar } from './rutor.js';
+import { R, visa, stang, oppen, ritaRuta, handlingar, rutaVaxer } from './rutor.js';
 import * as ljud from './ljud.js';
 import { ritaGuide, guideTryck, guideHandelse, guideHandlingar, guideAktiv, startaOm, guideMal, guideSteg, guideSyns, slutfor } from './guide.js';
 import { startShop, buy, restore, priceText, SKU, prisFor } from './shop.js';
@@ -36,6 +36,7 @@ function toast(s, f = PAL.vit) { G.toast = { s, f, t: performance.now() }; }
 
 // ---------- skärmarna ----------
 function tillKvarn() {
+  if (G.var !== 'kvarn') G.overgang = performance.now();
   stoppa(); G.var = 'kvarn'; ljud.musik('kvarn');
   // en nyss klar våning tänds först; erbjudandet kommer nästa gång kvarnen öppnas
   if (S.tand != null) { tandVaning(S.tand); S.tand = null; ljud.spela('win'); spara(); return; }
@@ -45,6 +46,7 @@ function tillKvarn() {
 function spela(nr) {
   if (!banaOppen(nr) || !BANOR[nr]) { visa('banval', { v: Math.floor(nr / PER_VANING) }); return; }
   startaBana(nr);
+  if (G.var !== 'spel') G.overgang = performance.now();
   G.var = 'spel';
   ljud.musik(Math.floor(nr / PER_VANING) === 1 ? 'loftet' : Math.floor(nr / PER_VANING) === 2 ? 'stenen' : 'bygga');
   // en ny sorts del: en ruta som visar den första gången
@@ -59,6 +61,7 @@ function spela(nr) {
 }
 function dagens() {
   startaBana(0, { dagens: true });
+  if (G.var !== 'spel') G.overgang = performance.now();
   G.var = 'spel';
   ljud.musik('bygga');
   st8('dagens_start');
@@ -320,7 +323,13 @@ function bildruta(nu) {
     }
   } else ritaKvarn(t, oppna);
   ritaRuta(t);
-  ritaGuide({ var: G.var, ruta: R.namn, data: R.data, laget: SP.laget, nr: SP.dagens ? -1 : SP.nr, klara: antalKlara() }, t);
+  if (!rutaVaxer()) ritaGuide({ var: G.var, ruta: R.namn, data: R.data, laget: SP.laget, nr: SP.dagens ? -1 : SP.nr, klara: antalKlara() }, t);
+  // övergången mellan kvarnen och banan: 6 bilder från mörkt till ljust (rapporten a7)
+  if (G.overgang) {
+    const f = Math.floor((performance.now() - G.overgang) / 45);
+    if (f >= 6) G.overgang = 0;
+    else { g.globalAlpha = (6 - f) / 7; rect(0, 0, V.W, V.H, PAL.natt); g.globalAlpha = 1; }
+  }
   ritaToast(nu);
   zonerKlara();
   requestAnimationFrame(bildruta);

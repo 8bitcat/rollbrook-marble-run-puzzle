@@ -32,3 +32,4 @@
 - 2026-12-19 a2: kulans mönster (och en liten glasfläck på klarglas) vrids i 4 lägen per varv med k.rull; glansen uppe till vänster står still så att ljuset kommer från samma håll.
 - 2026-12-19 a4: en lagd eller flyttad del lyfts 2 och 1 bildpunkt i två bilder och sågspån puffar åt sidorna (klicket fanns redan).
 - 2026-12-19 a5: en klar våning tänds fönster för fönster nästa gång kvarnen visas (även efter omstart), hjulet snurrar 3 gånger så fort i 4 s och pokalen stiger. Hela kvarnen-erbjudandet väntar till kvarnen öppnas nästa gång.
+- 2026-12-19 a6: rutorna växer fram i 3 steg à 40 ms (55, 75, 90 %) innan innehållet ritas; trycken går inte igenom under tiden och guiden väntar. a7: kvarnen ↔ banan tonar från mörkt till ljust på 6 bilder à 45 ms.
