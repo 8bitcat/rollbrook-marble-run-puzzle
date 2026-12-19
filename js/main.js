@@ -17,9 +17,11 @@ import { startShop, buy, restore, priceText, SKU, prisFor } from './shop.js';
 import { startNotify, canAsk, askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { happyMoment } from './rate.js';
 import { shareInvite, shareTrack } from './share.js';
+import * as REPRIS from './repris.js';
+import * as GC from './gamecenter.js';
 import { vanner } from './vanner.js';
 import { startaAppuppdatering, appinfo, vidAppinfo } from './appupdate.js';
-import { C, BH } from './fysik.js';
+import { C, BH, BW } from './fysik.js';
 
 startaAppuppdatering();           // inom 15 s, annars rullar Capgo tillbaka
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
@@ -61,6 +63,39 @@ function spela(nr) {
   erbjudanden();
 }
 // verkstadens delning (rapporten s2): bara en bana som just körts med alla kulor rätt går att dela
+// ---------- repris att dela (rapporten s3) ----------
+// Banan körs igen i dubbel fart och tavlan spelas in; vinstrutan kommer tillbaka när delningen är klar.
+function repris() {
+  if (!REPRIS.kanDela() || SP.laget === 'kor') return;
+  stang(); stoppa();
+  layout();
+  const top = Math.max(0, V.top), rekt = { x: L.bx - 6, y: top, w: BW + 12, h: L.by + BH + 6 - top };
+  G.repris = true;
+  kor({ repris: true });
+  SP.fart = 2;
+  REPRIS.borja(rekt);
+  st8('repris_start');
+}
+function reprisKlar(ok) {
+  G.repris = false;
+  if (!ok) { REPRIS.avbryt(); return; }
+  // en bildruta till med kulorna i kopparna, sedan kodas GIF:en (texten «Gör reprisen …» ritas först efter sista bilden)
+  setTimeout(() => {
+    REPRIS.REC.senast = -1; REPRIS.REC.aktiv = true; REPRIS.fanga(1e9);
+    toast(T(['Making your replay…', 'Gör reprisen …']), PAL.gul0);
+    setTimeout(async () => {
+      let gif = null;
+      try { gif = REPRIS.klar(); } catch { gif = null; }
+      if (!gif) { toast(T(['The replay could not be made.', 'Reprisen gick inte att göra.']), PAL.rod0); visa('vinst', G.vinstData); return; }
+      const nr = SP.dagens ? null : SP.nr + 1;
+      const text = nr ? T(['I solved level {0} in Rollbrook with three stars. Can you?', 'Jag klarade bana {0} i Rollbrook med tre stjärnor. Klarar du det?'], nr) : T(['I solved today\'s Rollbrook level with three stars. Can you?', 'Jag klarade dagens bana i Rollbrook med tre stjärnor. Klarar du det?']);
+      const r = await REPRIS.dela(gif, text, `https://apps.apple.com/app/id${APP_STORE_ID}`);
+      st8(r === 'delad' ? 'repris_delad' : r === 'avbruten' ? 'repris_avbruten' : 'repris_fel');
+      if (r === 'nej') toast(T(['Sharing is not available here.', 'Delning finns inte här.']), PAL.rod0);
+      visa('vinst', G.vinstData);
+    }, 60);
+  }, 80);
+}
 async function delaBana() {
   if (!SP.verkstad || SP.bana.kompis) return;
   if (!SP.delar.length || G.okRitning !== ritning()) { toast(T(['First run the track so every marble lands in its own cup.', 'Kör banan först, så att alla kulor hamnar i sin kopp.'])); return; }
@@ -118,7 +153,7 @@ vidHandelse((typ, d) => {
     case 'angrad': case 'rensad': ljud.spela('close'); break;
     case 'ledtrad': ljud.spela('hint'); break;
     case 'kor': ljud.spela('go'); rensaEffekter(); guideHandelse('kor'); break;
-    case 'stopp': break;
+    case 'stopp': if (G.repris) { G.repris = false; REPRIS.avbryt(); } break;
     case 'slapp': ljud.spela('drop'); break;
     case 'klick': ljud.spela('roll', { vol: Math.min(1, (d.a || 1) / 4) }); break;
     case 'klink': ljud.spela('clink', { vol: Math.min(1, (d.a || 1) / 4) }); break;
@@ -128,8 +163,11 @@ vidHandelse((typ, d) => {
     case 'tunnel': ljud.spela('whoosh'); break;
     case 'plask': { ljud.spela('splash'); const k = SP.V?.kulor[d.k]?.b.position; if (k) plaskade(k.x); break; }
     case 'kopp': ljud.spela(d.a ? 'cup' : 'wrong'); koppTraff(d.b, d.a, d.k); break;
-    case 'vinst': vinst(d); break;
+    case 'hiss': ljud.spela('whoosh'); break;
+    case 'kugg': if (SP.laget === 'kor') ljud.spela('switch'); break;
+    case 'vinst': if (G.repris) { reprisKlar(true); break; } vinst(d); break;
     case 'miss': {
+      if (G.repris) { reprisKlar(false); break; }
       ljud.spela('miss'); st8('miss');
       if (SP.dagens || SP.verkstad || klar(SP.nr)) break;
       const nr = SP.nr; S.missar = S.missar || {}; S.missar[nr] = (S.missar[nr] || 0) + 1; spara();
@@ -162,6 +200,7 @@ function vinst(res) {
       S.dagens = { ...S.dagens, datum: idag(), gjord: true, delar: res.delar };
       const poang = Math.max(100, 1000 - res.delar * 80);
       vanner.rapportera({ dag: idag(), stjarnor: n, tips: poang, ledtradar: res.delar, streak: S.svit.n, rang: antalKlara() }).catch?.(() => {});
+      GC.kolla({ dagensPoang: n * 10000 + poang }).catch(() => {});
     }
     if (!S.skal.bubbla) { S.skal.bubbla = 1; setTimeout(() => visa('beloning', { titel: T(['Rare marble!', 'Sällsynt kula!']), bild: RT.kula('R', 'bubbla'), text: T(['The Bubbly marble is yours. It only comes from the daily level.', 'Den Bubbliga kulan är din. Den finns bara i dagens bana.']) }), 50); }
     // månadens kula och 30 dagar i rad (rapporten s6)
@@ -173,7 +212,7 @@ function vinst(res) {
     }
     spara(true);
     st8('dagens_klar');
-    visa('vinst', { res, stjarnor: n, par, dagens: true, rekord: !forsta && basta });
+    visa('vinst', G.vinstData = { res, stjarnor: n, par, dagens: true, rekord: !forsta && basta });
     return;
   }
   const nr = SP.nr, forra = S.stjarnor[nr] || 0, forstaGang = !forra;
@@ -206,7 +245,8 @@ function vinst(res) {
   }
   if (forstaGang && (nr >= 4 || n === 3)) happyMoment(n === 3 ? 'tre' : 'bana', speldagar());
   const nasta = nr + 1 < ANTAL_BANOR && banaOppen(nr + 1) ? nr + 1 : null;
-  visa('vinst', { res, stjarnor: n, par, nr, nasta, rekord, mastare: kanMastare ? (nyMastare ? 'ny' : S.mastare[nr] ? 'har' : 'kan') : null });
+  GC.kolla().catch(() => {});
+  visa('vinst', G.vinstData = { res, stjarnor: n, par, nr, nasta, rekord, mastare: kanMastare ? (nyMastare ? 'ny' : S.mastare[nr] ? 'har' : 'kan') : null });
   // notisfrågan efter första framgången
   if (canAsk() && antalKlara() >= 1 && !S.sett.notisFragad) { S.sett.notisFragad = true; spara(); visa('notis'); }
 }
@@ -302,7 +342,8 @@ handlingar({
   nollstall: async () => { const r = await vanner.nollstall(); toast(r.ok ? T(['Friend code erased. You got a new one.', 'Kompiskoden är raderad. Du har fått en ny.']) : T(['No connection right now.', 'Inget nät just nu.'])); st8('kod_nollstalld'); },
   minKod: () => vanner.kod(), bjudIn: () => { const k = vanner.kod(); if (k) { st8('bjud_in'); shareInvite(k); } else toast(T(['No connection right now.', 'Inget nät just nu.'])); },
   vanLista: () => G.vanLista,
-  delaBana, hamtaBana,
+  delaBana, hamtaBana, repris, kanRepris: () => REPRIS.kanDela(),
+  gcFinns: () => GC.gcFinns(), gcVisa: async (l) => { st8('gc_visa'); if (!(await GC.visa(l))) toast(T(['Game Center is not signed in.', 'Game Center är inte inloggat.']), PAL.rod0); },
   laggTill: async (kod) => { const r = await vanner.laggTill(kod); if (r?.ok) { G.vanLista = r.vanner || G.vanLista; toast(T(['Friend added!', 'Kompis tillagd!']), PAL.gul0); st8('van_tillagd'); } else toast({ kod: T(['No one has that code.', 'Ingen har den koden.']), egen: T(['That is your own code.', 'Det är din egen kod.']), full: T(['Your friend list is full.', 'Kompislistan är full.']) }[r?.fel] || T(['No connection right now.', 'Inget nät just nu.']), PAL.rod0); },
   topp: () => G.topp,
   vaxlaMusik: () => { ljud.vaxlaMusik(); }, vaxlaLjud: () => ljud.vaxlaLjud(),
@@ -381,6 +422,7 @@ function bildruta(nu) {
   if (G.var === 'spel') {
     if (!oppen()) uppdatera(dt);
     ritaSpel(t);
+    if (G.repris && SP.V) REPRIS.fanga(SP.V.steg);
     // guidens dra-steg: från rännan i lådan till lösningens första ruta
     guideMal.y = L.ly + 34; guideMal.golv = L.ky - 2; guideMal.tak = L.by + BH - 30;   // mellan lådan och knapparna, annars ovanför kopparna (nedersta raden på tavlan)
     if (guideSteg() === 'dra') {

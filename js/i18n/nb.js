@@ -285,4 +285,12 @@ export default {
   "Lay your own tunnels under the stones.": "Legg dine egne tunneler under steinene.",
   "The Wheel Top": "Hjultoppen",
   "Gear chutes tip back and forth while the marbles roll.": "Tannhjulsrenner vipper fram og tilbake mens kulene ruller.",
+  "Share the replay": "Del reprisen",
+  "Making your replay…": "Lager reprisen …",
+  "The replay could not be made.": "Reprisen kunne ikke lages.",
+  "I solved level {0} in Rollbrook with three stars. Can you?": "Jeg klarte bane {0} i Rollbrook med tre stjerner. Klarer du det?",
+  "I solved today's Rollbrook level with three stars. Can you?": "Jeg klarte dagens bane i Rollbrook med tre stjerner. Klarer du det?",
+  "Sharing is not available here.": "Deling er ikke mulig her.",
+  "Achievements": "Prestasjoner",
+  "Game Center is not signed in.": "Game Center er ikke logget inn.",
 };

@@ -18,6 +18,8 @@ let package = Package(
         .package(name: "CapacitorPushNotifications", path: "plugins/push-notifications"),
         .package(name: "CapgoCapacitorUpdater", path: "plugins/capacitor-updater"),
         .package(name: "CapgoNativePurchases", path: "plugins/native-purchases"),
+        .package(name: "EightbitGameCenter", path: "plugins/game-center"),
+        .package(name: "RollbrookDela", path: "plugins/dela"),
     ],
     targets: [
         .target(
@@ -31,6 +33,8 @@ let package = Package(
                 .product(name: "CapacitorPushNotifications", package: "CapacitorPushNotifications"),
                 .product(name: "CapgoCapacitorUpdater", package: "CapgoCapacitorUpdater"),
                 .product(name: "CapgoNativePurchases", package: "CapgoNativePurchases"),
+                .product(name: "EightbitGameCenter", package: "EightbitGameCenter"),
+                .product(name: "RollbrookDela", package: "RollbrookDela"),
             ]
         ),
     ]

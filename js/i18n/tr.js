@@ -285,4 +285,12 @@ export default {
   "Lay your own tunnels under the stones.": "Taşların altına kendi tünellerini koy.",
   "The Wheel Top": "Çark Tepesi",
   "Gear chutes tip back and forth while the marbles roll.": "Bilyeler yuvarlanırken dişli oluklar bir o yana bir bu yana yatar.",
+  "Share the replay": "Tekrarı paylaş",
+  "Making your replay…": "Tekrar hazırlanıyor…",
+  "The replay could not be made.": "Tekrar oluşturulamadı.",
+  "I solved level {0} in Rollbrook with three stars. Can you?": "Rollbrook'ta {0}. bölümü üç yıldızla çözdüm. Sen yapabilir misin?",
+  "I solved today's Rollbrook level with three stars. Can you?": "Rollbrook'un günlük bölümünü üç yıldızla çözdüm. Sen yapabilir misin?",
+  "Sharing is not available here.": "Burada paylaşım yapılamıyor.",
+  "Achievements": "Başarılar",
+  "Game Center is not signed in.": "Game Center'a giriş yapılmadı.",
 };

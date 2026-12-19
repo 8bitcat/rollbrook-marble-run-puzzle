@@ -158,5 +158,6 @@ export function dagensSvit() {
   const d = idag(), igar = idag(Date.now() - DAG);
   if (S.dsvit.sista === d) return S.dsvit.n;
   S.dsvit = { n: S.dsvit.sista === igar ? S.dsvit.n + 1 : 1, sista: d };
+  S.dagensAntal = (S.dagensAntal || 0) + 1;   // alla dagliga banor (Game Center-prestationen, rapporten s7)
   return S.dsvit.n;
 }

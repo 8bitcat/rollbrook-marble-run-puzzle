@@ -113,15 +113,18 @@ export function ledtrad() {
 }
 
 // ---------- körningen ----------
-export function kor() {
+// repris = rapportens s3: samma bana körs igen för inspelningen och räknas inte som ett försök
+export function kor({ repris = false } = {}) {
   if (SP.laget !== 'bygg') return;
   const M = window.Matter;
   SP.V = nyVarld(M, SP.bana, SP.delar.map(({ t, k, r }) => ({ t, k, r })));
   SP.laget = 'kor'; SP.ack = 0; SP.tid = 0; SP.res = null; SP.spar = []; SP.fart = 1;
-  SP.korningar++;
-  if (!SP.dagens && !SP.verkstad) { S.korningar[SP.nr] = (S.korningar[SP.nr] || 0) + 1; }
-  S.korTot++; spara();
-  vid('kor');
+  if (!repris) {
+    SP.korningar++;
+    if (!SP.dagens && !SP.verkstad) { S.korningar[SP.nr] = (S.korningar[SP.nr] || 0) + 1; }
+    S.korTot++; spara();
+  }
+  vid('kor', { repris });
 }
 export function stoppa() {
   if (SP.laget === 'bygg') return;

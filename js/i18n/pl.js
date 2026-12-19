@@ -285,4 +285,12 @@ export default {
   "Lay your own tunnels under the stones.": "Połóż własne tunele pod kamieniami.",
   "The Wheel Top": "Szczyt Koła",
   "Gear chutes tip back and forth while the marbles roll.": "Rynny z zębatką przechylają się, gdy kulki się toczą.",
+  "Share the replay": "Udostępnij powtórkę",
+  "Making your replay…": "Tworzę powtórkę…",
+  "The replay could not be made.": "Nie udało się utworzyć powtórki.",
+  "I solved level {0} in Rollbrook with three stars. Can you?": "Rozwiązałem poziom {0} w Rollbrook na trzy gwiazdki. A ty?",
+  "I solved today's Rollbrook level with three stars. Can you?": "Rozwiązałem dzisiejszy poziom w Rollbrook na trzy gwiazdki. A ty?",
+  "Sharing is not available here.": "Udostępnianie nie jest tu dostępne.",
+  "Achievements": "Osiągnięcia",
+  "Game Center is not signed in.": "Game Center nie jest zalogowane.",
 };

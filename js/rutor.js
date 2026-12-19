@@ -153,7 +153,9 @@ const RUTA = {
   // ===== klar bana =====
   vinst(d, t) {
     const res = d.res || {}, n = d.stjarnor || 1;
-    const r = ram(226, 222, d.dagens ? T(['Daily level solved!', 'Dagens bana klar!']) : T(['Level {0} solved!', 'Bana {0} klar!'], (d.nr || 0) + 1), { stang: false });
+    // tre stjärnor: «Dela reprisen» (rapporten s3), bara där delningen av filer finns
+    const rep = n === 3 && !!H.kanRepris?.(), ex = rep ? 26 : 0;
+    const r = ram(226, 222 + ex, d.dagens ? T(['Daily level solved!', 'Dagens bana klar!']) : T(['Level {0} solved!', 'Bana {0} klar!'], (d.nr || 0) + 1), { stang: false });
     const a = (performance.now() - R.t0) / 1000;
     let y = r.iy + 2;
     // stjärnorna kommer en i taget
@@ -170,9 +172,10 @@ const RUTA = {
     if (n < 3 && !d.dagens) { y += stycke(T(['Try with fewer parts for three stars.', 'Prova med färre delar för tre stjärnor.']), r.ix, y, r.iw, { color: vit2, align: 'c' }); }
     else if (d.mastare === 'ny') { const s = T(['Master star!', 'Mästarstjärna!']), w = textW(s) + 14; g.drawImage(RT.stjarna('m'), Math.round(V.W / 2 - w / 2), y - 2); skriv(s, Math.round(V.W / 2 - w / 2) + 14, y, { color: PAL.rod3 }); y += 12; }
     else if (d.mastare === 'kan') { y += stycke(T(['A master solution uses one part fewer. Can you find it?', 'En mästarlösning har en del färre. Hittar du den?']), r.ix, y, r.iw, { color: vit2, align: 'c' }); }
-    g.drawImage(RT.bram('glad', Math.floor(t * 4) % 2), V.W / 2 - 14, r.y + r.h - 110);
+    g.drawImage(RT.bram('glad', Math.floor(t * 4) % 2), V.W / 2 - 14, r.y + r.h - 110 - ex);
     for (let i = 0; i < 20; i++) { const q = ((t * 0.6 + i * 0.37) % 1), x = Math.round(V.W / 2 + Math.sin(i * 2.3) * (30 + q * 80)), yy = Math.round(r.y + q * 120 - 10); rect(x, yy, 2, 2, ['#f6d050', '#e8604c', '#5a90dc', '#86c04a'][i % 4]); }
     const by = r.y + r.h - 64;
+    if (rep) knapp('vinst_repris', r.ix, by - 26, r.iw, 22, T(['Share the replay', 'Dela reprisen']), () => H.repris?.(), { farg: 'bla', ikon: RT.ikon('dela') });
     if (d.dagens) {
       knapp('vinst_topp', r.ix, by, r.iw, 24, T(['See the top list', 'Se topplistan']), () => { stang(); H.kvarn?.(); visa('topp'); }, { farg: 'bla', ikon: RT.ikon('trofe') });
     } else if (d.nasta != null) {
@@ -358,7 +361,13 @@ const RUTA = {
       }
       if (!(tp.topp || []).length) y += stycke(T(['Nobody has solved a daily level this week yet. Be the first!', 'Ingen har löst en daglig bana den här veckan än. Bli först!']), r.ix, y, r.iw, { color: vit, align: 'c' });
       if (tp.min) { y += 4; skriv(T(['You: place {0} of {1}', 'Du: plats {0} av {1}'], tp.min.plats, tp.antal), V.W / 2, y, { align: 'c', color: PAL.rod3 }); }
-      if (tp.cachad) skriv(T(['(offline)', '(utan nät)']), V.W / 2, r.y + r.h - 46, { align: 'c', color: vit2 });
+      if (tp.cachad) skriv(T(['(offline)', '(utan nät)']), V.W / 2, r.y + r.h - (H.gcFinns?.() ? 70 : 46), { align: 'c', color: vit2 });
+    }
+    // Game Center (rapporten s7, från bygge 1.0.1): veckans lista och prestationerna i Apples egen vy
+    if (H.gcFinns?.()) {
+      const hw = Math.floor((r.iw - 4) / 2), gy = r.y + r.h - 56;
+      knapp('topp_gc', r.ix, gy, hw, 20, 'Game Center', () => H.gcVisa?.('vecka'), { farg: 'tra', ikon: RT.ikon('trofe') });
+      knapp('topp_pr', r.ix + hw + 4, gy, hw, 20, T(['Achievements', 'Prestationer']), () => H.gcVisa?.('prestationer'), { farg: 'tra', ikon: RT.ikon('bock') });
     }
     knapp('topp_dagens', r.ix, r.y + r.h - 32, r.iw, 22, T(['Play the daily level', 'Spela dagens bana']), () => { stang(); H.dagens?.(); }, { farg: 'gron' });
   },

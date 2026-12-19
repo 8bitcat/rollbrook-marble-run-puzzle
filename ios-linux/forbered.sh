@@ -48,6 +48,19 @@ for p in @capacitor-community/in-app-review @capacitor/app @capacitor/local-noti
   done
 done
 
+# 1.0.1: våra egna pluginer (inga npm-paket): Game Center (rapporten s7) och delningen av reprisen (s3)
+for p in game-center dela; do rsync -a "$APP/plugins/$p/" "$UT/plugins/$p/"; done
+
 mkdir -p "$UT/res"
 rsync -a "$IOS/public" "$IOS/capacitor.config.json" "$IOS/config.xml" "$UT/res/"
+# cap sync känner inte till de egna pluginerna: lägg dem i packageClassList, annars hittar Capacitor dem inte
+python3 - "$UT/res/capacitor.config.json" <<'PY'
+import json, sys
+p = sys.argv[1]; c = json.load(open(p))
+l = c.setdefault('packageClassList', [])
+for k in ('GameCenterPlugin', 'DelaPlugin'):
+    if k not in l: l.append(k)
+json.dump(c, open(p, 'w'), indent='\t')
+PY
+for k in GameCenterPlugin DelaPlugin; do grep -q "$k" "$UT/res/capacitor.config.json" || { echo "$k saknas i capacitor.config.json"; exit 1; }; done
 echo "klart: $UT ($NAMN, $BUNDLE, version $VERSION, bygge $BUILD)"

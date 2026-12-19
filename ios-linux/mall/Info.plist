@@ -64,5 +64,7 @@
 	<false/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Rollbrook saves the replay of your marble run to your photos when you choose Save Image.</string>
 </dict>
 </plist>

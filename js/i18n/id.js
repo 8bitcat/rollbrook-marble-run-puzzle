@@ -285,4 +285,12 @@ export default {
   "Lay your own tunnels under the stones.": "Pasang terowonganmu sendiri di bawah batu.",
   "The Wheel Top": "Puncak Roda",
   "Gear chutes tip back and forth while the marbles roll.": "Seluncur roda gigi miring bolak-balik saat kelereng menggelinding.",
+  "Share the replay": "Bagikan tayangan ulang",
+  "Making your replay…": "Membuat tayangan ulang…",
+  "The replay could not be made.": "Tayangan ulang tidak bisa dibuat.",
+  "I solved level {0} in Rollbrook with three stars. Can you?": "Aku menyelesaikan level {0} di Rollbrook dengan tiga bintang. Kamu bisa?",
+  "I solved today's Rollbrook level with three stars. Can you?": "Aku menyelesaikan level harian Rollbrook dengan tiga bintang. Kamu bisa?",
+  "Sharing is not available here.": "Berbagi tidak tersedia di sini.",
+  "Achievements": "Pencapaian",
+  "Game Center is not signed in.": "Game Center belum masuk.",
 };

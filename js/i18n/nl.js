@@ -285,4 +285,12 @@ export default {
   "Lay your own tunnels under the stones.": "Leg je eigen tunnels onder de stenen.",
   "The Wheel Top": "De Wieltop",
   "Gear chutes tip back and forth while the marbles roll.": "Tandwielgoten kantelen heen en weer terwijl de knikkers rollen.",
+  "Share the replay": "Deel de herhaling",
+  "Making your replay…": "Herhaling maken…",
+  "The replay could not be made.": "De herhaling kon niet worden gemaakt.",
+  "I solved level {0} in Rollbrook with three stars. Can you?": "Ik heb level {0} in Rollbrook met drie sterren opgelost. Lukt het jou?",
+  "I solved today's Rollbrook level with three stars. Can you?": "Ik heb het dagelijkse Rollbrook-level met drie sterren opgelost. Lukt het jou?",
+  "Sharing is not available here.": "Delen kan hier niet.",
+  "Achievements": "Prestaties",
+  "Game Center is not signed in.": "Game Center is niet ingelogd.",
 };

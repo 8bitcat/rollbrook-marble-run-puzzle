@@ -285,4 +285,12 @@ export default {
   "Lay your own tunnels under the stones.": "Laita omat tunnelit kivien alle.",
   "The Wheel Top": "Rattaan huippu",
   "Gear chutes tip back and forth while the marbles roll.": "Hammasratasrännit keinuvat, kun kuulat vierivät.",
+  "Share the replay": "Jaa uusinta",
+  "Making your replay…": "Tehdään uusintaa …",
+  "The replay could not be made.": "Uusintaa ei voitu tehdä.",
+  "I solved level {0} in Rollbrook with three stars. Can you?": "Ratkaisin Rollbrookin radan {0} kolmella tähdellä. Pystytkö sinä?",
+  "I solved today's Rollbrook level with three stars. Can you?": "Ratkaisin Rollbrookin päivän radan kolmella tähdellä. Pystytkö sinä?",
+  "Sharing is not available here.": "Jakaminen ei onnistu täällä.",
+  "Achievements": "Saavutukset",
+  "Game Center is not signed in.": "Game Center ei ole kirjautunut.",
 };
