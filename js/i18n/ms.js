@@ -221,5 +221,9 @@ export default {
   "pl": "Polski",
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
-  "ms": "Bahasa Melayu"
+  "ms": "Bahasa Melayu",
+  "Tip: tap a part on the board to flip it the other way. You will need it soon!": "Petua: ketik bahagian di papan untuk membaliknya ke arah lain. Kamu akan perlukannya tidak lama lagi!",
+  "The water wheel is standing still on {0}. Only one level left.": "Kincir air terhenti di {0}. Tinggal satu tahap lagi.",
+  "1 part or fewer": "1 bahagian atau kurang",
+  "1 part used · goal {0}": "1 bahagian digunakan · sasaran {0}",
 };

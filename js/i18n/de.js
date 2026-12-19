@@ -222,4 +222,8 @@ export default {
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
+  "Tip: tap a part on the board to flip it the other way. You will need it soon!": "Tipp: Tippe auf ein Teil auf dem Brett, dann dreht es sich in die andere Richtung. Das brauchst du bald!",
+  "The water wheel is standing still on {0}. Only one level left.": "Das Wasserrad steht still bei {0}. Nur noch ein Level.",
+  "1 part or fewer": "1 Teil oder weniger",
+  "1 part used · goal {0}": "1 Teil · Ziel {0}",
 };

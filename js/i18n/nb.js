@@ -222,4 +222,8 @@ export default {
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
+  "Tip: tap a part on the board to flip it the other way. You will need it soon!": "Tips: trykk på en del på brettet, så snur den seg andre veien. Det trenger du snart!",
+  "The water wheel is standing still on {0}. Only one level left.": "Vannhjulet står stille på {0}. Bare ett brett igjen.",
+  "1 part or fewer": "1 del eller færre",
+  "1 part used · goal {0}": "1 del brukt · mål {0}",
 };

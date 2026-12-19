@@ -15,3 +15,4 @@
 - 2026-12-19 Bygge 2 ersatte bygge 1 i inskicket (bygge 1 hade den blå stilen). Apple svarade 500 på en statusfråga under uppladdningen; bygget blev ändå VALID.
 - 2026-12-19 Inskickad: 1.0 (2), reviewSubmission 3365c5ea-dc4e-4e45-ad2d-53679c6ded96, AFTER_APPROVAL, köpen hela/guld/nyckel/lada/pase i samma inskick. Inget pris eller namn behövde väljas utöver KONCEPT.md.
 - 2026-12-19 AI-ljudet (4 låtar + 24 ljud) står i GPU-kön (job-000311) och kodas till ai-ljud/ut-rb/spel/. Det går in i spelet först när Carl sagt ja, som självuppdatering.
+- 2026-12-19 Apprapporten: https://kingensdator.taildec823.ts.net/rapport/rollbrook-marble-run-puzzle/ (34 förslag, 30 som självuppdatering). De 12 buggarna och regelbrotten rättas direkt och släpps som självuppdatering efter godkännandet; resten när Carl kryssar i tornet.

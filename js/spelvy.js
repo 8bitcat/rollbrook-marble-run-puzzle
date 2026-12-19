@@ -126,7 +126,9 @@ export function ritaSpel(t) {
   }
 
   // spåren från förra körningen (prickar i kulans färg)
-  if (bygg) for (const s of SP.spar) {
+  // också i missrutan, som hänvisar till prickarna (förr syntes de först efter «Justera banan»)
+  const missad = SP.laget === 'klar' && SP.res && !SP.res.klar;
+  if (bygg || missad) for (const s of SP.spar) {
     if (!s) continue;
     const f = { R: PAL.rod1, B: PAL.bla1, G: PAL.gras1, Y: PAL.gul1 }[s.f];
     g.globalAlpha = 0.55;
@@ -176,12 +178,14 @@ export function ritaSpel(t) {
     vantar.slice(0, 4).forEach((f, i) => g.drawImage(RT.kula(f, S.valtSkal), x + 2 + (i % 2) * 6 + (i >= 2 ? 3 : 0), y - 1 + (i >= 2 ? -5 : 0) + 4 - (i % 2)));
     if (vantar.length > 4) skriv('+' + (vantar.length - 4), x + C - 1, y - 6, { align: 'r', color: PAL.ink });
   });
-  // kulorna
+  // kulorna, klippta mot tavlan: en kula som missar försvinner i bäcken i stället för att synas på väggen under
+  g.save(); g.beginPath(); g.rect(bx, by, BW, BH); g.clip();
   for (const k of kulor()) {
     if (k.ute) continue;
     const p = k.b.position;
     g.drawImage(RT.kula(k.farg, S.valtSkal), Math.round(bx + p.x - 4.5), Math.round(by + p.y - 4.5));
   }
+  g.restore();
   // delen man drar
   if (DR.aktiv && DR.flyttad) {
     const t0 = DR.i >= 0 ? SP.delar[DR.i]?.t : ({ ramp: 'r', tratt: 'v', studs: 'o', vaxel: 'x', magnet: 'm', SR: 'R', SB: 'B', SG: 'G', SY: 'Y' }[DR.typ]);
@@ -243,7 +247,8 @@ function ritaKnappar(t) {
 }
 
 function ritaMiss(t) {
-  const r = SP.res, w = Math.min(V.W - 20, 210), x = Math.round((V.W - w) / 2), y = L.by + 70;
+  // överst på tavlan, där trattarna sitter, så att mitten (där kulan gick fel) syns
+  const r = SP.res, w = Math.min(V.W - 20, 210), x = Math.round((V.W - w) / 2), y = L.by + 4;
   panel(x, y, w, 58, 'pap');
   skriv(T(['{0} of {1} marbles in the right cup', '{0} av {1} kulor i rätt kopp'], r.ratt, r.totalt), V.W / 2, y + 9, { align: 'c', color: PAL.ink });
   const varfor = r.fel ? T(['Some went into the wrong cup.', 'Några hamnade i fel kopp.']) : r.ute ? T(['Some splashed into the brook.', 'Några plaskade ner i bäcken.']) : T(['Some got stuck on the way.', 'Några fastnade på vägen.']);

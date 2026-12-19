@@ -12,13 +12,13 @@ import { ritaKvarn } from './kvarn.js';
 import { R, visa, stang, oppen, ritaRuta, handlingar } from './rutor.js';
 import * as ljud from './ljud.js';
 import { ritaGuide, guideTryck, guideHandelse, guideHandlingar, guideAktiv, startaOm, guideMal, guideSteg } from './guide.js';
-import { startShop, buy, restore, priceText } from './shop.js';
+import { startShop, buy, restore, priceText, SKU, prisFor } from './shop.js';
 import { startNotify, canAsk, askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { happyMoment } from './rate.js';
 import { shareInvite } from './share.js';
 import { vanner } from './vanner.js';
 import { startaAppuppdatering, appinfo, vidAppinfo } from './appupdate.js';
-import { C } from './fysik.js';
+import { C, BH } from './fysik.js';
 
 startaAppuppdatering();           // inom 15 s, annars rullar Capgo tillbaka
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
@@ -52,6 +52,8 @@ function spela(nr) {
     if (visas) visa('nydel', { typ: Object.keys(BANOR[nr].lada).find((k) => k === visas || (visas === 'SR' && k[0] === 'S')) || visas });
     else visa('info', { titel: T(['Tunnels', 'Tunnlar']), text: T(['A marble that rolls into a tunnel pops out of the tunnel with the same colour flag further down.', 'En kula som rullar in i en tunnel kommer ut ur tunneln med samma färgflagga längre ner.']) });
   }
+  // erbjudandena också här: «Nästa bana» går förbi kvarnen, så den som spelar i ett svep såg dem aldrig (rapporten p1)
+  erbjudanden();
 }
 function dagens() {
   startaBana(0, { dagens: true });
@@ -165,14 +167,18 @@ vidSpelvy((typ, d) => {
 window.__visa = visa; window.__stang = stang; window.__spela = spela; window.__dagens = dagens; window.__kvarn = tillKvarn; window.__V = V; window.__zon = zonAv;
 
 // ---------- köpen ----------
+// köptratten med standardnamnen (stats-server/README.md): kop_start → kop | kop_avbrutet | kop_fel | kop_vantar.
+// Platsen kommer från senaste stats8.butik() (butiken eller erbjudandet).
+const S8 = (f, ...a) => { try { window.stats8?.[f]?.(...a); } catch { /* ingen statistik */ } };
 async function kop(k) {
   if (ager(k)) return;
-  st8('kop_tryck_' + k);
+  S8('kopStart', SKU(k));
   const r = await buy(k);
-  if (r === 'ok') { st8(`kop:${k}:d${speldagar()}`); kopt(k); }
+  if (r === 'ok') { const p = prisFor(k); S8('kop', SKU(k), p.pris, p.valuta); st8('kop_speldag_' + Math.min(speldagar(), 30)); kopt(k); }
   else if (r === 'web') visa('info', { titel: T(['In the app', 'I appen']), text: T(['Purchases are made in the iPhone and iPad app.', 'Köpen görs i appen på iPhone och iPad.']) });
-  else if (r === 'pending') toast(T(['Waiting for approval…', 'Väntar på godkännande …']));
-  else if (r === 'error') toast(T(['The purchase did not go through.', 'Köpet gick inte igenom.']), PAL.rod0);
+  else if (r === 'pending') { S8('kopVantar', SKU(k)); toast(T(['Waiting for approval…', 'Väntar på godkännande …'])); }
+  else if (r === 'cancel') S8('kopAvbrutet', SKU(k), undefined, 'avbrot');
+  else if (r === 'error') { S8('kopFel', SKU(k), undefined, 'storekit'); toast(T(['The purchase did not go through.', 'Köpet gick inte igenom.']), PAL.rod0); }
 }
 function kopt(k) {
   ljud.spela('buy');
@@ -183,14 +189,16 @@ function kopt(k) {
 // ---------- rutornas handlingar ----------
 handlingar({
   ljud: (n) => ljud.spela(n),
-  visad: (namn) => {
+  visad: (namn, d) => {
     st8('ruta_' + namn);
-    if (namn === 'butik') st8('butik_oppnad');
+    if (namn === 'butik') S8('butik', d?.plats || (G.var === 'spel' ? 'spel' : 'kvarn'));
+    if (namn === 'erbjudande') S8('butik', 'erbj_' + (d?.k || ''));
     if (namn === 'vanner') vanner.lista(idag()).then((l) => { G.vanLista = (l?.vanner || []); }).catch(() => {});
     if (namn === 'topp') { G.topp = null; vanner.topp(idag()).then((t) => { G.topp = t || { topp: [], cachad: true }; }).catch(() => { G.topp = { topp: [], cachad: true }; }); }
     if (namn === 'fler') hamtaFler();
   },
-  stangd: () => {},
+  // ett erbjudande som stängs utan köp (G1: hur många säger nej)
+  stangd: (namn, d) => { if (namn === 'erbjudande' && d?.k && !ager(d.k)) st8('erbj_nej_' + d.k); },
   spela: (nr) => spela(nr), dagens, kvarn: tillKvarn,
   igen: () => { stoppa(); },
   gava: (res) => {
@@ -198,7 +206,7 @@ handlingar({
     const txt = T(['+{0} hints! Come back tomorrow for the next card.', '+{0} ledtrådar! Kom tillbaka i morgon för nästa kort.'], res.led);
     visa('beloning', res.skal ? { titel: T(['Daily gift', 'Dagens gåva']), bild: RT.kula('B', res.skal), text: T(['A new marble pattern!', 'Ett nytt kulmönster!']) + ' ' + txt } : { titel: T(['Daily gift', 'Dagens gåva']), ikon: 'ledtrad', text: txt });
   },
-  pris: (k) => priceText(k), kop, aterstall: async () => { const n = await restore(false); if (n === 'web') toast(T(['Purchases are made in the app.', 'Köpen görs i appen.'])); else if (n === 'error') toast(T(['Could not reach the App Store.', 'Kunde inte nå App Store.']), PAL.rod0); else toast(n ? T(['Purchases restored!', 'Köpen återställda!']) : T(['No purchases to restore.', 'Inga köp att återställa.'])); },
+  pris: (k) => priceText(k), kop, aterstall: async () => { S8('aterstall'); const n = await restore(false); if (n === 'web') toast(T(['Purchases are made in the app.', 'Köpen görs i appen.'])); else if (n === 'error') toast(T(['Could not reach the App Store.', 'Kunde inte nå App Store.']), PAL.rod0); else toast(n ? T(['Purchases restored!', 'Köpen återställda!']) : T(['No purchases to restore.', 'Inga köp att återställa.'])); },
   nollstall: async () => { const r = await vanner.nollstall(); toast(r.ok ? T(['Friend code erased. You got a new one.', 'Kompiskoden är raderad. Du har fått en ny.']) : T(['No connection right now.', 'Inget nät just nu.'])); st8('kod_nollstalld'); },
   minKod: () => vanner.kod(), bjudIn: () => { const k = vanner.kod(); if (k) { st8('bjud_in'); shareInvite(k); } else toast(T(['No connection right now.', 'Inget nät just nu.'])); },
   vanLista: () => G.vanLista,
@@ -282,7 +290,7 @@ function bildruta(nu) {
     // guidens dra-steg: från rännan i lådan till lösningens första ruta
     if (guideSteg() === 'dra') {
       const slot = nyZon('lada_ramp'), l = SP.bana.losning?.[0];
-      guideMal.y = L.ly + 34;
+      guideMal.y = L.ly + 34; guideMal.golv = L.ky - 2; guideMal.tak = L.by + BH - 30;   // mellan lådan och knapparna, annars ovanför kopparna (nedersta raden på tavlan)
       guideMal.fran = slot || null;
       guideMal.till = l ? { ...cellXY(l[1], l[2]), w: C, h: C } : null;
     }

@@ -17,8 +17,8 @@ export function visa(namn, data = {}) {
 }
 export function ovanpa(namn, data = {}) { if (R.namn) R.ko.unshift([R.namn, R.data]); R.namn = null; visa(namn, data); }
 export function stang() {
-  const var_ = R.namn; R.namn = null; R.data = null;
-  H.stangd?.(var_);
+  const var_ = R.namn, d = R.data; R.namn = null; R.data = null;
+  H.stangd?.(var_, d);
   const n = R.ko.shift();
   if (n) visa(n[0], n[1]);
 }
@@ -35,7 +35,7 @@ function ram(w, h, titel, o = {}) {
   zon('ram', x, y, w, h, null, { ljud: null, nyp: 0 });
   panel(x, y, w, h, o.typ || 'rit');
   if (titel) band(V.W / 2, y - 7, titel, o.bandFarg);
-  if (o.stang !== false) { knapp('stang', x + w - 22, y + 6, 16, 15, '', () => stang(), { farg: 'rod', ljud: 'close', nyp: 8 }); kryss(x + w - 14, y + 12); }
+  if (o.stang !== false) { knapp('stang', x + w - 22, y + 6, 16, 15, '', () => stang(), { farg: 'rod', ljud: 'close', nyp: 8 }); kryss(x + w - 14, y + 12); stangYta = [x + w - 22, y + 6]; }
   return { x, y, w, h, ix: x + 10, iy: y + 16, iw: w - 20 };
 }
 function kryss(cx, cy) { for (let i = -2; i <= 2; i++) { px(cx + i, cy + i, PAL.vit); px(cx + i, cy - i, PAL.vit); } }
@@ -61,10 +61,15 @@ function rullaSlut(r) {
 function lapp(x, y, w, h, f = PAL.vit) { rect(x, y, w, h, PAL.pap4); rect(x + 1, y + 1, w - 2, h - 2, f); rect(x + 1, y + 1, w - 2, 1, PAL.vit); rect(x + 1, y + h - 2, w - 2, 1, PAL.pap2); }
 function stjarnRad(x, y, n) { for (let i = 0; i < 3; i++) g.drawImage(RT.stjarna(i < n), x + i * 11, y); }
 
+// Stängkrysset registreras om sist, så att det vinner över innehållet under det (det sist registrerade vinner).
+// Förr träffade ett tryck mitt på krysset «Ljud», «Svenska» eller första raden i Fler spel (rapporten 19 dec).
+let stangYta = null;
 export function ritaRuta(t) {
   if (!R.namn) return;
   const f = RUTA[R.namn];
+  stangYta = null;
   if (f) f(R.data || {}, t);
+  if (stangYta) zon('stang', stangYta[0], stangYta[1], 16, 15, () => stang(), { ljud: 'close', nyp: 8 });
 }
 
 const RUTA = {
@@ -120,7 +125,8 @@ const RUTA = {
     const par = d.par || 1;
     const r = ram(220, 150, T(['Stars', 'Stjärnor']));
     let y = r.iy;
-    const rader = [[3, T(['{0} parts or fewer', '{0} delar eller färre'], par)], [2, T(['{0} parts or fewer', '{0} delar eller färre'], par + 2)], [1, T(['All marbles in the right cup', 'Alla kulor i rätt kopp'])]];
+    const hogst = (n) => (n === 1 ? T(['1 part or fewer', '1 del eller färre']) : T(['{0} parts or fewer', '{0} delar eller färre'], n));
+    const rader = [[3, hogst(par)], [2, hogst(par + 2)], [1, T(['All marbles in the right cup', 'Alla kulor i rätt kopp'])]];
     for (const [n, s] of rader) { stjarnRad(r.ix, y, n); skriv(s, r.ix + 40, y + 2, { color: vit }); y += 16; }
     stycke(T(['Every level can be solved without hints. Fixed parts (with a rivet) cannot be moved.', 'Alla banor går att lösa utan ledtrådar. Fasta delar (med en nit) går inte att flytta.']), r.ix, y + 4, r.iw, { color: vit2, align: 'c' });
   },
@@ -139,7 +145,7 @@ const RUTA = {
       g.drawImage(b, x, yy, w, b.height * s);
     }
     y += 32;
-    skriv(T(['{0} parts used · goal {1}', '{0} delar · mål {1}'], res.delar, d.par), V.W / 2, y, { align: 'c', color: vit });
+    skriv(res.delar === 1 ? T(['1 part used · goal {0}', '1 del · mål {0}'], d.par) : T(['{0} parts used · goal {1}', '{0} delar · mål {1}'], res.delar, d.par), V.W / 2, y, { align: 'c', color: vit });
     y += 12;
     if (d.rekord) { skriv(T(['New best!', 'Nytt rekord!']), V.W / 2, y, { align: 'c', color: PAL.rod3 }); y += 12; }
     if (n < 3 && !d.dagens) { y += stycke(T(['Try with fewer parts for three stars.', 'Prova med färre delar för tre stjärnor.']), r.ix, y, r.iw, { color: vit2, align: 'c' }); }
@@ -184,7 +190,7 @@ const RUTA = {
       skriv(T(['Day {0}', 'Dag {0}'], i + 1), x + cw / 2, y + 4, { align: 'c', color: PAL.ink2 });
       if (gv.skal) g.drawImage(RT.kula('B', gv.skal), Math.round(x + cw / 2 - 4), y + 17);
       else g.drawImage(RT.ikon(gv.stor ? 'gava' : 'ledtrad'), Math.round(x + cw / 2 - 8), y + 14);
-      skriv(gv.skal ? T(['+marble', '+kula']) : `+${gv.ledtradar}`, x + cw / 2, y + 34, { align: 'c', color: ink });
+      skriv(gv.skal && !S.skal[gv.skal] ? T(['+marble', '+kula']) : `+${gv.ledtradar + (gv.skal ? 2 : 0)}`, x + cw / 2, y + 34, { align: 'c', color: ink });   // har man kulan blir det +2 ledtrådar (taGava)
       if (i < dagIdx) g.drawImage(RT.ikon('bock'), x + cw - 14, y + 1);
       if (idagKort && klar && Math.floor(t * 3) % 2) rect(x, y, cw, 1, PAL.rod1);
     });
@@ -218,7 +224,7 @@ const RUTA = {
       if (tagg && !ag) { const w = textW(tagg) + 6; rect(r.ix + r.iw - w, y + 3, w, 10, p.basta ? PAL.rod2 : PAL.bla2); skriv(tagg, r.ix + r.iw - w / 2, y + 4, { align: 'c', color: PAL.vit }); }
       stycke(T(p.text), r.ix + 22, y + 17, textB, { color: PAL.ink2 });
       const pris = ag ? T(['Owned', 'Köpt']) : H.pris?.(k) || p.usd;
-      knapp('kop_' + k, r.ix + r.iw - 58, y + h - 24, 58, 20, pris, () => H.kop?.(k), { farg: ag ? 'gra' : 'gron', av: ag, ljud: null });
+      knapp('kop_' + k, r.ix + r.iw - 58, y + h - 24, 58, 20, pris, () => H.kop?.(k), { farg: ag ? 'gra' : 'gron', av: ag, ljud: null, nyp: 8 });
       y += h + 4;
     }
     knapp('aterstall', r.ix, y + 2, r.iw, 20, T(['Restore purchases', 'Återställ köp']), () => H.aterstall?.(), { farg: 'tra' });
@@ -235,9 +241,11 @@ const RUTA = {
     lista.forEach((s, i) => {
       const x = r.ix + (i % 2) * (cw + 4), y = r.iy + ty + 2 + Math.floor(i / 2) * rh, har = harSkal(s), vald = S.valtSkal === s;
       lapp(x, y, cw, rh - 4, vald ? PAL.gul0 : har ? PAL.pap1 : PAL.sten1);
-      if (har) ['R', 'B', 'G', 'Y'].forEach((f, j) => g.drawImage(RT.kula(f, s), x + 5 + j * 10, y + 5 + (j % 2) * 2));
-      else g.drawImage(RT.ikon('las'), x + 14, y + 3);
-      skriv(T(SKAL[s].namn), x + 48, y + 6, { color: ink });
+      // kulorna 2×2 och låset till vänster, så att namnet får plats (Clear glass, Stjärnströdd gick förr in i låset)
+      if (har) ['R', 'B', 'G', 'Y'].forEach((f, j) => g.drawImage(RT.kula(f, s), x + 4 + (j % 2) * 10, y + 3 + Math.floor(j / 2) * 9));
+      else g.drawImage(RT.ikon('las'), x + 4, y + 3);
+      const nm = T(SKAL[s].namn), nx = x + 26, nw = cw - 30;
+      if (textW(nm) <= nw) skriv(nm, nx, y + 6, { color: ink }); else stycke(nm, nx, y + 2, nw, { color: ink });
       if (!har) stycke(T(SKAL[s].hur), x + 5, y + 19, cw - 10, { color: PAL.ink2 });
       else if (vald) skriv(T(['✓ In use', '✓ Vald']), x + 5, y + 22, { color: PAL.gras4 });
       else skriv(T(['Tap to use', 'Tryck för att välja']), x + 5, y + 22, { color: PAL.ink2 });

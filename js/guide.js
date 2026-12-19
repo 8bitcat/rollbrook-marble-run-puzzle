@@ -1,7 +1,7 @@
 // Rollbrook – Brams guide (grundregel 1c). Spelaren gör själv för att komma vidare: ett steg som pekar på en knapp
 // släpper först när just den knappen trycks, allt annat är nedtonat och knappen blinkar. Bara rena förklaringar har
 // «OK». «Hoppa över» finns i varje steg, och Inställningar → Så spelar man startar guiden igen.
-import { g, V, PAL, rect, panel, stycke, knapp, nyaZonerMed, baraZon, wrap, LINE } from './skarm.js';
+import { g, V, PAL, rect, panel, stycke, knapp, nyaZonerMed, baraZon, wrap, LINE, textW } from './skarm.js';
 import { S, spara } from './lager.js';
 import { T } from './sprak.js';
 import { bram } from './ritning.js';
@@ -13,6 +13,8 @@ const STEG = [
   { id: 'kor', var: 'spel', vanta: 'kor', bram: 'peka', text: ['Now tap RUN and watch the marbles roll.', 'Tryck nu på KÖR och se kulorna rulla.'] },
   { id: 'titta', var: 'spel', lage: 'fri', bram: 'tanka', text: ['If a marble misses, tap Adjust, move or flip a part (tap it) and run again.', 'Missar en kula: tryck på Justera, flytta eller vänd en del (tryck på den) och kör igen.'] },
   { id: 'nasta', var: 'vinst', vanta: 'vinst_nasta', bram: 'glad', text: ['The water wheel turns again! Fewer parts give more stars. Tap Next level.', 'Vattenhjulet snurrar igen! Färre delar ger fler stjärnor. Tryck på Nästa bana.'] },
+  // vända en del lärdes förr bara i «titta», som hoppas över när bana 1 klaras direkt – men bana 3 kräver det
+  { id: 'vand', var: 'spel', lage: 'ok', bram: 'tanka', text: ['Tip: tap a part on the board to flip it the other way. You will need it soon!', 'Tips: tryck på en del på tavlan så vänds den åt andra hållet. Det behöver du snart!'] },
   { id: 'ledtrad', var: 'spel', vanta: 'ledtrad', lage: 'ok', bram: 'sta', text: ['Stuck? The bulb is a hint: it puts one part in the right place. You get new hints every day from the gift in the mill.', 'Kör du fast? Lampan är en ledtråd: den lägger en del på rätt plats. Nya ledtrådar får du varje dag av gåvan i kvarnen.'] },
 ];
 const index = (id) => STEG.findIndex((s) => s.id === id);
@@ -25,7 +27,8 @@ export const guideSteg = () => (guideAktiv() ? steget().id : null);
 
 function ga(till) {
   S.guide.steg = till;
-  if (till >= STEG.length) { S.guide.klar = true; H.st8?.('guide_klar'); H.klar?.(); } else H.st8?.('guide_' + STEG[till].id);
+  // intro_klar = standardnamnet (tornets guidekolumn)
+  if (till >= STEG.length) { S.guide.klar = true; H.st8?.('guide_klar'); H.st8?.('intro_klar'); H.klar?.(); } else H.st8?.('guide_' + STEG[till].id);
   spara();
 }
 const framat = () => ga(S.guide.steg + 1);
@@ -45,7 +48,7 @@ export function guideHandelse(h) {
   else if (h === 'vinst' && nu <= index('titta')) ga(index('nasta'));
 }
 // dra-stegets mål: lådans fack och rutan (main.js sätter dem varje bildruta), y = var bubblan ska stå
-export const guideMal = { fran: null, till: null, y: null };
+export const guideMal = { fran: null, till: null, y: null, golv: null, tak: null };
 
 // ---------- ritningen ----------
 const blink = (t) => (Math.floor(t * 4) % 2 ? PAL.gul0 : PAL.gul1);
@@ -83,7 +86,8 @@ function bubbla(s, y, okKnapp, t) {
   return { x: bx, y: by, w: bw, h: bh };
 }
 function bubblansKnappar(b, okKnapp) {
-  knapp('guide_hoppa', b.x + b.w - 64, b.y + b.h - 4, 58, 14, T(['Skip guide', 'Hoppa över']), hoppaOver, { farg: 'tra', nyp: 6 });
+  const s = T(['Skip guide', 'Hoppa över']), hw = Math.max(58, textW(s) + 12);   // bredd efter texten (nl, de, it var för långa)
+  knapp('guide_hoppa', b.x + b.w - hw - 6, b.y + b.h - 4, hw, 14, s, hoppaOver, { farg: 'tra', nyp: 6 });
   if (okKnapp) knapp('guide_ok', b.x + BX, b.y + b.h - 28, 60, 18, 'OK', framat, { farg: 'gul' });
 }
 // en liten gul pil som studsar mot knappen
@@ -106,7 +110,15 @@ export function ritaGuide(ctx, t) {
   if (s.lage === 'fri' && ctx.laget === 'kor') return;   // låt kulorna rulla i fred
 
   if (s.lage === 'dra') {
-    bubblansKnappar(bubbla(s, guideMal.y, false, t), false);
+    // under lådan om bubblan (och «Hoppa över», 10 under) ryms före knapparna; annars ovanför lådan, eller överst
+    // om målrutan ligger där (vid 430 punkter och på franska täckte bubblan förr KÖR-raden, rapporten 19 dec)
+    const { bh } = matt(s, false), { till: m, golv, tak } = guideMal;
+    let y = guideMal.y;
+    if (golv != null && y + bh + 10 > golv) {
+      y = tak - bh - 10;
+      if (m && m.y + m.h > y - 2) y = V.top + 26;
+    }
+    bubblansKnappar(bubbla(s, y, false, t), false);
     const { fran, till } = guideMal;
     if (!fran || !till) return;
     kant(fran.x, fran.y, fran.w, fran.h, blink(t)); kant(till.x, till.y, till.w, till.h, blink(t));

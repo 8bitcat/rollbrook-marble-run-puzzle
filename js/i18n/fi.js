@@ -222,4 +222,8 @@ export default {
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
   "ms": "Bahasa Melayu",
+  "Tip: tap a part on the board to flip it the other way. You will need it soon!": "Vinkki: napauta osaa laudalla, niin se kääntyy toiseen suuntaan. Tarvitset sitä pian!",
+  "The water wheel is standing still on {0}. Only one level left.": "Vesipyörä seisoo kohdassa {0}. Enää yksi kenttä jäljellä.",
+  "1 part or fewer": "1 osa tai vähemmän",
+  "1 part used · goal {0}": "1 osa käytetty · tavoite {0}",
 };

@@ -221,5 +221,9 @@ export default {
   "pl": "Polski",
   "tr": "Türkçe",
   "id": "Bahasa Indonesia",
-  "ms": "Bahasa Melayu"
+  "ms": "Bahasa Melayu",
+  "Tip: tap a part on the board to flip it the other way. You will need it soon!": "Tip: tik op een onderdeel op het bord om het de andere kant op te draaien. Dat heb je zo nodig!",
+  "The water wheel is standing still on {0}. Only one level left.": "Het waterrad staat stil bij {0}. Nog maar één level.",
+  "1 part or fewer": "1 onderdeel of minder",
+  "1 part used · goal {0}": "1 onderdeel gebruikt · doel {0}",
 };

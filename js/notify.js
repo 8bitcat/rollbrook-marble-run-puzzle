@@ -38,7 +38,7 @@ export function plan(now = Date.now()) {
   const nb = nastaBana(), v = Math.floor(nb / PER_VANING), kvar = PER_VANING - klaraPaVaning(v);
   if (sn >= 2) out.push({ id: IDS.svit, prio: 0, t: at(grav ? 1 : 0, 20, 15), body: T(['You have solved a level {0} days in a row. One level tonight keeps the streak going.', 'Du har klarat en bana {0} dagar i rad. En bana i kväll håller sviten vid liv.'], sn) });
   out.push({ id: IDS.dag, prio: 1, t: at(1, h, 5), body: T(DAGTEXT[(dayNo + 1) % DAGTEXT.length]) });
-  if (kvar > 0 && kvar <= 3) out.push({ id: IDS.bod, prio: 1, t: at(2, h, 5), body: T(['The water wheel is standing still on {0}. Only {1} levels left.', 'Vattenhjulet står stilla på {0}. Bara {1} banor kvar.'], T(VANINGAR[v].namn), kvar) });
+  if (kvar > 0 && kvar <= 3) out.push({ id: IDS.bod, prio: 1, t: at(2, h, 5), body: kvar === 1 ? T(['The water wheel is standing still on {0}. Only one level left.', 'Vattenhjulet står stilla på {0}. Bara en bana kvar.'], T(VANINGAR[v].namn)) : T(['The water wheel is standing still on {0}. Only {1} levels left.', 'Vattenhjulet står stilla på {0}. Bara {1} banor kvar.'], T(VANINGAR[v].namn), kvar) });
   out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: T(['The marbles are rolling in circles. Bram misses you!', 'Kulorna rullar runt i cirklar. Bram saknar dig!']) });
   out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: T(['The spring flood moved some parts in the mill. Time to build?', 'Vårfloden har flyttat några delar i kvarnen. Dags att bygga?']) });
   for (const n of out) { n.t = allowed(n.t); n.title = 'Rollbrook'; }
