@@ -82,7 +82,7 @@ async function laddaUpp(typ, relNamn, relTyp, relId, fil) {
     const r = await fetch(op.url, { method: op.method, headers: Object.fromEntries((op.requestHeaders || []).map((h) => [h.name, h.value])), body: del });
     if (!r.ok) throw new Error(`uppladdning ${r.status}`);
   }
-  await call('PATCH', `/v1/${typ}/${res.id}`, { data: { type: typ, id: res.id, attributes: { uploaded: true, sourceFileChecksum: crypto.createHash('md5').update(data).digest('hex') } } });
+  await call('PATCH', `/v1/${typ}/${res.id}`, { data: { type: typ, id: res.id, attributes: { uploaded: true } } });
   return res.id;
 }
 
@@ -135,6 +135,11 @@ if (cmd === 'lista' || cmd === 'allt') {
       try {
         if (!l) { l = (await call('POST', '/v1/gameCenterAchievementLocalizations', { data: { type: 'gameCenterAchievementLocalizations', attributes: { locale, name: A.namn[locale], beforeEarnedDescription: A.fore[locale], afterEarnedDescription: A.efter[locale] }, relationships: { gameCenterAchievement: rel('gameCenterAchievements', a.id) } } })).data; console.log(`  + ${locale}: ${A.namn[locale]}`); }
         const bild = await tyst404(call('GET', `/v1/gameCenterAchievementLocalizations/${l.id}/gameCenterAchievementImage`));
+        // en halvfärdig bild (uppladdad men inte bekräftad): bekräfta, annars ta bort och gör om
+        if (bild?.data && bild.data.attributes.assetDeliveryState?.state !== 'COMPLETE') {
+          try { await call('PATCH', `/v1/gameCenterAchievementImages/${bild.data.id}`, { data: { type: 'gameCenterAchievementImages', id: bild.data.id, attributes: { uploaded: true } } }); console.log(`    bild bekräftad (${locale})`); continue; }
+          catch { await call('DELETE', `/v1/gameCenterAchievementImages/${bild.data.id}`); bild.data = null; }
+        }
         if (!bild?.data) { await laddaUpp('gameCenterAchievementImages', 'gameCenterAchievementLocalization', 'gameCenterAchievementLocalizations', l.id, `app/store/gamecenter/${A.bild}.png`); console.log(`    bild ${A.bild}.png (${locale})`); }
       } catch (e) { console.log(`  ✗ ${locale}: ${e.message.slice(0, 220)}`); }
     }
