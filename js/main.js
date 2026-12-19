@@ -3,7 +3,7 @@ import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
 import { T, tal } from './sprak.js';
 import { g, V, PAL, anpassa, panel, skriv, textW, zonerKlara, pekskarm, pek, zonAv, nyZon } from './skarm.js';
 import * as RT from './ritning.js';
-import { S, nySpelare, spara, markeraDag, speldagar, svitKlar, idag, ladaErbjudande, ager, anvandLedtrad, harLedtrad, stjarnorFor, nastaBana, banaOppen, klar, antalKlara, vaningKlar, harSkal, ANTAL_BANOR } from './lager.js';
+import { S, nySpelare, spara, markeraDag, speldagar, svitKlar, idag, ladaErbjudande, ager, anvandLedtrad, harLedtrad, stjarnorFor, nastaBana, banaOppen, klar, antalKlara, vaningKlar, harSkal, gavaKlar, ANTAL_BANOR } from './lager.js';
 import { KOP, PER_VANING, TECKEN_TYP, NY_DEL, VANINGAR } from './data.js';
 import { BANOR } from './banor.js';
 import { SP, startaBana, kor, stoppa, uppdatera, angra, rensa, ledtrad, vaxlaFart, vidHandelse, dagNr } from './spel.js';
@@ -11,7 +11,7 @@ import { ritaSpel, spelPek, vidSpelvy, layout, L, cellXY, studsade, DR } from '.
 import { ritaKvarn } from './kvarn.js';
 import { R, visa, stang, oppen, ritaRuta, handlingar } from './rutor.js';
 import * as ljud from './ljud.js';
-import { ritaGuide, guideTryck, guideHandelse, guideHandlingar, guideAktiv, startaOm, guideMal, guideSteg } from './guide.js';
+import { ritaGuide, guideTryck, guideHandelse, guideHandlingar, guideAktiv, startaOm, guideMal, guideSteg, guideSyns, slutfor } from './guide.js';
 import { startShop, buy, restore, priceText, SKU, prisFor } from './shop.js';
 import { startNotify, canAsk, askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { happyMoment } from './rate.js';
@@ -67,7 +67,7 @@ vidHandelse((typ, d) => {
   switch (typ) {
     case 'start': st8(d.dagens ? 'dagens_oppnad' : 'bana_' + (d.nr + 1)); if (!d.dagens && d.nr === 0 && !S.sett.forstaBana) { S.sett.forstaBana = true; st8('forsta_bana'); } break;
     case 'lagd': ljud.spela('place'); guideHandelse('lagd'); break;
-    case 'roterad': ljud.spela('flip'); break;
+    case 'roterad': ljud.spela('flip'); S.sett.vandn = (S.sett.vandn || 0) + 1; guideHandelse('roterad'); break;
     case 'borttagen': ljud.spela('remove'); break;
     case 'angrad': case 'rensad': ljud.spela('close'); break;
     case 'ledtrad': ljud.spela('hint'); break;
@@ -83,7 +83,16 @@ vidHandelse((typ, d) => {
     case 'plask': ljud.spela('splash'); break;
     case 'kopp': ljud.spela(d.a ? 'cup' : 'wrong'); break;
     case 'vinst': vinst(d); break;
-    case 'miss': ljud.spela('miss'); st8('miss'); if (!SP.dagens && (S.korningar[SP.nr] || 0) >= 5 && !klar(SP.nr)) { const kvar = ladaErbjudande(true); if (kvar && !S.erbj.ladaSedd) { S.erbj.ladaSedd = true; st8('erbjudande_visat'); st8('erbj_lada_fast'); setTimeout(() => visa('erbjudande', { k: 'lada', kvar: ladaErbjudande }), 900); } } break;
+    case 'miss': {
+      ljud.spela('miss'); st8('miss');
+      if (SP.dagens || klar(SP.nr)) break;
+      const nr = SP.nr; S.missar = S.missar || {}; S.missar[nr] = (S.missar[nr] || 0) + 1; spara();
+      // hjälp först, sedan lådan (rapporten m4/p2): tredje missen på en bana ger en gratis ledtråd från Bram, en gång per bana
+      S.bramHjalp = S.bramHjalp || {};
+      if (S.missar[nr] >= 3 && !S.bramHjalp[nr] && !(guideSteg() === 'ledtrad' && guideSyns())) { S.bramHjalp[nr] = 1; spara(); st8('bram_hjalp_visad'); setTimeout(() => visa('bramhjalp'), 900); break; }
+      if ((S.korningar[nr] || 0) >= 5) { const kvar = ladaErbjudande(true); if (kvar && !S.erbj.ladaSedd) { S.erbj.ladaSedd = true; st8('erbjudande_visat'); st8('erbj_lada_fast'); setTimeout(() => visa('erbjudande', { k: 'lada', kvar: ladaErbjudande }), 900); } }
+      break;
+    }
     default: break;
   }
 });
@@ -112,6 +121,8 @@ function vinst(res) {
   S.minst[nr] = Math.min(S.minst[nr] ?? 99, res.delar);
   S.klaraTot++;
   spara(true);
+  // hur svår banan var: körningar och ledtrådar när den klarades första gången (rapporten p3)
+  if (forstaGang) { st8('korningar_' + Math.min(S.korningar[nr] || 0, 10)); st8('ledtradar_' + Math.min(SP.delar.filter((x) => x.hjalp).length, 5)); }
   if (forstaGang) { st8('klar_' + (nr + 1)); if (nr === 0) st8('forsta_vinst'); if ([2, 4, 9, 14].includes(nr)) st8('steg_bana' + (nr + 1)); }
   if (n === 3 && forra < 3) st8('tre_stjarnor');
   guideHandelse('vinst');
@@ -151,10 +162,11 @@ vidSpelvy((typ, d) => {
     case 'angra': angra(); break;
     case 'rensa': rensa(); break;
     case 'ledtrad': {
-      if (!harLedtrad()) { st8('ledtrad_slut'); visa('erbjudande', { k: 'pase' }); break; }
+      if (!harLedtrad()) { st8('ledtrad_slut'); visa('erbjudande', { k: 'pase', slut: true }); break; }
       const r = ledtrad();
       if (r === 'klar') toast(T(['Your parts already match the solution. Tap RUN!', 'Dina delar stämmer redan med lösningen. Tryck på KÖR!']), PAL.gul0);
-      else if (r) { anvandLedtrad(); st8('ledtrad'); guideTryck('ledtrad'); }
+      // guidens ledtråd på bana 3 är gratis (rapporten m1)
+      else if (r) { const gratis = guideSteg() === 'ledtrad' && guideSyns(); if (!gratis) anvandLedtrad(); st8(gratis ? 'ledtrad_guide' : 'ledtrad'); guideTryck('ledtrad'); }
       break;
     }
     case 'kor': kor(); break;
@@ -199,7 +211,16 @@ handlingar({
   },
   // ett erbjudande som stängs utan köp (G1: hur många säger nej)
   stangd: (namn, d) => { if (namn === 'erbjudande' && d?.k && !ager(d.k)) st8('erbj_nej_' + d.k); },
-  spela: (nr) => spela(nr), dagens, kvarn: tillKvarn,
+  // «Nästa bana» efter bana 5 går en gång via kvarnen, där guiden pekar på gåvan (rapporten m3)
+  spela: (nr) => { if (guideSteg() === 'gava' && antalKlara() >= 5) { if (gavaKlar()) tillKvarn(); else { slutfor(); spela(nr); } } else spela(nr); },
+  dagens, kvarn: tillKvarn,
+  // Brams gratis ledtråd efter tredje missen: tillbaka till bygget och en del läggs rätt, utan att en ledtråd dras
+  bramHjalp: () => {
+    stoppa();
+    const r = ledtrad();
+    if (r === 'klar') toast(T(['Your parts already match the solution. Tap RUN!', 'Dina delar stämmer redan med lösningen. Tryck på KÖR!']), PAL.gul0);
+    else if (r) { st8('bram_hjalp'); toast(T(['Bram put one part in place.', 'Bram lade en del på plats.']), PAL.gul0); }
+  },
   igen: () => { stoppa(); },
   gava: (res) => {
     ljud.spela('gift'); st8('gava'); stang();
@@ -288,15 +309,15 @@ function bildruta(nu) {
     if (!oppen()) uppdatera(dt);
     ritaSpel(t);
     // guidens dra-steg: från rännan i lådan till lösningens första ruta
+    guideMal.y = L.ly + 34; guideMal.golv = L.ky - 2; guideMal.tak = L.by + BH - 30;   // mellan lådan och knapparna, annars ovanför kopparna (nedersta raden på tavlan)
     if (guideSteg() === 'dra') {
       const slot = nyZon('lada_ramp'), l = SP.bana.losning?.[0];
-      guideMal.y = L.ly + 34; guideMal.golv = L.ky - 2; guideMal.tak = L.by + BH - 30;   // mellan lådan och knapparna, annars ovanför kopparna (nedersta raden på tavlan)
       guideMal.fran = slot || null;
       guideMal.till = l ? { ...cellXY(l[1], l[2]), w: C, h: C } : null;
     }
   } else ritaKvarn(t, oppna);
   ritaRuta(t);
-  ritaGuide({ var: G.var, ruta: R.namn, data: R.data, laget: SP.laget }, t);
+  ritaGuide({ var: G.var, ruta: R.namn, data: R.data, laget: SP.laget, nr: SP.dagens ? -1 : SP.nr, klara: antalKlara() }, t);
   ritaToast(nu);
   zonerKlara();
   requestAnimationFrame(bildruta);

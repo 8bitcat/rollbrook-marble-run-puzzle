@@ -13,9 +13,12 @@ const STEG = [
   { id: 'kor', var: 'spel', vanta: 'kor', bram: 'peka', text: ['Now tap RUN and watch the marbles roll.', 'Tryck nu på KÖR och se kulorna rulla.'] },
   { id: 'titta', var: 'spel', lage: 'fri', bram: 'tanka', text: ['If a marble misses, tap Adjust, move or flip a part (tap it) and run again.', 'Missar en kula: tryck på Justera, flytta eller vänd en del (tryck på den) och kör igen.'] },
   { id: 'nasta', var: 'vinst', vanta: 'vinst_nasta', bram: 'glad', text: ['The water wheel turns again! Fewer parts give more stars. Tap Next level.', 'Vattenhjulet snurrar igen! Färre delar ger fler stjärnor. Tryck på Nästa bana.'] },
-  // vända en del lärdes förr bara i «titta», som hoppas över när bana 1 klaras direkt – men bana 3 kräver det
-  { id: 'vand', var: 'spel', lage: 'ok', bram: 'tanka', text: ['Tip: tap a part on the board to flip it the other way. You will need it soon!', 'Tips: tryck på en del på tavlan så vänds den åt andra hållet. Det behöver du snart!'] },
-  { id: 'ledtrad', var: 'spel', vanta: 'ledtrad', lage: 'ok', bram: 'sta', text: ['Stuck? The bulb is a hint: it puts one part in the right place. You get new hints every day from the gift in the mill.', 'Kör du fast? Lampan är en ledtråd: den lägger en del på rätt plats. Nya ledtrådar får du varje dag av gåvan i kvarnen.'] },
+  // Bana 2 löser spelaren själv. Bana 3 är första riktiga problemet: en ränna måste vändas (rapporten m1, m2).
+  // fran = lägsta bananummer (0-baserat) där steget visas; steget väntar tills spelaren kommer dit.
+  { id: 'vand', var: 'spel', fran: 2, lage: 'fri', bram: 'tanka', text: ['One chute has to lean the other way. Tap the chute on the board to flip it.', 'En ränna måste luta åt andra hållet. Tryck på rännan på tavlan för att vända den.'] },
+  { id: 'ledtrad', var: 'spel', fran: 2, vanta: 'ledtrad', lage: 'ok', bram: 'sta', text: ['Stuck? The bulb is a hint: it puts one part in the right place. This one is free! New hints come every day from the gift in the mill.', 'Kör du fast? Lampan är en ledtråd: den lägger en del på rätt plats. Den här är gratis! Nya ledtrådar kommer varje dag med gåvan i kvarnen.'] },
+  // efter bana 5 går «Nästa bana» en gång via kvarnen, där Bram pekar på gåvan (rapporten m3)
+  { id: 'gava', var: 'kvarn', klara: 5, vanta: 'flik_gava', bram: 'glad', text: ['Your first gift is waiting! Tap Gift.', 'Din första gåva väntar! Tryck på Gåva.'] },
 ];
 const index = (id) => STEG.findIndex((s) => s.id === id);
 
@@ -24,6 +27,7 @@ export const guideHandlingar = (h) => { H = h; };
 export const guideAktiv = () => !S.guide.klar && S.guide.steg < STEG.length;
 const steget = () => STEG[S.guide.steg];
 export const guideSteg = () => (guideAktiv() ? steget().id : null);
+export const guideSyns = () => synligt;
 
 function ga(till) {
   S.guide.steg = till;
@@ -32,12 +36,18 @@ function ga(till) {
   spara();
 }
 const framat = () => ga(S.guide.steg + 1);
+// guiden avslutas utan att räknas som hoppad (gåvan redan öppnad när steget skulle visas)
+export const slutfor = () => { if (guideAktiv()) ga(STEG.length); };
 export function hoppaOver() { S.guide.klar = true; spara(); H.st8?.('guide_hoppad'); }
 export function startaOm() { S.guide = { steg: 0, klar: false }; spara(); }
 
 // main.js anropar för varje tryck som träffade en yta
+// synligt = steget ritades i förra bildrutan; steg med fran/klara räknas bara när de syns (annars gick
+// ledtrådssteget vidare tyst av ett tryck på lampan på bana 2)
+let synligt = false;
 export function guideTryck(id) {
-  if (guideAktiv() && steget().vanta && id.startsWith(steget().vanta)) framat();
+  const s = guideAktiv() && steget();
+  if (s && s.vanta && id.startsWith(s.vanta) && (synligt || (s.fran == null && s.klara == null))) framat();
 }
 // händelser från banan: en del lades ut, kulorna kördes, banan löstes
 export function guideHandelse(h) {
@@ -46,6 +56,7 @@ export function guideHandelse(h) {
   if (h === 'lagd' && nu === index('dra')) framat();
   else if (h === 'kor' && nu <= index('kor')) ga(index('titta'));
   else if (h === 'vinst' && nu <= index('titta')) ga(index('nasta'));
+  else if (h === 'roterad' && nu === index('vand') && synligt) framat();
 }
 // dra-stegets mål: lådans fack och rutan (main.js sätter dem varje bildruta), y = var bubblan ska stå
 export const guideMal = { fran: null, till: null, y: null, golv: null, tak: null };
@@ -102,23 +113,35 @@ function hand(x, y) {
   rect(x + 3, y + 5, 2, 2, PAL.kontur); rect(x + 5, y + 5, 2, 2, PAL.kontur);
 }
 
-// ritas sist i varje bildruta. ctx = { var: 'kvarn'|'spel', ruta: rutans namn eller null, laget }
+// ritas sist i varje bildruta. ctx = { var: 'kvarn'|'spel', ruta: rutans namn eller null, laget, nr (-1 = dagens), klara }
 export function ritaGuide(ctx, t) {
+  synligt = false;
   if (!guideAktiv()) return;
   const s = steget();
   if (s.var !== (ctx.ruta || ctx.var)) return;
+  if (s.fran != null && (ctx.nr ?? 0) < s.fran) return;
+  if (s.klara != null && (ctx.klara ?? 0) < s.klara) return;
+  synligt = true;
   if (s.lage === 'fri' && ctx.laget === 'kor') return;   // låt kulorna rulla i fred
 
-  if (s.lage === 'dra') {
-    // under lådan om bubblan (och «Hoppa över», 10 under) ryms före knapparna; annars ovanför lådan, eller överst
-    // om målrutan ligger där (vid 430 punkter och på franska täckte bubblan förr KÖR-raden, rapporten 19 dec)
+  // under lådan om bubblan (och «Hoppa över», 10 under) ryms före knapparna; annars ovanför lådan, eller överst
+  // om målrutan ligger där (vid 430 punkter och på franska täckte bubblan förr KÖR-raden, rapporten 19 dec).
+  // Fria steg på banan står också där, så att de inte täcker tratten och översta raderna.
+  const underLadan = () => {
     const { bh } = matt(s, false), { till: m, golv, tak } = guideMal;
     let y = guideMal.y;
     if (golv != null && y + bh + 10 > golv) {
       y = tak - bh - 10;
-      if (m && m.y + m.h > y - 2) y = V.top + 26;
+      if (s.lage === 'dra' && m && m.y + m.h > y - 2) y = V.top + 26;
     }
-    bubblansKnappar(bubbla(s, y, false, t), false);
+    return y;
+  };
+  if (s.lage === 'fri' && ctx.var === 'spel' && !ctx.ruta && guideMal.y != null) {
+    bubblansKnappar(bubbla(s, underLadan(), false, t), false);
+    return;
+  }
+  if (s.lage === 'dra') {
+    bubblansKnappar(bubbla(s, underLadan(), false, t), false);
     const { fran, till } = guideMal;
     if (!fran || !till) return;
     kant(fran.x, fran.y, fran.w, fran.h, blink(t)); kant(till.x, till.y, till.w, till.h, blink(t));

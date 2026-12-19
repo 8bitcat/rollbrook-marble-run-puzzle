@@ -24,3 +24,7 @@
 - 2026-12-19 u6: köpknapparna i butiken är 27 bildpunkter höga (minst 44 pt).
 - 2026-12-19 u8: korten i Dagens gåva börjar under stängkrysset.
 - 2026-12-19 Typsnittet fick tecknet ∞ (visades som «?» för den som har Hela kvarnen).
+- 2026-12-19 m1/m2: bana 2 löser spelaren själv. På bana 3 säger Bram «tryck på rännan för att vända den» (steget går vidare först när en del vänts) och sedan kommer ledtrådssteget, där guidens ledtråd är gratis. Utlagda rännor har en liten böjd pil tills spelaren vänt delar 6 gånger. Fria guidesteg står under lådan i stället för över tratten.
+- 2026-12-19 m3: efter bana 5 går «Nästa bana» en gång via kvarnen, där Bram pekar på Gåva. Är gåvan redan tagen den dagen avslutas guiden tyst och banan startar.
+- 2026-12-19 m4/p2: tredje missen på en bana ger Brams ruta «Visa en del» (gratis, en gång per bana); lådan kommer tidigast vid nästa miss. Erbjudandena säger hur många kluriga banor ledtrådarna räcker till (påse 3, låda 5, nyckel 8: rekommenderat antagande 1–2 ledtrådar per bana), och påsen nämner gåvan när ledtrådarna är slut.
+- 2026-12-19 p3 klar: korningar_<n> och ledtradar_<n> skickas när en bana klaras första gången (intro_klar, kop_*, erbj_nej_ gjordes tidigare).

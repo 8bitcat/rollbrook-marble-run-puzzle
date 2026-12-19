@@ -155,6 +155,14 @@ export function ritaSpel(t) {
     if (d.t === 'o') { const st = studsTid.get(d.k * 100 + d.r); if (st && performance.now() - st < 120) b = RT.studs(false, 1); }
     if (b) g.drawImage(b, x - 1, y - 1);
   }
+  // utlagda rännor får en liten böjd pil i hörnet: tryck så vänds den (rapporten m2). Den försvinner när
+  // spelaren har vänt delar några gånger.
+  if (SP.laget === 'bygg' && (S.sett.vandn || 0) < 6) {
+    for (const d of utlagda) if (d.t === 'r' || d.t === 'l') {
+      const { x, y } = cellXY(d.k, d.r), ax = d.t === 'r' ? x + C - 8 : x + 2, ay = y + 2;
+      for (const [dx, dy] of [[1, 0], [2, 0], [3, 0], [0, 1], [4, 1], [0, 2], [3, 2], [4, 2], [5, 2], [4, 3]]) px(ax + (d.t === 'r' ? dx : 5 - dx), ay + dy, PAL.ink2);
+    }
+  }
   // fasta delar får en liten nit i hörnet, så att man ser att de inte går att flytta
   for (const d of fast) if (d.t !== '#') { const { x, y } = cellXY(d.k, d.r); rect(x + 1, y + 1, 2, 2, PAL.sten3); px(x + 1, y + 1, PAL.sten0); }
   // ledtrådar: pulserande ram

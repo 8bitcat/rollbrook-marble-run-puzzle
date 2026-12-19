@@ -375,7 +375,14 @@ const RUTA = {
   // ===== erbjudanden =====
   erbjudande(d) {
     const k = d.k, p = KOP[k];
-    const rader = wrap(T(p.text), 204).length;
+    // hur långt ledtrådarna räcker (rapporten m4) och, när de är slut, att gåvan har fler (rapporten p2)
+    const extra = [];
+    if (RACKER[k]) extra.push(T(['Enough for about {0} tricky levels.', 'Räcker till ungefär {0} kluriga banor.'], RACKER[k]));
+    if (d.slut) {
+      const gv = GAVOR[S.gava.i % 7], n = gv.skal && !S.skal[gv.skal] ? 0 : gv.ledtradar + (gv.skal ? 2 : 0);
+      if (n > 0) extra.push(gavaKlar() ? T(['Or open today\'s gift in the mill: it has free hints.', 'Eller öppna dagens gåva i kvarnen: där finns gratis ledtrådar.']) : T(['Or wait: Bram has free hints for you tomorrow.', 'Eller vänta: Bram har gratis ledtrådar åt dig i morgon.']));
+    }
+    const rader = wrap(T(p.text), 204).length + extra.reduce((a, e) => a + wrap(e, 204).length, 0) + (extra.length ? 1 : 0);
     const r = ram(224, 150 + rader * LINE + (d.kvar ? 12 : 0), T(['Special offer', 'Erbjudande']), { bandFarg: PAL.rod0 });
     // det man får, sak för sak i egna lappar (rapporten 19 dec: förut bara en ikon på 16 bildpunkter)
     const saker = INNEHALL[k] || [['ikon', 'ledtrad', '']];
@@ -389,10 +396,18 @@ const RUTA = {
       if (txt) skriv(txt, x + cw / 2, y + 24, { align: 'c', color: ink });
     });
     skriv(T(p.namn), V.W / 2, r.iy + 42, { align: 'c', color: PAL.rod3 });
-    stycke(T(p.text), r.ix, r.iy + 55, r.iw, { color: vit, align: 'c' });
+    let ty = r.iy + 55 + stycke(T(p.text), r.ix, r.iy + 55, r.iw, { color: vit, align: 'c' }) + (extra.length ? 4 : 0);
+    for (const e of extra) ty += stycke(e, r.ix, ty, r.iw, { color: PAL.gras4, align: 'c' });
     if (d.kvar) skriv(T(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], tid(d.kvar() / 60000)), V.W / 2, r.y + r.h - 72, { align: 'c', color: PAL.rod3 });
     knapp('erbj_kop', r.ix, r.y + r.h - 60, r.iw, 24, ager(k) ? T(['Owned', 'Köpt']) : H.pris?.(k) || p.usd, () => H.kop?.(k), { farg: 'gron', av: ager(k), ljud: null });
     knapp('erbj_nej', r.ix, r.y + r.h - 32, r.iw, 20, T(['Not now', 'Inte nu']), () => stang(), { farg: 'tra' });
+  },
+  bramhjalp() {
+    const r = ram(224, 150, T(['Need a hand?', 'Behöver du hjälp?']), { stang: false, bandFarg: PAL.gul0 });
+    g.drawImage(RT.bram('peka', 0), V.W / 2 - 14, r.iy - 4);
+    stycke(T(['That one is tricky! I can show you where one part goes. It is free.', 'Den här är klurig! Jag kan visa var en del ska ligga. Det är gratis.']), r.ix, r.iy + 32, r.iw, { color: vit, align: 'c' });
+    knapp('hjalp_ja', r.ix, r.y + r.h - 58, r.iw, 24, T(['Show me a part', 'Visa en del']), () => { stang(); H.bramHjalp?.(); }, { farg: 'gron', ikon: RT.ikon('ledtrad') });
+    knapp('hjalp_nej', r.ix, r.y + r.h - 30, r.iw, 20, T(['I\'ll try myself', 'Jag försöker själv']), () => stang(), { farg: 'tra' });
   },
   notis() {
     const r = ram(224, 176, T(['Notifications?', 'Notiser?']), { stang: false });
@@ -417,6 +432,8 @@ const RUTA = {
   },
 };
 
+// ungefär hur många kluriga banor ledtrådarna räcker till (1–2 ledtrådar per bana där man kör fast)
+const RACKER = { pase: 3, lada: 5, nyckel: 8 };
 // innehållet i varje köp, som bilder i erbjudandet: [typ, vad, kort text]
 const INNEHALL = {
   pase: [['ikon', 'ledtrad', '+5']],
