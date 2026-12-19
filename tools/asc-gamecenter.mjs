@@ -3,6 +3,7 @@
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut.
 //   node tools/asc-gamecenter.mjs lista          vad som finns
 //   node tools/asc-gamecenter.mjs allt           skapa det som saknas (förmågan, Game Center, topplistor, prestationer, språk, bilder)
+//   node tools/asc-gamecenter.mjs koll           varje prestationsbild måste vara COMPLETE (AWAITING_UPLOAD ger 409 i inskicket)
 //   node tools/asc-gamecenter.mjs version <v>    koppla Game Center till appversionen <v> (inför inskicket av bygget)
 //   node tools/asc-gamecenter.mjs skicka [<id>]  topplistornas och prestationernas versioner i ett inskick (eller bara läget)
 import fs from 'fs';
@@ -180,4 +181,15 @@ if (cmd === 'skicka') {
       catch (e) { console.log(`  ! ${e.message.replace(/\s+/g, ' ').slice(0, 250)}`); }
     }
   }
+}
+if (cmd === 'koll') {
+  const gd = await detalj(); let fel = 0, ok = 0;
+  for (const a of gd ? await alla(`/v1/gameCenterDetails/${gd.id}/gameCenterAchievements?limit=50`) : []) {
+    for (const l of await alla(`/v1/gameCenterAchievements/${a.id}/localizations?limit=50`)) {
+      const b = await tyst404(call('GET', `/v1/gameCenterAchievementLocalizations/${l.id}/gameCenterAchievementImage`));
+      const st = b?.data?.attributes.assetDeliveryState?.state || 'UTAN BILD';
+      if (st === 'COMPLETE') ok++; else { fel++; console.log(`  ${a.attributes.vendorIdentifier} ${l.attributes.locale}: ${st}`); }
+    }
+  }
+  console.log(`${ok} bilder COMPLETE, ${fel} inte klara`);
 }

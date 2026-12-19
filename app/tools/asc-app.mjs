@@ -8,7 +8,7 @@
 //   node app/tools/asc-app.mjs pris        gratis (basland Sverige), alla länder utom Kina
 //   node app/tools/asc-app.mjs bygge       koppla senaste VALID-bygget till versionen
 //   node app/tools/asc-app.mjs inskick     bara läsning: inskicken till App Review
-//   node app/tools/asc-app.mjs skicka      Add for Review – körs BARA när Carl sagt till
+//   node app/tools/asc-app.mjs skicka      Add for Review (--forbered: lägg allt i utkastet men skicka inte; skriver INSKICK <id>)
 //   --bundle <id>   annan app – bara för koll
 // App Privacy: stats-server/tools/privacy-statistik.rb io.eightbitcat.rollbrook lagg-till + app/tools/apple-privacy.rb.
 import fs from 'fs';
@@ -318,6 +318,9 @@ async function skicka() {
     try { await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), inAppPurchaseVersion: rel('inAppPurchaseVersions', iv.id) } } }); console.log(`✓ köp med i inskicket: ${iap.attributes.productId}`); }
     catch (e) { throw new Error(`köpet ${iap.attributes.productId} kunde inte läggas i inskicket – skickar INTE: ${e.message.replace(/\s+/g, ' ').slice(0, 400)}`); }
   }
+  // --forbered: stanna här, så att Game Center-topplistor och prestationer kan läggas i samma inskick
+  // (node tools/asc-gamecenter.mjs skicka <id>) innan det skickas med ett nytt `skicka` (som återanvänder utkastet)
+  if (args.includes('--forbered')) { console.log(`INSKICK ${rs.id} (förberett, inte skickat)`); return; }
   // 4. skicka
   await call('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { submitted: true } } });
   console.log(`✓ inskickad till App Review: ${v.attributes.versionString} med bygge ${b.data.attributes.version}`);
