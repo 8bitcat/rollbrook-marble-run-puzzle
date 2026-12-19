@@ -29,7 +29,7 @@ FEWER PARTS, MORE STARS
 Every level can be solved in several ways. Use as few parts as possible for three stars, and come back later to beat your own record.
 
 A MILL FULL OF MACHINES
-The Wheel House starts with chutes, funnels and bumpers. The Sorting Loft adds switches that flip with every marble, colour gates that let one colour through, magnet chutes and tunnels. The Millstone Floor mixes everything with more colours and more stones in the way. 45 hand-checked levels, and each finished floor makes the water wheel turn faster.
+The Wheel House starts with chutes, funnels and bumpers. The Sorting Loft adds switches that flip with every marble, colour gates, magnet chutes and tunnels. The Millstone Floor mixes everything. Higher up, The Lift House carries marbles upwards, The Tunnel Cellar lets you lay your own tunnels and The Wheel Top has gear chutes that flip by themselves. 90 hand-checked levels on six floors, and each finished floor makes the water wheel turn faster.
 
 A NEW LEVEL EVERY DAY
 The daily level is the same for everyone. Solve it with as few parts as you can and see how you rank on the weekly top list. Daily gifts with seven cards and a forgiving streak: miss one day and it still counts.
@@ -54,7 +54,10 @@ physics,logic,brain,contraption,machine,domino,ball,sort,color,relaxing,pixel,of
 
 **What's New**
 ```
-The first version of Rollbrook. Bram the beaver is waiting at the mill!
+Three new floors with 45 new levels: marble lifts, tunnels you lay yourself and gear chutes.
+The Workshop: build freely and share your track with a friend as a six-digit code.
+Share a replay of your three-star runs.
+Game Center leaderboards and achievements.
 ```
 
 **Support URL**

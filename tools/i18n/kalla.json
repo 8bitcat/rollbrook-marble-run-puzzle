@@ -1,9 +1,5 @@
 [
  {
-  "en": "r",
-  "sv": "l"
- },
- {
   "en": "Chute",
   "sv": "Ränna"
  },
@@ -28,20 +24,12 @@
   "sv": "En gummiknopp. Kulorna studsar mot den."
  },
  {
-  "en": "x",
-  "sv": "X"
- },
- {
   "en": "Switch",
   "sv": "Växel"
  },
  {
   "en": "Sends one marble left, the next right, and so on. Tap to pick the first side.",
   "sv": "Skickar en kula åt vänster, nästa åt höger och så vidare. Tryck för att välja första sidan."
- },
- {
-  "en": "m",
-  "sv": "n"
  },
  {
   "en": "Magnet chute",
@@ -76,6 +64,30 @@
   "sv": "Bara gröna kulor faller igenom. De andra rullar av åt höger."
  },
  {
+  "en": "Marble lift",
+  "sv": "Kulhiss"
+ },
+ {
+  "en": "Catches a marble, lifts it two rows and lets it out at the top. Tap it to pick the side.",
+  "sv": "Fångar en kula, lyfter den två rader och släpper ut den högst upp. Tryck för att välja sida."
+ },
+ {
+  "en": "Tunnel",
+  "sv": "Tunnel"
+ },
+ {
+  "en": "Lay two: one in, one out. A marble that rolls in pops out of the other. Tap one to swap in and out.",
+  "sv": "Lägg två: en in och en ut. En kula som rullar in kommer ut ur den andra. Tryck för att byta in och ut."
+ },
+ {
+  "en": "Gear chute",
+  "sv": "Kugghjulsränna"
+ },
+ {
+  "en": "A cog tips the chute the other way every 1.4 seconds. Tap it to pick the first side.",
+  "sv": "Ett kugghjul vänder rännan åt andra hållet var 1,4 sekund. Tryck för att välja första sidan."
+ },
+ {
   "en": "Yellow gate",
   "sv": "Gul sluss"
  },
@@ -106,6 +118,30 @@
  {
   "en": "Everything at once, with more colours and more stones.",
   "sv": "Allt på en gång, med fler färger och fler stenar."
+ },
+ {
+  "en": "The Lift House",
+  "sv": "Hisshuset"
+ },
+ {
+  "en": "Marble lifts carry marbles back up the board.",
+  "sv": "Kulhissar bär kulorna upp på tavlan igen."
+ },
+ {
+  "en": "The Tunnel Cellar",
+  "sv": "Tunnelkällaren"
+ },
+ {
+  "en": "Lay your own tunnels under the stones.",
+  "sv": "Lägg egna tunnlar under stenarna."
+ },
+ {
+  "en": "The Wheel Top",
+  "sv": "Kvarnhjulets topp"
+ },
+ {
+  "en": "Gear chutes tip back and forth while the marbles roll.",
+  "sv": "Kugghjulsrännor vickar fram och tillbaka medan kulorna rullar."
  },
  {
   "en": "Clear glass",
@@ -192,6 +228,38 @@
   "sv": "Guldkvarnen"
  },
  {
+  "en": "Copper",
+  "sv": "Koppar"
+ },
+ {
+  "en": "5 master stars",
+  "sv": "5 mästarstjärnor"
+ },
+ {
+  "en": "Jade",
+  "sv": "Jade"
+ },
+ {
+  "en": "10 master stars",
+  "sv": "10 mästarstjärnor"
+ },
+ {
+  "en": "Sunstone",
+  "sv": "Solsten"
+ },
+ {
+  "en": "15 master stars",
+  "sv": "15 mästarstjärnor"
+ },
+ {
+  "en": "Comet",
+  "sv": "Komet"
+ },
+ {
+  "en": "30 daily levels in a row",
+  "sv": "30 dagliga banor i rad"
+ },
+ {
   "en": "The Whole Mill",
   "sv": "Hela kvarnen"
  },
@@ -244,8 +312,16 @@
   "sv": "Vattenhjulet snurrar igen! Färre delar ger fler stjärnor. Tryck på Nästa bana."
  },
  {
-  "en": "Stuck? The bulb is a hint: it puts one part in the right place. You get new hints every day from the gift in the mill.",
-  "sv": "Kör du fast? Lampan är en ledtråd: den lägger en del på rätt plats. Nya ledtrådar får du varje dag av gåvan i kvarnen."
+  "en": "One chute has to lean the other way. Tap the chute on the board to flip it.",
+  "sv": "En ränna måste luta åt andra hållet. Tryck på rännan på tavlan för att vända den."
+ },
+ {
+  "en": "Stuck? The bulb is a hint: it puts one part in the right place. This one is free! New hints come every day from the gift in the mill.",
+  "sv": "Kör du fast? Lampan är en ledtråd: den lägger en del på rätt plats. Den här är gratis! Nya ledtrådar kommer varje dag med gåvan i kvarnen."
+ },
+ {
+  "en": "Your first gift is waiting! Tap Gift.",
+  "sv": "Din första gåva väntar! Tryck på Gåva."
  },
  {
   "en": "Skip guide",
@@ -254,6 +330,18 @@
  {
   "en": "Soon",
   "sv": "Snart"
+ },
+ {
+  "en": "{0} in a row",
+  "sv": "{0} i rad"
+ },
+ {
+  "en": "1 hint",
+  "sv": "1 ledtråd"
+ },
+ {
+  "en": "{0} hints",
+  "sv": "{0} ledtrådar"
  },
  {
   "en": "PLAY  Level {0}",
@@ -288,6 +376,50 @@
   "sv": "En kula som rullar in i en tunnel kommer ut ur tunneln med samma färgflagga längre ner."
  },
  {
+  "en": "Making your replay…",
+  "sv": "Gör reprisen …"
+ },
+ {
+  "en": "The replay could not be made.",
+  "sv": "Reprisen gick inte att göra."
+ },
+ {
+  "en": "I solved level {0} in Rollbrook with three stars. Can you?",
+  "sv": "Jag klarade bana {0} i Rollbrook med tre stjärnor. Klarar du det?"
+ },
+ {
+  "en": "I solved today's Rollbrook level with three stars. Can you?",
+  "sv": "Jag klarade dagens bana i Rollbrook med tre stjärnor. Klarar du det?"
+ },
+ {
+  "en": "Sharing is not available here.",
+  "sv": "Delning finns inte här."
+ },
+ {
+  "en": "First run the track so every marble lands in its own cup.",
+  "sv": "Kör banan först, så att alla kulor hamnar i sin kopp."
+ },
+ {
+  "en": "No connection right now.",
+  "sv": "Inget nät just nu."
+ },
+ {
+  "en": "Your track code is {0}.",
+  "sv": "Din bankod är {0}."
+ },
+ {
+  "en": "No track has that code.",
+  "sv": "Ingen bana har den koden."
+ },
+ {
+  "en": "You solved track {0}!",
+  "sv": "Du klarade bana {0}!"
+ },
+ {
+  "en": "Every marble in its cup! The green button sends the track to a friend.",
+  "sv": "Alla kulor i sin kopp! Den gröna knappen skickar banan till en kompis."
+ },
+ {
   "en": "New marble!",
   "sv": "Ny kula!"
  },
@@ -302,6 +434,22 @@
  {
   "en": "The Bubbly marble is yours. It only comes from the daily level.",
   "sv": "Den Bubbliga kulan är din. Den finns bara i dagens bana."
+ },
+ {
+  "en": "Marble of the month!",
+  "sv": "Månadens kula!"
+ },
+ {
+  "en": "The {0} marble is yours. It only comes from the daily level this month.",
+  "sv": "{0}kulan är din. Den finns bara i dagens bana den här månaden."
+ },
+ {
+  "en": "30 daily levels in a row! The Comet marble is yours.",
+  "sv": "30 dagliga banor i rad! Kometkulan är din."
+ },
+ {
+  "en": "{0} master stars! A new marble pattern for your collection.",
+  "sv": "{0} mästarstjärnor! Ett nytt kulmönster till samlingen."
  },
  {
   "en": "Floor complete!",
@@ -344,6 +492,10 @@
   "sv": "{0} är din. Lycka till med bygget!"
  },
  {
+  "en": "Bram put one part in place.",
+  "sv": "Bram lade en del på plats."
+ },
+ {
   "en": "+{0} hints! Come back tomorrow for the next card.",
   "sv": "+{0} ledtrådar! Kom tillbaka i morgon för nästa kort."
  },
@@ -376,8 +528,8 @@
   "sv": "Kompiskoden är raderad. Du har fått en ny."
  },
  {
-  "en": "No connection right now.",
-  "sv": "Inget nät just nu."
+  "en": "Game Center is not signed in.",
+  "sv": "Game Center är inte inloggat."
  },
  {
   "en": "Friend added!",
@@ -436,6 +588,10 @@
   "sv": "Du har klarat en bana {0} dagar i rad. En bana i kväll håller sviten vid liv."
  },
  {
+  "en": "The water wheel is standing still on {0}. Only one level left.",
+  "sv": "Vattenhjulet står stilla på {0}. Bara en bana kvar."
+ },
+ {
   "en": "The water wheel is standing still on {0}. Only {1} levels left.",
   "sv": "Vattenhjulet står stilla på {0}. Bara {1} banor kvar."
  },
@@ -476,12 +632,24 @@
   "sv": "Stjärnor"
  },
  {
+  "en": "1 part or fewer",
+  "sv": "1 del eller färre"
+ },
+ {
   "en": "{0} parts or fewer",
   "sv": "{0} delar eller färre"
  },
  {
   "en": "All marbles in the right cup",
   "sv": "Alla kulor i rätt kopp"
+ },
+ {
+  "en": "Master: 1 part",
+  "sv": "Mästare: 1 del"
+ },
+ {
+  "en": "Master: {0} parts",
+  "sv": "Mästare: {0} delar"
  },
  {
   "en": "Every level can be solved without hints. Fixed parts (with a rivet) cannot be moved.",
@@ -496,6 +664,10 @@
   "sv": "Bana {0} klar!"
  },
  {
+  "en": "1 part used · goal {0}",
+  "sv": "1 del · mål {0}"
+ },
+ {
   "en": "{0} parts used · goal {1}",
   "sv": "{0} delar · mål {1}"
  },
@@ -506,6 +678,18 @@
  {
   "en": "Try with fewer parts for three stars.",
   "sv": "Prova med färre delar för tre stjärnor."
+ },
+ {
+  "en": "Master star!",
+  "sv": "Mästarstjärna!"
+ },
+ {
+  "en": "A master solution uses one part fewer. Can you find it?",
+  "sv": "En mästarlösning har en del färre. Hittar du den?"
+ },
+ {
+  "en": "Share the replay",
+  "sv": "Dela reprisen"
  },
  {
   "en": "See the top list",
@@ -608,12 +792,20 @@
   "sv": "Återställ köp"
  },
  {
-  "en": "Marble collection",
-  "sv": "Kulsamlingen"
+  "en": "{0} marble",
+  "sv": "{0}kulan"
+ },
+ {
+  "en": "Daily level in {0}",
+  "sv": "Dagens bana i {0}"
  },
  {
   "en": "The colour shows which cup a marble belongs in. The pattern is yours to choose.",
   "sv": "Färgen visar vilken kopp kulan ska till. Mönstret väljer du själv."
+ },
+ {
+  "en": "Marble collection",
+  "sv": "Kulsamlingen"
  },
  {
   "en": "✓ In use",
@@ -660,6 +852,10 @@
   "sv": "Fler spel från 8bitcat"
  },
  {
+  "en": "Track code",
+  "sv": "Bankod"
+ },
+ {
   "en": "Friend code",
   "sv": "Kompiskod"
  },
@@ -670,6 +866,14 @@
  {
   "en": "First solve: the rare Bubbly marble.",
   "sv": "Första lösningen: den sällsynta Bubbliga kulan."
+ },
+ {
+  "en": "This month: the {0} marble. Solve the daily level to get it.",
+  "sv": "Den här månaden: {0}kulan. Klara dagens bana för att få den."
+ },
+ {
+  "en": "Daily levels in a row: {0}/30 for the Comet marble.",
+  "sv": "Dagens bana i rad: {0}/30 för Kometkulan."
  },
  {
   "en": "Solved today with {0} parts",
@@ -712,6 +916,10 @@
   "sv": "(utan nät)"
  },
  {
+  "en": "Achievements",
+  "sv": "Prestationer"
+ },
+ {
   "en": "Play the daily level",
   "sv": "Spela dagens bana"
  },
@@ -752,6 +960,18 @@
   "sv": "Språk"
  },
  {
+  "en": "Enough for about {0} tricky levels.",
+  "sv": "Räcker till ungefär {0} kluriga banor."
+ },
+ {
+  "en": "Or open today's gift in the mill: it has free hints.",
+  "sv": "Eller öppna dagens gåva i kvarnen: där finns gratis ledtrådar."
+ },
+ {
+  "en": "Or wait: Bram has free hints for you tomorrow.",
+  "sv": "Eller vänta: Bram har gratis ledtrådar åt dig i morgon."
+ },
+ {
   "en": "Special offer",
   "sv": "Erbjudande"
  },
@@ -762,6 +982,22 @@
  {
   "en": "Not now",
   "sv": "Inte nu"
+ },
+ {
+  "en": "Need a hand?",
+  "sv": "Behöver du hjälp?"
+ },
+ {
+  "en": "That one is tricky! I can show you where one part goes. It is free.",
+  "sv": "Den här är klurig! Jag kan visa var en del ska ligga. Det är gratis."
+ },
+ {
+  "en": "Show me a part",
+  "sv": "Visa en del"
+ },
+ {
+  "en": "I'll try myself",
+  "sv": "Jag försöker själv"
  },
  {
   "en": "Notifications?",
@@ -788,12 +1024,32 @@
   "sv": "Bygg kulbanor med mig i Rollbrook! Lägg till min kompiskod {0} och se vem som löser dagens bana med minst delar."
  },
  {
+  "en": "Can you solve my marble run in Rollbrook? Open the Workshop, tap Code and enter {0}.",
+  "sv": "Klarar du min kulbana i Rollbrook? Öppna Verkstaden, tryck på Kod och skriv {0}."
+ },
+ {
   "en": "I solved today's Rollbrook level with {0} parts. Can you use fewer?",
   "sv": "Jag löste dagens bana i Rollbrook med {0} delar. Klarar du det med färre?"
  },
  {
+  "en": "Track {0}",
+  "sv": "Bana {0}"
+ },
+ {
+  "en": "Workshop",
+  "sv": "Verkstaden"
+ },
+ {
   "en": "Level {0}",
   "sv": "Bana {0}"
+ },
+ {
+  "en": "Code",
+  "sv": "Kod"
+ },
+ {
+  "en": "Goal: {0} parts",
+  "sv": "Mål: {0} delar"
  },
  {
   "en": "RUN",

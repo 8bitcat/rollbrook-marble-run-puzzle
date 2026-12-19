@@ -28,7 +28,7 @@ FÄRRE DELAR, FLER STJÄRNOR
 Varje bana kan lösas på flera sätt. Använd så få delar som möjligt för tre stjärnor, och kom tillbaka senare för att slå ditt eget rekord.
 
 EN KVARN FULL AV MASKINER
-Hjulhuset börjar med rännor, trattar och studsar. Sorteringsloftet lägger till växlar som slår om för varje kula, färgslussar som släpper igenom en färg, magnetrännor och tunnlar. Kvarnstensvåningen blandar allt med fler färger och fler stenar i vägen. 45 provade banor, och varje klar våning får vattenhjulet att snurra fortare.
+Hjulhuset börjar med rännor, trattar och studsar. Sorteringsloftet lägger till växlar som slår om för varje kula, färgslussar, magnetrännor och tunnlar. Kvarnstensvåningen blandar allt. Högre upp lyfter Hisshuset kulorna uppåt, i Tunnelkällaren lägger du dina egna tunnlar och på Kvarnhjulets topp finns kugghjulsrännor som vänder sig själva. 90 provade banor på sex våningar, och varje klar våning får vattenhjulet att snurra fortare.
 
 EN NY BANA VARJE DAG
 Dagens bana är densamma för alla. Lös den med så få delar som möjligt och se var du hamnar på veckans topplista. Dagliga gåvor med sju kort och en snäll svit: missar du en dag räknas den ändå.
@@ -53,5 +53,8 @@ fysik,logik,hjärngympa,maskin,domino,boll,sortera,färg,avkopplande,pixel,offli
 
 **What's New**
 ```
-Rollbrooks första version. Bävern Bram väntar vid kvarnen!
+Tre nya våningar med 45 nya banor: kulhissar, tunnlar du lägger själv och kugghjulsrännor.
+Verkstaden: bygg fritt och dela din bana med en kompis som en sexsiffrig kod.
+Dela en repris av dina banor med tre stjärnor.
+Topplistor och prestationer i Game Center.
 ```
