@@ -7,7 +7,7 @@ import { S, nySpelare, spara, markeraDag, speldagar, svitKlar, idag, ladaErbjuda
 import { KOP, PER_VANING, TECKEN_TYP, NY_DEL, VANINGAR } from './data.js';
 import { BANOR } from './banor.js';
 import { SP, startaBana, kor, stoppa, uppdatera, angra, rensa, ledtrad, vaxlaFart, vidHandelse, dagNr } from './spel.js';
-import { ritaSpel, spelPek, vidSpelvy, layout, L, cellXY, studsade, DR, plaskade, koppTraff, rensaEffekter } from './spelvy.js';
+import { ritaSpel, spelPek, vidSpelvy, layout, L, cellXY, studsade, DR, plaskade, koppTraff, rensaEffekter, snappade } from './spelvy.js';
 import { ritaKvarn } from './kvarn.js';
 import { R, visa, stang, oppen, ritaRuta, handlingar } from './rutor.js';
 import * as ljud from './ljud.js';
@@ -66,7 +66,7 @@ function dagens() {
 vidHandelse((typ, d) => {
   switch (typ) {
     case 'start': st8(d.dagens ? 'dagens_oppnad' : 'bana_' + (d.nr + 1)); if (!d.dagens && d.nr === 0 && !S.sett.forstaBana) { S.sett.forstaBana = true; st8('forsta_bana'); } break;
-    case 'lagd': ljud.spela('place'); guideHandelse('lagd'); break;
+    case 'lagd': ljud.spela('place'); if (d.k != null) snappade(d.k, d.r); guideHandelse('lagd'); break;
     case 'roterad': ljud.spela('flip'); S.sett.vandn = (S.sett.vandn || 0) + 1; guideHandelse('roterad'); break;
     case 'borttagen': ljud.spela('remove'); break;
     case 'angrad': case 'rensad': ljud.spela('close'); break;

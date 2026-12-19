@@ -42,7 +42,7 @@ export function lagg(typ, k, r, t) {
   if (SP.laget !== 'bygg' || kvar(typ) <= 0 || !ledig(k, r)) return false;
   minns();
   SP.delar.push({ t: t || forstaTecken[typ], k, r });
-  rensaSpar(); sparaUtlagt(); vid('lagd', { typ });
+  rensaSpar(); sparaUtlagt(); vid('lagd', { typ, k, r });
   return true;
 }
 export function flytta(i, k, r) {
@@ -51,7 +51,7 @@ export function flytta(i, k, r) {
   if (!ledig(k, r, i)) return false;
   minns();
   SP.delar[i].k = k; SP.delar[i].r = r; SP.delar[i].hjalp = false;
-  rensaSpar(); sparaUtlagt(); vid('lagd', { typ: TECKEN_TYP[SP.delar[i].t] });
+  rensaSpar(); sparaUtlagt(); vid('lagd', { typ: TECKEN_TYP[SP.delar[i].t], k, r });
   return true;
 }
 export function taBort(i) {

@@ -63,6 +63,24 @@ export function studsade(k, r) { studsTid.set(k * 100 + r, performance.now()); }
 const plask = [], koppTid = new Map(), hoppTid = new Map();
 export function plaskade(x) { plask.push({ x: Math.max(6, Math.min(BW - 6, x)), t0: performance.now() }); }
 export function koppTraff(kk, ratt, kula) { koppTid.set(kk, { t0: performance.now(), ratt }); if (ratt) hoppTid.set(kula, performance.now()); }
+// delen snäpper på plats (rapporten a4): 2 bilder studs och damm åt sidorna
+let snapp = null;
+export function snappade(k, r) { snapp = { k, r, t0: performance.now() }; }
+const snappLyft = (k, r, n = 1) => {
+  if (!snapp || snapp.r !== r || snapp.k < k || snapp.k >= k + n) return 0;
+  const f = Math.floor((performance.now() - snapp.t0) / 50);
+  return f === 0 ? 2 : f === 1 ? 1 : 0;
+};
+function ritaDamm() {
+  if (!snapp) return;
+  const f = Math.floor((performance.now() - snapp.t0) / 60);
+  if (f > 3) return;
+  const { x, y } = cellXY(snapp.k, snapp.r), yb = y + C - 3 - (f >> 1);
+  for (const s of [-1, 1]) {
+    const x0 = s < 0 ? x - 1 - f * 2 : x + C + f * 2;
+    rect(x0, yb, 2, 2, f < 2 ? PAL.tra1 : PAL.tra0); px(x0 + (s < 0 ? -1 : 2), yb - 1 - (f >> 1), PAL.tra0);
+  }
+}
 export function rensaEffekter() { plask.length = 0; koppTid.clear(); hoppTid.clear(); }
 function ritaPlask(bx, yb) {
   const nu = performance.now();
@@ -104,7 +122,7 @@ function ritaRannor(lista, spoke) {
     let n = 1;
     while (map.get(d.r * 100 + d.k + n)?.t === d.t) n++;
     const { x, y } = cellXY(d.k, d.r);
-    g.drawImage(RT.ranna(n, d.t === 'r', spoke), x - 1, y - 1);
+    g.drawImage(RT.ranna(n, d.t === 'r', spoke), x - 1, y - 1 - snappLyft(d.k, d.r, n));
   }
 }
 
@@ -172,8 +190,9 @@ export function ritaSpel(t) {
     let b = delBild(d.t);
     if ((d.t === 'x' || d.t === 'X') && korVax.has(d.k * 100 + d.r)) b = RT.vaxel(korVax.get(d.k * 100 + d.r));
     if (d.t === 'o') { const st = studsTid.get(d.k * 100 + d.r); if (st && performance.now() - st < 120) b = RT.studs(false, 1); }
-    if (b) g.drawImage(b, x - 1, y - 1);
+    if (b) g.drawImage(b, x - 1, y - 1 - snappLyft(d.k, d.r));
   }
+  ritaDamm();
   // utlagda rännor får en liten böjd pil i hörnet: tryck så vänds den (rapporten m2). Den försvinner när
   // spelaren har vänt delar några gånger.
   if (SP.laget === 'bygg' && (S.sett.vandn || 0) < 6) {
