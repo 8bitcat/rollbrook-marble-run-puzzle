@@ -15,3 +15,7 @@
 | TestFlight | `asc-testflight.mjs`: bygge 1 IN_BETA_TESTING ✓, Carl INVITED → inbjudan skickad igen |
 | Utan nät (2.1a) | `tools/utan-nat.mjs`: första start utan nät → bana 1 + guiden, butiken öppnas, 0 fel |
 | AI-ljud | `ai-ljud/rb_kedja.sh` (4 låtar ACE-Step + 24 ljud Stable Audio), torrkörning ok; GPU-kön job-000311 (gpu:82), startad med rb_start.cmd; utfil ai-ljud/ut-rb/spel/, går inte in i spelet förrän Carl sagt ja |
+| Stilkoll | f826af0: rutor på ritpapper, kvarnen med sel-out/skuggsida, markskuggor; likhet 26 % / 4 %; `se.mjs` 440×956 utan fel |
+| Bygge 2 | job-000314 (bygg:241): 1.0 (2) VALID, inskickskoll 0 fel; IN_BETA_TESTING |
+| Bilder | `asc-app.mjs bilder --om`: 45 set, 270 bilder COMPLETE; köpbilden bytt på alla 5 köp (COMPLETE) |
+| Inskick | `asc-app.mjs skicka` → reviewSubmission 3365c5ea-dc4e-4e45-ad2d-53679c6ded96 WAITING_FOR_REVIEW, version + 5 köp |

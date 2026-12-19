@@ -1,37 +1,32 @@
-# HANDOVER – Rollbrook: Marble Run Puzzle (2026-12-18 kväll)
+# HANDOVER – Rollbrook: Marble Run Puzzle (2026-12-19 kväll)
 
 ## Läget nu
-**Spelet är inte påbörjat.** Konceptet släpptes till produktion 2026-12-18 14:12, men ingen session har börjat bygga.
-
-- I mappen finns bara `KONCEPT.md`, `koncept/` (två konceptbilder) och den här filen.
-- Ingen kod. Namnet är inte reserverat i App Store Connect. Ingen BESLUT.md.
-- I tornet står `fas` fortfarande på «startar» (`D:/GamesProjects/studio/fabrik/koncept/k-202612132026-5.json`).
-- Git-repot skapades nu, bara för att kunna committa den här överlämningen.
-
-## Varför det stannade
-Tornets startskript `D:\GamesProjects\kontrolltorn\app\data\start-1797599578138.ps1` fick «SAKNAS» två gånger
-(14:13 och 14:14, se `start-1797599578138.bud.log`), alltså ingen chatt i mappen att skicka uppdraget till.
-Efter det slutade loggen. Uppdraget skickades aldrig, och skriptets reserv (att köra uppdraget utan fönster) kördes
-aldrig heller. Troligen stängdes skriptet i förtid. Att skriptet har slutat för tidigt är ett fel i tornet som bör ses över.
+**1.0 (2) är inskickad till App Review** 19 dec 17:14 och står som WAITING_FOR_REVIEW. Den går ut när Apple har godkänt den (AFTER_APPROVAL).
+- reviewSubmission: 3365c5ea-dc4e-4e45-ad2d-53679c6ded96.
+- I samma inskick: köpen hela $9.99, guld $19.99, nyckel $4.99, lada $1.99 och pase $0.99.
+- App: Apple ID 6849536313, bundle-id io.eightbitcat.rollbrook. Repo: 8bitcat/rollbrook-marble-run-puzzle (main). Server: rollbrook.8bitcat.io.
+- I konceptfilen står `fas` på «inskickad».
 
 ## Klart
-Inget av själva uppdraget.
+- Spelet: 45 banor på 3 våningar, 60 dagliga banor, guiden med Bram, 15 språk, notiser, vänner och topplista, stats8, betygsfrågan, Fler spel och köpen.
+- Grafiken följer Drömgården-stilen. Stilkoll gjord 19 dec: rutorna är varmt ritpapper och kvarnen har sel-out.
+- Likhetskoll: 26 % mot Burrowbright.
+- ASC är helt ifyllt: texter, 270 skärmbilder, App Privacy, 4+, pris, länder utan Kina och serveraviseringar V2.
+- Bygge 2 ligger i TestFlight (IN_BETA_TESTING).
 
 ## Väntar
-Varken på Apple, byggkön eller grafikkortet. Bygget väntar bara på att en session startar det.
-Carl fick frågan om sessionen «Spelets framsteg» skulle köra uppdraget, men har inte svarat än.
+- **Apple:** granskningen.
+- **Carl, TestFlight:** han står som INVITED, och inbjudan är skickad igen. Han behöver trycka View in TestFlight i mejlet.
+- **GPU-kön, AI-ljudet:** job-000311 (gpu:82) kör `D:\GamesProjects\ai-ljud\rb_kedja.sh` via `rb_start.cmd`.
+  - Innehåll: 4 låtar (kvarn, bygga, loftet, stenen) och 24 ljud. Utfilerna hamnar i `ai-ljud\ut-rb\spel\{music,sfx}\*.m4a`.
+  - Loggar: `tools\rb-ljud.log` och `ai-ljud\ut-rb-*.log` (vakten: `ut-rb-vakt.log`).
+  - **Ljudet går inte in i spelet förrän Carl har sagt ja på ljudsidan.** Lägg då filerna i `audio\` och släpp dem som självuppdatering.
+  - När kedjan är klar: lägg in en post i ljudbiblioteket med `spel: "rollbrook-marble-run-puzzle"`, och skicka sökvägarna till App Store-läget.
+- **Apprapporten:** den görs till `kontrolltorn\app\rapporter\rollbrook-marble-run-puzzle\`. När den är klar skickas tornlänken till App Store-läget och med klart.mjs.
 
-## Nästa steg (när sessionen väcks)
-Kör hela uppdraget i `D:\GamesProjects\kontrolltorn\app\data\start-1797599578138.txt`, från punkt 1 (punkt 0, git init, är gjord):
-1. Reservera namnet med `mobilfabriken/app/tools/ny-app.mjs` och sätt `fas` till «plan».
-2. Bygg spelet (Matter.js, mobilfabrikens spelskal, Drömgården-stilen med kit.js).
-3. Grafik, ljud och musik via grafikkortets kö.
-4. Bygg hemma via BYGGKO.md, kör inskickskoll.py, skicka till TestFlight och sedan in (AFTER_APPROVAL).
-5. Lägg in appen i `kontrolltorn/sessioner.json` och skicka klart-notiser med `klart.mjs`.
-
-## Öppna frågor
-Inga till Carl. Enligt uppdraget tas rekommenderade val utan att fråga, och de skrivs i BESLUT.md.
+## Nästa steg
+1. Efter godkännandet släpps rapportens förslag och buggrättningarna som självuppdatering (version.json på Pages, `slapp.mjs` finns inte än; appupdate tål 404).
+2. Våning 4–6 och expansionen (E1–E6) kommer i nästa version.
 
 ## Bevis
-- `D:\GamesProjects\kontrolltorn\app\data\start-1797599578138.bud.log` (två SAKNAS, sedan inget)
-- Konceptets `fas: "startar"` i k-202612132026-5.json
+Se KÖRLOGG.md och BESLUT.md.
