@@ -60,6 +60,22 @@ function spela(nr) {
   // erbjudandena också här: «Nästa bana» går förbi kvarnen, så den som spelar i ett svep såg dem aldrig (rapporten p1)
   erbjudanden();
 }
+// Verkstaden (rapporten s2): fyra trattar, fyra koppar och alla delar spelaren har låst upp, utan mål
+function verkstadBana() {
+  const k = antalKlara(), lada = { ramp: 8, tratt: 3 };
+  if (k >= NY_DEL.studs) lada.studs = 3;
+  if (k >= NY_DEL.vaxel) lada.vaxel = 2;
+  if (k >= NY_DEL.magnet) lada.magnet = 2;
+  const karta = ['1.2..3.4', ...Array(10).fill('........'), 'Y.G..B.R'];
+  return { karta, kulor: ['RR', 'BB', 'GG', 'YY'], lada, par: 99, losning: [] };
+}
+function verkstad() {
+  startaBana(0, { verkstad: verkstadBana() });
+  if (G.var !== 'spel') G.overgang = performance.now();
+  G.var = 'spel';
+  ljud.musik('bygga');
+  st8('verkstad_start');
+}
 function dagens() {
   startaBana(0, { dagens: true });
   if (G.var !== 'spel') G.overgang = performance.now();
@@ -91,7 +107,7 @@ vidHandelse((typ, d) => {
     case 'vinst': vinst(d); break;
     case 'miss': {
       ljud.spela('miss'); st8('miss');
-      if (SP.dagens || klar(SP.nr)) break;
+      if (SP.dagens || SP.verkstad || klar(SP.nr)) break;
       const nr = SP.nr; S.missar = S.missar || {}; S.missar[nr] = (S.missar[nr] || 0) + 1; spara();
       // hjälp först, sedan lådan (rapporten m4/p2): tredje missen på en bana ger en gratis ledtråd från Bram, en gång per bana
       S.bramHjalp = S.bramHjalp || {};
@@ -103,6 +119,8 @@ vidHandelse((typ, d) => {
   }
 });
 function vinst(res) {
+  // verkstaden har inget mål: bara glädjen (och ingen svit, inga stjärnor)
+  if (SP.verkstad) { ljud.spela('win'); st8('verkstad_klar'); toast(T(['Every marble in its cup. Nice run!', 'Alla kulor i sin kopp. Snygg bana!']), PAL.gul0); return; }
   const par = SP.bana.par, n = stjarnorFor(res.delar, par);
   ljud.spela('win');
   const sv = svitKlar();
@@ -178,7 +196,7 @@ vidSpelvy((typ, d) => {
   if (oppen()) return;
   switch (typ) {
     case 'meny': visa('paus'); break;
-    case 'mal': visa('mal', { par: SP.bana.par, mastare: !SP.dagens && !!MASTARE[SP.nr] }); break;
+    case 'mal': if (!SP.verkstad) visa('mal', { par: SP.bana.par, mastare: !SP.dagens && !!MASTARE[SP.nr] }); break;
     case 'info': visa('delinfo', { typ: d.typ }); break;
     case 'angra': angra(); break;
     case 'rensa': rensa(); break;
@@ -283,6 +301,7 @@ async function hamtaFler() {
 // ---------- kvarnen öppnar rutor ----------
 function oppna(namn, data = {}) {
   if (namn === 'spela') return spela(data.nr);
+  if (namn === 'verkstad') return verkstad();
   visa(namn, data);
 }
 
@@ -338,7 +357,7 @@ function bildruta(nu) {
     }
   } else ritaKvarn(t, oppna);
   ritaRuta(t);
-  if (!rutaVaxer()) ritaGuide({ var: G.var, ruta: R.namn, data: R.data, laget: SP.laget, nr: SP.dagens ? -1 : SP.nr, klara: antalKlara() }, t);
+  if (!rutaVaxer()) ritaGuide({ var: G.var, ruta: R.namn, data: R.data, laget: SP.laget, nr: SP.dagens || SP.verkstad ? -1 : SP.nr, klara: antalKlara() }, t);
   // övergången mellan kvarnen och banan: 6 bilder från mörkt till ljust (rapporten a7)
   if (G.overgang) {
     const f = Math.floor((performance.now() - G.overgang) / 45);

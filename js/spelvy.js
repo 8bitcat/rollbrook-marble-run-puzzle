@@ -259,11 +259,15 @@ export function ritaSpel(t) {
 function ritaHud(t) {
   const y = V.top + 3;
   knapp('meny', 6, y, 22, 18, '', () => vid('meny'), { farg: 'tra', ikon: RT.ikon('meny') });
-  const titel = SP.dagens ? T(['Daily level', 'Dagens bana']) : T(['Level {0}', 'Bana {0}'], SP.nr + 1);
+  const titel = SP.verkstad ? T(['Workshop', 'Verkstaden']) : SP.dagens ? T(['Daily level', 'Dagens bana']) : T(['Level {0}', 'Bana {0}'], SP.nr + 1);
   // skylten fyller platsen mellan menyknappen och stjärnorna (fast bredd hamnade under stjärnorna på breda telefoner)
-  const px0 = 32, pw = Math.min(140, V.W - 70 - px0), pcx = px0 + pw / 2;
+  // i verkstaden står undertiteln till höger, så skylten krymper efter den (franska «Construis librement» är lång)
+  const under = SP.verkstad ? T(['Build freely', 'Bygg fritt']) : '';
+  const hoger = SP.verkstad ? textW(under) + 12 : 70;
+  const px0 = 32, pw = Math.max(50, Math.min(140, V.W - hoger - px0)), pcx = px0 + pw / 2;
   panel(px0, y - 1, pw, 20, 'pap');
   skriv(titel, pcx, y + 5, { align: 'c', color: PAL.ink });
+  if (SP.verkstad) { skriv(under, V.W - 6, y + 4, { align: 'r', color: PAL.ink2, shadow: PAL.bjork1 }); return; }
   // målet: tre stjärnor med högst «par» delar
   const par = SP.bana.par, delar = SP.delar.length;
   const n = delar <= par ? 3 : delar <= par + 2 ? 2 : 1;
@@ -292,7 +296,7 @@ function ritaKnappar(t) {
     knapp('angra', x0, y, sm, 24, '', () => vid('angra'), { farg: 'tra', ikon: RT.ikon('angra'), av: !SP.historik.length });
     knapp('rensa', x0 + sm + 4, y, sm, 24, '', () => vid('rensa'), { farg: 'tra', ikon: RT.ikon('rensa'), av: !SP.delar.length });
     const led = obegransat() ? '∞' : String(S.ledtradar);
-    knapp('ledtrad', x0 + (sm + 4) * 2, y, sm, 24, led, () => vid('ledtrad'), { farg: harLedtrad() ? 'gul' : 'gra', ikon: RT.ikon('ledtrad'), tryckAv: true });
+    knapp('ledtrad', x0 + (sm + 4) * 2, y, sm, 24, led, () => vid('ledtrad'), { farg: harLedtrad() && !SP.verkstad ? 'gul' : 'gra', av: SP.verkstad, ikon: RT.ikon('ledtrad'), tryckAv: true });
     knapp('kor', x0 + (sm + 4) * 3, y, kw - (sm + 4) * 3, 24, T(['RUN', 'KÖR']), () => vid('kor'), { farg: 'gron', ikon: RT.ikon('kor'), ljud: null });
   } else if (SP.laget === 'kor') {
     const hw = Math.floor((kw - 4) / 2);

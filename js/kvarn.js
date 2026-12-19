@@ -174,7 +174,10 @@ export function ritaKvarn(t, oppna) {
   // knapparna nere
   const ky = bY + 22, kw = V.kw - 16, kx = V.kx + 8;
   const vn = Math.floor(nasta / PER_VANING);
-  knapp('spela', kx, ky, kw, 30, T(['PLAY  Level {0}', 'SPELA  Bana {0}'], nasta + 1), () => oppna('spela', { nr: nasta }), { farg: 'gron', ikon: RT.ikon('kor') });
+  // Verkstaden (rapporten s2) öppnas efter bana 3: en liten knapp till höger om SPELA
+  const vk = klaraPaVaning(0) >= 3 || Object.keys(S.stjarnor).length >= 3;
+  knapp('spela', kx, ky, vk ? kw - 34 : kw, 30, T(['PLAY  Level {0}', 'SPELA  Bana {0}'], nasta + 1), () => oppna('spela', { nr: nasta }), { farg: 'gron', ikon: RT.ikon('kor') });
+  if (vk) knapp('verkstad', kx + kw - 30, ky, 30, 30, '', () => oppna('verkstad'), { farg: 'bla', ikon: RT.delIkon('vaxel') });
   const tw = Math.floor((kw - 3 * 4) / 4), ty = ky + 36;
   const flikar = [
     ['gava', T(['Gift', 'Gåva']), 'gava', 'rod', gavaKlar()],

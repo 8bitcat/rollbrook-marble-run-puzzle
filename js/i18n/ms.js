@@ -260,4 +260,7 @@ export default {
   "Daily levels in a row: {0}/30 for the Comet marble.": "Tahap harian berturut-turut: {0}/30 untuk guli Komet.",
   "{0} marble": "Guli {0}",
   "Daily level in {0}": "Tahap harian {0}",
+  "Workshop": "Bengkel",
+  "Build freely": "Bina bebas",
+  "Every marble in its cup. Nice run!": "Setiap guli dalam cawannya. Laluan hebat!",
 };

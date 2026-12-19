@@ -5,7 +5,7 @@ import { TECKEN_TYP, LADORDNING } from './data.js';
 import { S, spara, idag } from './lager.js';
 
 export const SP = {
-  nr: 0, dagens: false, bana: null, delar: [], historik: [], laget: 'bygg', V: null, spar: [], res: null,
+  nr: 0, dagens: false, verkstad: false, bana: null, delar: [], historik: [], laget: 'bygg', V: null, spar: [], res: null,
   hjalp: [], fart: 1, ack: 0, tid: 0, korningar: 0,
 };
 let vid = () => {};
@@ -14,10 +14,11 @@ export const vidHandelse = (f) => { vid = f; };
 export function dagNr(d = idag()) { return Math.floor(Date.parse(d + 'T12:00:00Z') / 864e5); }
 export const dagensBana = () => DAGENS[((dagNr() % DAGENS.length) + DAGENS.length) % DAGENS.length];
 
-export function startaBana(nr, { dagens = false } = {}) {
-  SP.nr = nr; SP.dagens = dagens;
-  SP.bana = dagens ? dagensBana() : BANOR[nr];
-  const sparat = dagens ? (S.dagens.datum === idag() ? S.dagens.sparat : null) : S.sparat[nr];
+// verkstad = en bana utan mål (rapporten s2): main.js bygger den med de delar spelaren har låst upp
+export function startaBana(nr, { dagens = false, verkstad = null } = {}) {
+  SP.nr = nr; SP.dagens = dagens; SP.verkstad = !!verkstad;
+  SP.bana = verkstad || (dagens ? dagensBana() : BANOR[nr]);
+  const sparat = verkstad ? S.verkstad : dagens ? (S.dagens.datum === idag() ? S.dagens.sparat : null) : S.sparat[nr];
   SP.delar = (sparat || []).map((d) => ({ ...d })).filter((d) => !upptagen(SP.bana, d.k, d.r));
   SP.historik = []; SP.hjalp = []; SP.laget = 'bygg'; SP.V = null; SP.spar = []; SP.res = null; SP.fart = 1;
   SP.korningar = 0;
@@ -25,7 +26,7 @@ export function startaBana(nr, { dagens = false } = {}) {
 }
 function sparaUtlagt() {
   const kopia = SP.delar.map(({ t, k, r, hjalp }) => ({ t, k, r, hjalp }));
-  if (SP.dagens) { S.dagens.sparat = kopia; } else S.sparat[SP.nr] = kopia;
+  if (SP.verkstad) S.verkstad = kopia; else if (SP.dagens) { S.dagens.sparat = kopia; } else S.sparat[SP.nr] = kopia;
   spara();
 }
 function minns() { SP.historik.push(JSON.stringify(SP.delar)); if (SP.historik.length > 60) SP.historik.shift(); }
@@ -116,7 +117,7 @@ export function kor() {
   SP.V = nyVarld(M, SP.bana, SP.delar.map(({ t, k, r }) => ({ t, k, r })));
   SP.laget = 'kor'; SP.ack = 0; SP.tid = 0; SP.res = null; SP.spar = []; SP.fart = 1;
   SP.korningar++;
-  if (!SP.dagens) { S.korningar[SP.nr] = (S.korningar[SP.nr] || 0) + 1; }
+  if (!SP.dagens && !SP.verkstad) { S.korningar[SP.nr] = (S.korningar[SP.nr] || 0) + 1; }
   S.korTot++; spara();
   vid('kor');
 }

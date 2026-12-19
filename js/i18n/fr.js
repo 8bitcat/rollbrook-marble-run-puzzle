@@ -260,4 +260,7 @@ export default {
   "Daily levels in a row: {0}/30 for the Comet marble.": "Niveaux du jour d'affilée : {0}/30 pour la bille Comète.",
   "{0} marble": "Bille de {0}",
   "Daily level in {0}": "Niveau du jour en {0}",
+  "Workshop": "Atelier",
+  "Build freely": "Construis librement",
+  "Every marble in its cup. Nice run!": "Chaque bille dans sa coupe. Beau circuit !",
 };

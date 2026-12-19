@@ -260,4 +260,7 @@ export default {
   "Daily levels in a row: {0}/30 for the Comet marble.": "Dagelijkse levels op rij: {0}/30 voor de Komeetknikker.",
   "{0} marble": "{0}-knikker",
   "Daily level in {0}": "Dagelijks level in {0}",
+  "Workshop": "Werkplaats",
+  "Build freely": "Vrij bouwen",
+  "Every marble in its cup. Nice run!": "Elke knikker in zijn beker. Mooie baan!",
 };

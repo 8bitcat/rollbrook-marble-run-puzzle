@@ -260,4 +260,7 @@ export default {
   "Daily levels in a row: {0}/30 for the Comet marble.": "Dagens bane i træk: {0}/30 for Kometkuglen.",
   "{0} marble": "Kuglen for {0}",
   "Daily level in {0}": "Dagens bane i {0}",
+  "Workshop": "Værksted",
+  "Build freely": "Byg frit",
+  "Every marble in its cup. Nice run!": "Hver kugle i sin kop. Flot bane!",
 };

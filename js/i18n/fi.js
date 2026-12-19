@@ -260,4 +260,7 @@ export default {
   "Daily levels in a row: {0}/30 for the Comet marble.": "Päivän kenttiä putkeen: {0}/30 Komeettakuulaan.",
   "{0} marble": "Kuukauden {0} kuula",
   "Daily level in {0}": "Päivän kenttä: {0}",
+  "Workshop": "Verstas",
+  "Build freely": "Rakenna vapaasti",
+  "Every marble in its cup. Nice run!": "Jokainen kuula omassa kupissaan. Hieno rata!",
 };

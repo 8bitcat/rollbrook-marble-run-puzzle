@@ -260,4 +260,7 @@ export default {
   "Daily levels in a row: {0}/30 for the Comet marble.": "Üst üste günlük bölüm: Kuyruklu Yıldız bilyesi için {0}/30.",
   "{0} marble": "{0} bilyesi",
   "Daily level in {0}": "{0} günlük bölümü",
+  "Workshop": "Atölye",
+  "Build freely": "Serbest kur",
+  "Every marble in its cup. Nice run!": "Her bilye kendi kabında. Harika parkur!",
 };

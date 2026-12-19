@@ -22,7 +22,8 @@ function ny() {
     dagens: { datum: '', gjord: false, delar: 0, forsok: 0 },
     guide: { steg: 0, klar: false },
     mastare: {},             // banans nummer → 1 när den klarats med en del färre än målet (rapporten s4)
-    dsvit: { n: 0, sista: '' },   // dagens bana dagar i rad (rapporten s6: 30 i rad ger Kometen)
+    dsvit: { n: 0, sista: '' },
+    verkstad: [],            // delarna i verkstaden (rapporten s2)   // dagens bana dagar i rad (rapporten s6: 30 i rad ger Kometen)
     dagar: [], nick: '', ljud: { musik: 0.7, ljud: 1 }, sett: {},
     ab: Math.random() < 0.5 ? 'a' : 'b',   // G4: A/B-variant per installation (b får lådan efter bana 6, a efter bana 8)
   };
