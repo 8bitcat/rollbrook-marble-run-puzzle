@@ -67,20 +67,23 @@ function planka(P, x0, y0, x1, y1, ramp, tj = 3) {
 }
 
 // ================= kulorna (9×9) =================
-export function kula(f, skal = 'glas') {
-  return gor(`kula${f}${skal}`, 9, 9, (P) => {
+// v = vridning 0–3 (kvarts varv): mönstret vrids när kulan rullar (rapporten a2); glansen och ljuset står still
+export function kula(f, skal = 'glas', v = 0) {
+  return gor(`kula${f}${skal}${v}`, 9, 9, (P) => {
+    const q = (x, y, c) => { let dx = x - 4, dy = y - 4; for (let i = 0; i < v; i++) [dx, dy] = [-dy, dx]; P.px(4 + dx, 4 + dy, c); };
     let rp = KULRAMP[f] || KULRAMP.R;
     if (skal === 'mane') rp = rp.map((c, i) => mix(c, H('#f4f0ff'), i === 0 ? 0.3 : 0.38));
     klot(P, 4, 4, 3, 3, rp);
     const vit = H('#fff8ec');
-    if (skal === 'virvel') { P.px(2, 5, rp[0]); P.px(3, 4, rp[0]); P.px(4, 4, rp[0]); P.px(5, 3, rp[0]); P.px(6, 2, rp[0]); P.px(3, 6, rp[3]); }
-    if (skal === 'kattoga') { P.px(4, 2, H('#fff0a0')); P.px(4, 3, H('#f6d050')); P.px(4, 4, H('#fff0a0')); P.px(4, 5, H('#f6d050')); P.px(4, 6, H('#d8a030')); }
-    if (skal === 'prick') { P.px(5, 3, vit); P.px(3, 5, vit); P.px(6, 6, vit); }
-    if (skal === 'stjarna') { P.px(5, 4, vit); P.px(4, 4, rp[0]); P.px(6, 4, rp[0]); P.px(5, 3, rp[0]); P.px(5, 5, rp[0]); P.px(2, 6, vit); }
-    if (skal === 'rand') for (let x = 1; x <= 7; x++) { if (P.get(x, 4) >= 0) P.px(x, 4, rp[0]); }
-    if (skal === 'bubbla') { P.px(5, 3, vit); P.px(6, 4, rp[0]); P.px(3, 5, rp[0]); P.px(4, 6, vit); }
-    if (skal === 'regnbage') { const rb = [H('#e8604c'), H('#f6d050'), H('#86c04a'), H('#5a90dc'), H('#a874d0')]; for (let x = 2; x <= 6; x++) P.px(x, 5, rb[x - 2]); }
-    if (skal === 'kvarn') { P.px(5, 5, H('#b0a898')); P.px(3, 4, H('#8a8278')); P.px(6, 3, H('#b0a898')); }
+    if (skal === 'virvel') { q(2, 5, rp[0]); q(3, 4, rp[0]); q(4, 4, rp[0]); q(5, 3, rp[0]); q(6, 2, rp[0]); q(3, 6, rp[3]); }
+    if (skal === 'kattoga') { q(4, 2, H('#fff0a0')); q(4, 3, H('#f6d050')); q(4, 4, H('#fff0a0')); q(4, 5, H('#f6d050')); q(4, 6, H('#d8a030')); }
+    if (skal === 'prick') { q(5, 3, vit); q(3, 5, vit); q(6, 6, vit); }
+    if (skal === 'stjarna') { q(5, 4, vit); q(4, 4, rp[0]); q(6, 4, rp[0]); q(5, 3, rp[0]); q(5, 5, rp[0]); q(2, 6, vit); }
+    if (skal === 'rand') for (let x = 1; x <= 7; x++) q(x, 4, rp[0]);
+    if (skal === 'bubbla') { q(5, 3, vit); q(6, 4, rp[0]); q(3, 5, rp[0]); q(4, 6, vit); }
+    if (skal === 'regnbage') { const rb = [H('#e8604c'), H('#f6d050'), H('#86c04a'), H('#5a90dc'), H('#a874d0')]; for (let x = 2; x <= 6; x++) q(x, 5, rb[x - 2]); }
+    if (skal === 'kvarn') { q(5, 5, H('#b0a898')); q(3, 4, H('#8a8278')); q(6, 3, H('#b0a898')); }
+    if (skal === 'glas') { q(5, 6, rp[0]); q(6, 5, rp[0]); }
     // glansen: alltid en ljus prick uppe till vänster
     P.px(2, 2, vit); P.px(3, 2, rp[0]); P.px(2, 3, rp[0]);
     P.kontur();

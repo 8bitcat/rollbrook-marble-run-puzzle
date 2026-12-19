@@ -219,7 +219,8 @@ export function ritaSpel(t) {
     if (k.ute) return;
     const p = k.b.position, ht = hoppTid.get(i), hf = ht ? Math.floor((performance.now() - ht) / 50) : 9;
     const hopp = hf < 5 ? [1, 3, 4, 3, 1][hf] : 0;
-    g.drawImage(RT.kula(k.farg, S.valtSkal), Math.round(bx + p.x - 4.5), Math.round(by + p.y - 4.5) - hopp);
+    const vr = ((Math.floor((k.rull || 0) / (Math.PI / 2)) % 4) + 4) % 4;   // 4 lägen per varv
+    g.drawImage(RT.kula(k.farg, S.valtSkal, vr), Math.round(bx + p.x - 4.5), Math.round(by + p.y - 4.5) - hopp);
   });
   ritaPlask(bx, by + BH - 8);
   g.restore();
