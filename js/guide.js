@@ -2,17 +2,17 @@
 // vidare först när spelaren trycker på just den; resten av skärmen är nedtonad och knappen lyser. Bara steg som enbart
 // förklarar har «OK». Guiden kan hoppas över och startas om från inställningarna (Så spelar man).
 import { g, V, PAL, rect, panel, stycke, knapp, nyaZonerMed, baraZon, wrap, LINE } from './skarm.js';
-import { S, spara, kostKok, bodInne } from './lager.js';
+import { S, spara } from './lager.js';
 import { T } from './sprak.js';
 
-// var: var steget gäller ('byn' | 'dyk' | rutans namn) · zon: id-prefix som ska tryckas · ok: bara förklaring
+// var: var steget gäller ('spel' | 'kvarn' | rutans namn) · zon: id-prefix som ska tryckas · ok: bara förklaring
+// dra: spelaren drar en del från lådan till rutan som lyser (handen visar hur)
 const STEG = [
-  { id: 'grav', var: 'byn', zon: 'grav', text: ['Pim lives in a cosy burrow above a deep, dark cave. Tap DIG! to start your first dive.', 'Pim bor i ett mysigt gryt ovanför en djup, mörk grotta. Tryck på GRÄV! för att börja din första dykning.'] },
-  { id: 'start', var: 'forbered', zon: 'dyk_start', text: ['Here you choose drill, lamp and beetle friend before each dive. Tap DIG!', 'Här väljer du borr, lampa och skalbaggsvän före varje dykning. Tryck på GRÄV!'] },
-  { id: 'dra', var: 'dyk', text: ['Drag anywhere on the screen to move Pim. The drill attacks critters by itself. Critters drop glimmer. Walk over it to collect it and fill the blue bar at the bottom.', 'Dra var som helst på skärmen för att flytta Pim. Borren anfaller krypen av sig själv. Krypen tappar glimmer. Gå över det för att plocka upp det och fylla den blå stapeln längst ner.'], fri: true },
-  { id: 'val', var: 'val', zon: 'kort', text: ['Level up! Tap one card. Each pick makes a weapon or skill stronger.', 'Ny nivå! Tryck på ett kort. Varje val gör ett vapen eller en egenskap starkare.'] },
-  { id: 'kok', var: 'byn', zon: 'stuga_kok', text: ['Back home! Spend glimmer in Granny\'s Kitchen on upgrades that last for every dive.', 'Hemma igen! Använd glimret i Mormors kök till förbättringar som gäller i varje dykning.'] },
-  { id: 'bod', var: 'byn', zon: 'stuga_bod', text: ['The Mushroom Shed grows glimmer while you are away. Tap it. Tap Harvest to collect the glimmer. Then dig again and go deeper!', 'Svampboden odlar glimmer medan du är borta. Tryck på den. Tryck på Skörda för att ta glimret. Gräv sedan igen och kom djupare!'] },
+  { id: 'dra', var: 'spel', dra: true, text: ['Hi, I\'m Bram! The marbles must reach the cup with their colour. Drag a chute from the box to the glowing square.', 'Hej, jag är Bram! Kulorna ska ner i koppen med samma färg. Dra en ränna från lådan till rutan som lyser.'] },
+  { id: 'kor', var: 'spel', zon: 'kor', text: ['Now tap RUN and watch the marbles roll.', 'Tryck nu på KÖR och se kulorna rulla.'] },
+  { id: 'titta', var: 'spel', fri: true, tyst: true, text: ['If a marble misses, tap Adjust, move or flip a part (tap it) and run again.', 'Missar en kula: tryck på Justera, flytta eller vänd en del (tryck på den) och kör igen.'] },
+  { id: 'nasta', var: 'vinst', zon: 'vinst_nasta', text: ['The water wheel turns again! Fewer parts give more stars. Tap Next level.', 'Vattenhjulet snurrar igen! Färre delar ger fler stjärnor. Tryck på Nästa bana.'] },
+  { id: 'ledtrad', var: 'spel', zon: 'ledtrad', ok: true, text: ['Stuck? The bulb is a hint: it puts one part in the right place. You get new hints every day from the gift in the mill.', 'Kör du fast? Lampan är en ledtråd: den lägger en del på rätt plats. Nya ledtrådar får du varje dag av gåvan i kvarnen.'] },
 ];
 
 let H = {};
@@ -40,19 +40,21 @@ export function guideTryck(id) {
 export function guideHandelse(h) {
   if (!guideAktiv()) return;
   const s = nu().id;
-  if (h === 'dra' && s === 'dra') nasta();
-  else if (h === 'val' && s === 'dra') { S.guide.steg = STEG.findIndex((x) => x.id === 'val'); spara(); }
-  // Pim föll eller vände hem utan vaktvalet: hoppa till byns steg
-  else if (h === 'slut' && STEG.findIndex((x) => x.id === s) < STEG.findIndex((x) => x.id === 'kok')) { S.guide.steg = STEG.findIndex((x) => x.id === 'kok'); spara(); }
+  if (h === 'lagd' && s === 'dra') nasta();
+  else if (h === 'kor' && (s === 'dra' || s === 'kor')) { S.guide.steg = STEG.findIndex((x) => x.id === 'titta'); spara(); }
+  else if (h === 'vinst' && STEG.findIndex((x) => x.id === s) <= STEG.findIndex((x) => x.id === 'titta')) { S.guide.steg = STEG.findIndex((x) => x.id === 'nasta'); spara(); }
 }
+// var dra-steget ska peka: lådans plats och målrutan (sätts av main.js varje bildruta)
+export const guideMal = { fran: null, till: null };
 
 // ritas sist i varje bildruta. ctx = { var: 'byn'|'dyk', ruta: namn eller null, data }
 export function ritaGuide(ctx, t) {
   if (!guideAktiv()) return;
   const s = nu();
   const plats = ctx.ruta || ctx.var;
-  if (s.var !== plats) { if (!(s.var === 'stuga' && ctx.ruta === 'stuga')) return; }
-  if (s.var === 'stuga' && ctx.data?.k !== (s.id === 'kop' ? 'kok' : 'bod')) return;
+  if (s.var !== plats) return;
+  if (s.id === 'titta' && ctx.laget === 'kor') return;   // låt kulorna rulla i fred
+  if (s.dra) return ritaDra(s, t);
   const villkor = !s.om || s.om();
   const lista = s.zon && villkor ? nyaZonerMed(s.zon) : [];
   const z = lista.length ? lista.reduce((a, b) => { const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y); return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }; }) : null;
@@ -73,7 +75,7 @@ export function ritaGuide(ctx, t) {
   const bw = Math.min(V.W - 16, 224), rader = wrap(text, bw - 20).length, bh = rader * LINE + 22 + (visaOk ? 22 : 0);
   let by;
   if (z) by = z.y + z.h / 2 > V.H / 2 ? Math.round(z.y - bh - 12) : Math.round(z.y + z.h + 12);
-  else by = s.fri ? V.top + 64 : Math.round(V.H / 2 - bh / 2);
+  else by = s.fri ? V.top + 26 : Math.round(V.H / 2 - bh / 2);
   by = Math.max(V.top + 4, Math.min(V.H - V.bot - bh - 4, by));
   const bx = Math.round((V.W - bw) / 2);
   panel(bx, by, bw, bh, 'pap');
@@ -90,4 +92,26 @@ export function ritaGuide(ctx, t) {
   // hoppa över och OK ligger överst
   knapp('guide_hoppa', bx + bw - 64, by + bh - 4, 58, 14, T(['Skip guide', 'Hoppa över']), () => hoppaOver(), { farg: 'tra', nyp: 6 });
   if (visaOk) knapp('guide_ok', bx + 10, by + bh - 28, 60, 18, 'OK', () => nasta(), { farg: 'gul' });
+}
+
+// dra-steget: inget blockeras, handen visar vägen från lådan till rutan
+function ritaDra(s, t) {
+  const { fran, till } = guideMal;
+  const text = T(s.text);
+  const bw = Math.min(V.W - 16, 224), rader = wrap(text, bw - 20).length, bh = rader * LINE + 22;
+  const bx = Math.round((V.W - bw) / 2), by = guideMal.y ?? V.top + 26;
+  panel(bx, by, bw, bh, 'pap');
+  stycke(text, bx + 10, by + 9, bw - 20, { color: PAL.ink });
+  knapp('guide_hoppa', bx + bw - 64, by + bh - 4, 58, 14, T(['Skip guide', 'Hoppa över']), () => hoppaOver(), { farg: 'tra', nyp: 6 });
+  if (!fran || !till) return;
+  const lys = Math.floor(t * 4) % 2 ? PAL.gul0 : PAL.gul1;
+  for (const z of [fran, till]) { rect(z.x - 1, z.y - 1, z.w + 2, 1, lys); rect(z.x - 1, z.y + z.h, z.w + 2, 1, lys); rect(z.x - 1, z.y, 1, z.h, lys); rect(z.x + z.w, z.y, 1, z.h, lys); }
+  // handen glider från lådan till rutan
+  const a = (t % 1.6) / 1.2, k = Math.min(1, a), x = Math.round(fran.x + fran.w / 2 + (till.x + till.w / 2 - fran.x - fran.w / 2) * k), y = Math.round(fran.y + fran.h / 2 + (till.y + till.h / 2 - fran.y - fran.h / 2) * k);
+  hand(x, y);
+}
+function hand(x, y) {
+  rect(x, y, 3, 8, PAL.kontur); rect(x + 1, y + 1, 1, 7, PAL.vit);
+  rect(x - 1, y + 6, 9, 7, PAL.kontur); rect(x, y + 7, 7, 5, PAL.vit); rect(x, y + 11, 7, 1, PAL.vit2);
+  rect(x + 3, y + 5, 2, 2, PAL.kontur); rect(x + 5, y + 5, 2, 2, PAL.kontur);
 }

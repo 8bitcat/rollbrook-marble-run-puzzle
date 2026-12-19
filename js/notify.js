@@ -1,11 +1,12 @@
 // Notiserna (grundreglerna: lokala påminnelser + push från vår egen server rollbrook.8bitcat.io).
-// - Lokalt, schemalagt när appen går i bakgrunden: svampboden är full, dagens dykning har öppnat (vid den tid man
-//   brukar spela, texterna roterar), en räddning för sviten på kvällen och en sista efter 3 och 7 dagar.
+// - Lokalt, schemalagt när appen går i bakgrunden: dagens bana har öppnat (vid den tid man brukar spela, texterna
+//   roterar), gåvan väntar, en räddning för sviten på kvällen, en om vattenhjulet som står stilla och en efter 3 och 7 dagar.
 //   Högst 2 per dag, aldrig 21–08, och ingenting efter 14 dagar utan appen.
-// - Frågan ställs efter första hemkomsten: först spelets egen ruta (rutor.js «notis»), sedan Apples.
-// - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis nådde lager 7 i dag».
+// - Frågan ställs efter första klarade banan: först spelets egen ruta (rutor.js «notis»), sedan Apples.
+// - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis löste dagens bana med tre delar».
 import { T, SPRAK, tal } from './sprak.js';
-import { S, svitNu, idag, bodFullTid, bodTak } from './lager.js';
+import { S, svitNu, idag, nastaBana, klaraPaVaning, antalKlara } from './lager.js';
+import { VANINGAR, PER_VANING } from './data.js';
 import { vanner } from './vanner.js';
 
 const KEY = 'rollbrook.notis';
@@ -21,11 +22,11 @@ const N = read();
 const persistN = () => { try { localStorage.setItem(KEY, JSON.stringify(N)); } catch { /* ok */ } };
 
 export const DAGTEXT = [
-  ['Today\'s daily dive is open. A brand new cave, the same for everyone.', 'Dagens dykning har öppnat. En helt ny grotta, samma för alla.'],
-  ['Pim has polished the drill and packed snacks. Ready for today\'s dive?', 'Pim har putsat borren och packat matsäck. Redo för dagens dykning?'],
-  ['Something is glittering deep down in today\'s cave.', 'Något glittrar långt ner i dagens grotta.'],
-  ['A new top list day! How deep can you dig today?', 'En ny dag på topplistan! Hur djupt kommer du i dag?'],
-  ['Granny has baked honey cake. Grab a slice and dig!', 'Mormor har bakat honungskaka. Ta en bit och gräv!'],
+  ['Today\'s daily level is open. Can you solve it with four parts?', 'Dagens bana har öppnat. Klarar du den med fyra delar?'],
+  ['Bram has drawn a brand new daily level. The same for everyone!', 'Bram har ritat en helt ny dagens bana. Samma för alla!'],
+  ['A new day on the top list! Fewest parts wins.', 'En ny dag på topplistan! Minst delar vinner.'],
+  ['The marbles are waiting at the top of today\'s level.', 'Kulorna väntar högst upp på dagens bana.'],
+  ['Your daily gift is ready in the mill.', 'Dagens gåva väntar i kvarnen.'],
 ];
 function allowed(ms) { const d = new Date(ms); if (d.getHours() >= 21) { d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); } else if (d.getHours() < 8) d.setHours(9, 0, 0, 0); return d.getTime(); }
 const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate() + daysAhead); d.setHours(h, m, 0, 0); return d.getTime(); };
@@ -34,11 +35,12 @@ const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate(
 export function plan(now = Date.now()) {
   const out = [], grav = S.svit.sista === idag(), sn = svitNu(), h = Math.min(20, Math.max(9, N.hour | 0));
   const dayNo = Math.floor(now / DAY);
-  if (S.stugor.bod > 0) { const t = bodFullTid(); if (t > now + 20 * 60e3) out.push({ id: IDS.bod, prio: 0, t, body: T(['The mushroom shed is full: {0} glimmer is waiting for you.', 'Svampboden är full: {0} glimmer väntar på dig.'], tal(bodTak())) }); }
-  if (sn >= 2) out.push({ id: IDS.svit, prio: 0, t: at(grav ? 1 : 0, 20, 15), body: T(['You have dug {0} days in a row. One dive tonight keeps the streak going.', 'Du har grävt {0} dagar i rad. En dykning i kväll håller sviten vid liv.'], sn) });
+  const nb = nastaBana(), v = Math.floor(nb / PER_VANING), kvar = PER_VANING - klaraPaVaning(v);
+  if (sn >= 2) out.push({ id: IDS.svit, prio: 0, t: at(grav ? 1 : 0, 20, 15), body: T(['You have solved a level {0} days in a row. One level tonight keeps the streak going.', 'Du har klarat en bana {0} dagar i rad. En bana i kväll håller sviten vid liv.'], sn) });
   out.push({ id: IDS.dag, prio: 1, t: at(1, h, 5), body: T(DAGTEXT[(dayNo + 1) % DAGTEXT.length]) });
-  out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: T(['The shed is overflowing and the critters are getting bold. Pim misses you!', 'Boden svämmar över och krypen blir kaxiga. Pim saknar dig!']) });
-  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: T(['Granny says the deep layers are glowing again. Time for a dive?', 'Mormor säger att de djupa lagren lyser igen. Dags för en dykning?']) });
+  if (kvar > 0 && kvar <= 3) out.push({ id: IDS.bod, prio: 1, t: at(2, h, 5), body: T(['The water wheel is standing still on {0}. Only {1} levels left.', 'Vattenhjulet står stilla på {0}. Bara {1} banor kvar.'], T(VANINGAR[v].namn), kvar) });
+  out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: T(['The marbles are rolling in circles. Bram misses you!', 'Kulorna rullar runt i cirklar. Bram saknar dig!']) });
+  out.push({ id: IDS.back7, prio: 2, t: at(7, h, 5), body: T(['The spring flood moved some parts in the mill. Time to build?', 'Vårfloden har flyttat några delar i kvarnen. Dags att bygga?']) });
   for (const n of out) { n.t = allowed(n.t); n.title = 'Rollbrook'; }
   const perDay = new Map(), keep = [];
   for (const n of out.sort((a, b) => a.prio - b.prio)) { const d = new Date(n.t).toDateString(), k = perDay.get(d) || 0; if (k < 2) { perDay.set(d, k + 1); keep.push(n); } }
@@ -51,12 +53,12 @@ async function schedule() {
   try {
     await clearLocal();
     const list = plan();
-    if (list.length) await ln.schedule({ notifications: list.map((n) => ({ id: n.id, title: n.title, body: n.body, extra: { djup: n.id === IDS.bod ? 'bod' : 'dagens' }, schedule: { at: new Date(n.t), allowWhileIdle: true } })) });
+    if (list.length) await ln.schedule({ notifications: list.map((n) => ({ id: n.id, title: n.title, body: n.body, extra: { djup: n.id === IDS.dag ? 'dagens' : 'kvarn' }, schedule: { at: new Date(n.t), allowWhileIdle: true } })) });
   } catch (e) { console.warn('notiser:', e?.message || e); }
 }
 // servern får veta att vi finns (och pushkoden om lov getts); anropas vid start och när appen kommer fram
 export function tellServer() {
-  try { vanner.reg({ namn: S.nick, sprak: SPRAK, rang: S.djupast | 0, streak: svitNu(), ...(N.token ? { token: N.on === false ? null : N.token } : {}) }); } catch { /* inget nät */ }
+  try { vanner.reg({ namn: S.nick, sprak: SPRAK, rang: antalKlara(), streak: svitNu(), ...(N.token ? { token: N.on === false ? null : N.token } : {}) }); } catch { /* inget nät */ }
 }
 async function registerPush() {
   const pn = PN(); if (!pn) return;

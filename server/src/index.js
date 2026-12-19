@@ -36,39 +36,39 @@ const TITEL = 'Rollbrook';
 const SPRAK = new Set(['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms']);
 const TEXT = {
   van: {
-    en: (n, t) => `${n} just reached layer ${t} in today's dive. Can you dig past them?`,
-    sv: (n, t) => `${n} nådde precis lager ${t} i dagens dykning. Hinner du förbi?`,
-    de: (n, t) => `${n} hat im heutigen Tauchgang gerade Schicht ${t} erreicht. Gräbst du tiefer?`,
-    fr: (n, t) => `${n} vient d'atteindre la couche ${t} dans la plongée du jour. Creuseras-tu plus loin ?`,
-    es: (n, t) => `${n} acaba de llegar a la capa ${t} en la excavación de hoy. ¿Puedes superarle?`,
-    it: (n, t) => `${n} ha appena raggiunto lo strato ${t} nello scavo di oggi. Riesci a superarlo?`,
-    pt: (n, t) => `${n} acabou de chegar à camada ${t} no mergulho de hoje. Consegues passar?`,
-    nl: (n, t) => `${n} bereikte net laag ${t} in de duik van vandaag. Graaf jij dieper?`,
-    da: (n, t) => `${n} nåede lige lag ${t} i dagens dyk. Kan du grave forbi?`,
-    nb: (n, t) => `${n} nådde nettopp lag ${t} i dagens dykk. Rekker du forbi?`,
-    fi: (n, t) => `${n} pääsi juuri kerrokseen ${t} päivän kaivauksessa. Pääsetkö ohi?`,
-    pl: (n, t) => `${n} właśnie dotarł do warstwy ${t} w dzisiejszym kopaniu. Wyprzedzisz?`,
-    tr: (n, t) => `${n} bugünkü kazıda ${t}. katmana ulaştı. Geçebilir misin?`,
-    id: (n, t) => `${n} baru saja mencapai lapisan ${t} di galian hari ini. Bisa melewatinya?`,
-    ms: (n, t) => `${n} baru sahaja sampai lapisan ${t} dalam galian hari ini. Boleh potong?`,
+    en: (n, t) => `${n} just solved today's level with ${t} parts. Can you use fewer?`,
+    sv: (n, t) => `${n} löste precis dagens bana med ${t} delar. Klarar du det med färre?`,
+    de: (n, t) => `${n} hat das heutige Level gerade mit ${t} Teilen gelöst. Schaffst du es mit weniger?`,
+    fr: (n, t) => `${n} vient de résoudre le niveau du jour avec ${t} pièces. Feras-tu mieux ?`,
+    es: (n, t) => `${n} acaba de resolver el nivel de hoy con ${t} piezas. ¿Puedes usar menos?`,
+    it: (n, t) => `${n} ha appena risolto il livello di oggi con ${t} pezzi. Riesci a usarne meno?`,
+    pt: (n, t) => `${n} acabou de resolver o nível de hoje com ${t} peças. Consegues usar menos?`,
+    nl: (n, t) => `${n} loste net het level van vandaag op met ${t} onderdelen. Lukt het jou met minder?`,
+    da: (n, t) => `${n} løste lige dagens bane med ${t} dele. Kan du klare det med færre?`,
+    nb: (n, t) => `${n} løste nettopp dagens bane med ${t} deler. Klarer du det med færre?`,
+    fi: (n, t) => `${n} ratkaisi juuri päivän radan ${t} osalla. Pystytkö vähempään?`,
+    pl: (n, t) => `${n} właśnie rozwiązał dzisiejszy poziom, używając ${t} części. Dasz radę z mniejszą liczbą?`,
+    tr: (n, t) => `${n} bugünün bölümünü ${t} parçayla çözdü. Daha azıyla yapabilir misin?`,
+    id: (n, t) => `${n} baru saja menyelesaikan level hari ini dengan ${t} bagian. Bisa pakai lebih sedikit?`,
+    ms: (n, t) => `${n} baru sahaja menyelesaikan tahap hari ini dengan ${t} bahagian. Boleh guna kurang?`,
   },
   // «vi saknar dig» (grundregel 15): steg 1 efter 3 dagar, 2 efter 7, 3 efter 14. Spelet ger en välkommen-tillbaka-gåva.
   tillbaka: {
-    en: () => 'The mushroom shed is full of glimmer, and Granny has a welcome-back gift for you. Pim misses you!',
-    sv: () => 'Svampboden är full av glimmer, och mormor har en välkommen-tillbaka-gåva till dig. Pim saknar dig!',
-    de: () => 'Der Pilzschuppen ist voller Glimmer, und Oma hat ein Willkommensgeschenk für dich. Pim vermisst dich!',
-    fr: () => 'La cabane à champignons déborde d\'éclats, et Mamie a un cadeau de retour pour toi. Pim s\'ennuie de toi !',
-    es: () => 'El cobertizo de setas está lleno de destellos y la abuela tiene un regalo de bienvenida. ¡Pim te echa de menos!',
-    it: () => 'Il capanno dei funghi è pieno di bagliori e la nonna ha un regalo di bentornato. Pim sente la tua mancanza!',
-    pt: () => 'O galpão de cogumelos está cheio de brilho e a vovó tem um presente de boas-vindas. O Pim sente sua falta!',
-    nl: () => 'De paddenstoelenschuur zit vol glinsters en oma heeft een welkom-terug-cadeau. Pim mist je!',
-    da: () => 'Svampeskuret er fuldt af glimmer, og mormor har en velkommen-tilbage-gave til dig. Pim savner dig!',
-    nb: () => 'Soppboden er full av glimmer, og mormor har en velkommen-tilbake-gave til deg. Pim savner deg!',
-    fi: () => 'Sienivaja on täynnä kimallusta, ja mummolla on sinulle tervetuliaislahja. Pim kaipaa sinua!',
-    pl: () => 'Grzybowa szopa jest pełna blasku, a babcia ma dla ciebie prezent na powitanie. Pim tęskni!',
-    tr: () => 'Mantar kulübesi pırıltıyla dolu ve büyükanne sana hoş geldin hediyesi hazırladı. Pim seni özledi!',
-    id: () => 'Gudang jamur penuh kilau, dan Nenek punya hadiah selamat datang untukmu. Pim merindukanmu!',
-    ms: () => 'Bangsal cendawan penuh kilauan, dan Nenek ada hadiah selamat kembali untukmu. Pim rindu kamu!',
+    en: () => 'The water wheel has stopped, and Bram has drawn new levels for you. Come and build!',
+    sv: () => 'Vattenhjulet har stannat, och Bram har ritat nya banor åt dig. Kom och bygg!',
+    de: () => 'Das Wasserrad steht still, und Bram hat neue Level für dich gezeichnet. Komm und bau!',
+    fr: () => 'La roue à aubes s\'est arrêtée et Bram a dessiné de nouveaux niveaux pour toi. Viens construire !',
+    es: () => 'La rueda de agua se ha parado y Bram ha dibujado niveles nuevos para ti. ¡Ven a construir!',
+    it: () => 'La ruota ad acqua si è fermata e Bram ha disegnato nuovi livelli per te. Vieni a costruire!',
+    pt: () => 'A roda d\'água parou e o Bram desenhou níveis novos para ti. Vem construir!',
+    nl: () => 'Het waterrad staat stil en Bram heeft nieuwe levels voor je getekend. Kom bouwen!',
+    da: () => 'Vandhjulet er gået i stå, og Bram har tegnet nye baner til dig. Kom og byg!',
+    nb: () => 'Vannhjulet har stoppet, og Bram har tegnet nye baner til deg. Kom og bygg!',
+    fi: () => 'Vesiratas on pysähtynyt, ja Bram on piirtänyt sinulle uusia ratoja. Tule rakentamaan!',
+    pl: () => 'Koło wodne stanęło, a Bram narysował dla ciebie nowe poziomy. Przyjdź budować!',
+    tr: () => 'Su çarkı durdu ve Bram senin için yeni bölümler çizdi. Gel ve inşa et!',
+    id: () => 'Kincir air berhenti, dan Bram sudah menggambar level baru untukmu. Ayo membangun!',
+    ms: () => 'Kincir air sudah berhenti, dan Bram telah melukis tahap baharu untuk anda. Mari membina!',
   },
 };
 const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
@@ -196,7 +196,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Rollbrook – the burrow is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Rollbrook – the mill is turning.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
@@ -282,8 +282,8 @@ export default {
       };
       const r = await hub.dag(id, p, nu);
       if (!r.ok) return svar(r);
-      if (test && d.torr) return svar({ ok: true, push: r.push.map((x) => ({ kod: x.kod, text: text('van', x.sprak, r.namn, p.stjarnor) })) });
-      if (r.push.length) ctx.waitUntil(kompisPush(env, r.namn, p.stjarnor, r.push));
+      if (test && d.torr) return svar({ ok: true, push: r.push.map((x) => ({ kod: x.kod, text: text('van', x.sprak, r.namn, p.ledtradar) })) });
+      if (r.push.length) ctx.waitUntil(kompisPush(env, r.namn, p.ledtradar, r.push));
       return svar({ ok: true });
     }
     if (sok === '/bort') return svar(await hub.bort(id));

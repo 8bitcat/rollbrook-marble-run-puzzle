@@ -1,0 +1,253 @@
+// Rollbrook – banskärmen: tavlan, delarna, kulorna, lådan och knapparna. Dra en del från lådan till en ruta,
+// tryck på en utlagd del för att vända den, dra den för att flytta den, eller dra ut den ur tavlan för att ta bort den.
+import { g, V, PAL, rect, px, panel, knapp, zon, skriv, textW, pek, prick, stycke } from './skarm.js';
+import * as RT from './ritning.js';
+import { C, BW, BH, KOL, RAD, tolka, ROTERBAR } from './fysik.js';
+import { SP, ladTyper, kvar, delPa, ledig, lagg, flytta, taBort, rotera, kulor, vaxlar } from './spel.js';
+import { TECKEN_TYP, DELAR, PER_VANING, VANINGAR } from './data.js';
+import { S, harLedtrad, obegransat } from './lager.js';
+import { T, tal } from './sprak.js';
+
+// ---------- var allt ligger ----------
+export const L = { bx: 0, by: 0, ly: 0, ky: 0, slot: 30 };
+export function layout() {
+  L.bx = Math.floor((V.W - BW) / 2);
+  L.by = V.top + 24;
+  L.ly = L.by + BH + 6;                // lådan
+  L.ky = V.H - V.bot - 30;             // knapparna
+  if (L.ky < L.ly + 32) L.ky = L.ly + 32;
+  return L;
+}
+export const cellAv = (x, y) => { const k = Math.floor((x - L.bx) / C), r = Math.floor((y - L.by) / C); return k >= 0 && k < KOL && r >= 0 && r < RAD ? { k, r } : null; };
+export const cellXY = (k, r) => ({ x: L.bx + k * C, y: L.by + r * C });
+
+// ---------- dra och släpp ----------
+export const DR = { aktiv: false, typ: null, i: -1, x: 0, y: 0, x0: 0, y0: 0, flyttad: false };
+let vid = () => {};
+export const vidSpelvy = (f) => { vid = f; };
+function slotAv(x, y) {
+  const typer = ladTyper(), n = typer.length, w = L.slot, x0 = Math.round(V.W / 2 - (n * (w + 2) - 2) / 2);
+  if (y < L.ly || y > L.ly + 28) return null;
+  const i = Math.floor((x - x0) / (w + 2));
+  return i >= 0 && i < n ? typer[i] : null;
+}
+export function spelPek(typ, p) {
+  if (SP.laget !== 'bygg') return false;
+  if (typ === 'ner') {
+    const s = slotAv(p.x, p.y);
+    if (s && kvar(s) > 0) { Object.assign(DR, { aktiv: true, typ: s, i: -1, x: p.x, y: p.y, x0: p.x, y0: p.y, flyttad: false }); return true; }
+    const c = cellAv(p.x, p.y);
+    if (c) { const i = delPa(c.k, c.r); if (i >= 0) { Object.assign(DR, { aktiv: true, typ: TECKEN_TYP[SP.delar[i].t], i, x: p.x, y: p.y, x0: p.x, y0: p.y, flyttad: false }); return true; } }
+    return false;
+  }
+  if (!DR.aktiv) return false;
+  if (typ === 'drag') { DR.x = p.x; DR.y = p.y; if (Math.hypot(p.x - DR.x0, p.y - DR.y0) > 5) DR.flyttad = true; return true; }
+  if (typ === 'upp') {
+    DR.aktiv = false;
+    const c = cellAv(p.x, p.y);
+    if (DR.i < 0) {
+      if (c && DR.flyttad && lagg(DR.typ, c.k, c.r)) vid('lagd', { typ: DR.typ, k: c.k, r: c.r });
+      else if (!DR.flyttad) vid('info', { typ: DR.typ });
+    } else if (!DR.flyttad) { if (rotera(DR.i)) vid('roterad', { typ: DR.typ }); else vid('info', { typ: DR.typ }); }
+    else if (c) { if (flytta(DR.i, c.k, c.r)) vid('lagd', { typ: DR.typ, k: c.k, r: c.r }); }
+    else if (taBort(DR.i)) vid('borttagen');
+    return true;
+  }
+  return false;
+}
+
+// ---------- ritningen ----------
+const studsTid = new Map();
+export function studsade(k, r) { studsTid.set(k * 100 + r, performance.now()); }
+
+function delBild(t, spoke = false) {
+  switch (t) {
+    case 'v': return RT.tratt(spoke);
+    case 'o': return RT.studs(spoke);
+    case 'x': return RT.vaxel(true, spoke);
+    case 'X': return RT.vaxel(false, spoke);
+    case 'm': return RT.magnet(true, spoke);
+    case 'n': return RT.magnet(false, spoke);
+    case 'R': case 'B': case 'G': case 'Y': return RT.sluss(t, spoke);
+    case 'r': return RT.ranna(1, true, spoke);
+    case 'l': return RT.ranna(1, false, spoke);
+    default: return null;
+  }
+}
+// rännor i rad ritas som en lång ränna (samma som fysiken bygger)
+function ritaRannor(lista, spoke) {
+  const map = new Map();
+  for (const d of lista) if (d.t === 'r' || d.t === 'l') map.set(d.r * 100 + d.k, d);
+  for (const d of lista) {
+    if (d.t !== 'r' && d.t !== 'l') continue;
+    const fore = map.get(d.r * 100 + d.k - 1);
+    if (fore && fore.t === d.t) continue;
+    let n = 1;
+    while (map.get(d.r * 100 + d.k + n)?.t === d.t) n++;
+    const { x, y } = cellXY(d.k, d.r);
+    g.drawImage(RT.ranna(n, d.t === 'r', spoke), x - 1, y - 1);
+  }
+}
+
+function ritaBakgrund(t) {
+  // kvarnens innervägg: brädor i björk och en bjälke
+  rect(0, 0, V.W, V.H, PAL.bjork3);
+  for (let x = 0; x < V.W; x += 20) { rect(x, 0, 1, V.H, PAL.bjork4); rect(x + 1, 0, 1, V.H, PAL.bjork2); }
+  for (let y = 70; y < V.H; y += 130) { rect(0, y, V.W, 8, PAL.tra3); rect(0, y, V.W, 1, PAL.tra2); rect(0, y + 7, V.W, 1, PAL.tra4); }
+}
+
+export function ritaSpel(t) {
+  layout();
+  ritaBakgrund(t);
+  const { bx, by } = L;
+  // ramen och tavlan
+  rect(bx - 5, by - 5, BW + 10, BH + 10, PAL.kontur);
+  rect(bx - 4, by - 4, BW + 8, BH + 8, PAL.tra2); rect(bx - 4, by - 4, BW + 8, 1, PAL.tra1); rect(bx - 4, by + BH + 3, BW + 8, 1, PAL.tra4);
+  rect(bx - 1, by - 1, BW + 2, BH + 2, PAL.tra4);
+  g.drawImage(RT.tavla(BW, BH), bx, by);
+  // bäcken under tavlan (där kulorna som missar plaskar)
+  for (let x = 0; x < BW; x += 32) g.drawImage(RT.back(Math.floor(t * 4) % 4), bx + x, by + BH - 8, Math.min(32, BW - x), 8);
+
+  const { fast, hinkar, koppar, tunnlar } = tolka(SP.bana);
+  const bygg = SP.laget === 'bygg';
+  // rutnätet: små blyertskryss i varje hörn, tydligare medan man bygger
+  g.globalAlpha = bygg ? 0.55 : 0.25;
+  for (let r = 1; r < RAD - 1; r++) for (let k = 1; k < KOL; k++) { rect(bx + k * C - 1, by + r * C, 3, 1, PAL.tra3); rect(bx + k * C, by + r * C - 1, 1, 3, PAL.tra3); }
+  g.globalAlpha = 1;
+
+  // drar man en del: markera rutorna där den får ligga
+  if (DR.aktiv && DR.flyttad) {
+    const c = cellAv(DR.x, DR.y);
+    if (c) {
+      const ok = ledig(c.k, c.r, DR.i);
+      const { x, y } = cellXY(c.k, c.r);
+      g.globalAlpha = 0.45; rect(x + 1, y + 1, C - 2, C - 2, ok ? PAL.gras1 : PAL.rod1); g.globalAlpha = 1;
+    }
+  }
+
+  // spåren från förra körningen (prickar i kulans färg)
+  if (bygg) for (const s of SP.spar) {
+    if (!s) continue;
+    const f = { R: PAL.rod1, B: PAL.bla1, G: PAL.gras1, Y: PAL.gul1 }[s.f];
+    g.globalAlpha = 0.55;
+    for (let i = 0; i < s.p.length; i += 4) rect(bx + s.p[i] - 1, by + s.p[i + 1] - 1, 2, 2, f);
+    g.globalAlpha = 1;
+  }
+
+  // fasta saker
+  for (const d of fast) {
+    const { x, y } = cellXY(d.k, d.r);
+    if (d.t === '#') g.drawImage(RT.sten(), x, y);
+  }
+  ritaRannor(fast, false);
+  // utlagda delar (den man drar ritas vid fingret)
+  const utlagda = SP.delar.filter((_, i) => !(DR.aktiv && DR.flyttad && i === DR.i));
+  ritaRannor(utlagda, false);
+  const korVax = new Map();
+  for (const v of vaxlar()) korVax.set(v.k * 100 + v.r, v.hoger);
+  for (const d of [...fast, ...utlagda]) {
+    if (d.t === '#' || d.t === 'r' || d.t === 'l') continue;
+    const { x, y } = cellXY(d.k, d.r);
+    let b = delBild(d.t);
+    if ((d.t === 'x' || d.t === 'X') && korVax.has(d.k * 100 + d.r)) b = RT.vaxel(korVax.get(d.k * 100 + d.r));
+    if (d.t === 'o') { const st = studsTid.get(d.k * 100 + d.r); if (st && performance.now() - st < 120) b = RT.studs(false, 1); }
+    if (b) g.drawImage(b, x - 1, y - 1);
+  }
+  // fasta delar får en liten nit i hörnet, så att man ser att de inte går att flytta
+  for (const d of fast) if (d.t !== '#') { const { x, y } = cellXY(d.k, d.r); rect(x + 1, y + 1, 2, 2, PAL.sten3); px(x + 1, y + 1, PAL.sten0); }
+  // ledtrådar: pulserande ram
+  for (const h of SP.hjalp) {
+    const a = (performance.now() - h.t0) / 1000;
+    if (a > 4) continue;
+    if (Math.floor(a * 4) % 2 === 0) { const { x, y } = cellXY(h.k, h.r); g.globalAlpha = 0.9; rect(x, y, C, 1, PAL.gul1); rect(x, y + C - 1, C, 1, PAL.gul1); rect(x, y, 1, C, PAL.gul1); rect(x + C - 1, y, 1, C, PAL.gul1); g.globalAlpha = 1; }
+  }
+  // utlagda ledtrådsdelar får en liten glödlampa
+  for (const d of utlagda) if (d.hjalp) { const { x, y } = cellXY(d.k, d.r); rect(x + C - 4, y + 1, 3, 3, PAL.gul1); px(x + C - 4, y + 1, PAL.vit); }
+  // tunnlar
+  tunnlar.forEach((p, i) => { let c = cellXY(p.in.k, p.in.r); g.drawImage(RT.tunnel(false, i), c.x, c.y); c = cellXY(p.ut.k, p.ut.r); g.drawImage(RT.tunnel(true, i), c.x, c.y); });
+  // koppar
+  for (const c of koppar) { const { x, y } = cellXY(c.k, c.r); g.drawImage(RT.kopp(c.farg), x, y + 4); }
+  // hinkarna med kulorna som väntar
+  const slappta = SP.V ? SP.V.hinkar : null;
+  hinkar.forEach((h) => {
+    const { x, y } = cellXY(h.k, h.r);
+    g.drawImage(RT.hink(), x, y);
+    const vantar = slappta ? slappta.filter((s) => s.k === h.k && !s.slappt).map((s) => s.farg) : [...h.kulor];
+    vantar.slice(0, 4).forEach((f, i) => g.drawImage(RT.kula(f, S.valtSkal), x + 2 + (i % 2) * 6 + (i >= 2 ? 3 : 0), y - 1 + (i >= 2 ? -5 : 0) + 4 - (i % 2)));
+    if (vantar.length > 4) skriv('+' + (vantar.length - 4), x + C - 1, y - 6, { align: 'r', color: PAL.ink });
+  });
+  // kulorna
+  for (const k of kulor()) {
+    if (k.ute) continue;
+    const p = k.b.position;
+    g.drawImage(RT.kula(k.farg, S.valtSkal), Math.round(bx + p.x - 4.5), Math.round(by + p.y - 4.5));
+  }
+  // delen man drar
+  if (DR.aktiv && DR.flyttad) {
+    const t0 = DR.i >= 0 ? SP.delar[DR.i]?.t : ({ ramp: 'r', tratt: 'v', studs: 'o', vaxel: 'x', magnet: 'm', SR: 'R', SB: 'B', SG: 'G', SY: 'Y' }[DR.typ]);
+    const b = delBild(t0);
+    if (b) { g.globalAlpha = 0.85; g.drawImage(b, Math.round(DR.x - 13), Math.round(DR.y - 20)); g.globalAlpha = 1; }
+  }
+
+  ritaHud(t);
+  ritaLada(t);
+  ritaKnappar(t);
+  if (SP.laget === 'klar' && SP.res && !SP.res.klar) ritaMiss(t);
+}
+
+function ritaHud(t) {
+  const y = V.top + 3;
+  knapp('meny', 6, y, 22, 18, '', () => vid('meny'), { farg: 'tra', ikon: RT.ikon('meny') });
+  const titel = SP.dagens ? T(['Daily level', 'Dagens bana']) : T(['Level {0}', 'Bana {0}'], SP.nr + 1);
+  panel(V.W / 2 - 58, y - 1, 116, 20, 'pap');
+  skriv(titel, V.W / 2, y + 5, { align: 'c', color: PAL.ink });
+  // målet: tre stjärnor med högst «par» delar
+  const par = SP.bana.par, delar = SP.delar.length;
+  const n = delar <= par ? 3 : delar <= par + 2 ? 2 : 1;
+  for (let i = 0; i < 3; i++) g.drawImage(RT.stjarna(i < n), V.W - 64 + i * 11, y + 1);
+  skriv(`${delar}/${par}`, V.W - 6, y + 4, { align: 'r', color: delar <= par ? PAL.gras4 : PAL.rod3, shadow: PAL.bjork1 });
+  zon('mal', V.W - 66, y, 62, 16, () => vid('mal'), { ljud: 'tap' });
+}
+
+function ritaLada(t) {
+  const typer = ladTyper(), n = typer.length, w = L.slot, x0 = Math.round(V.W / 2 - (n * (w + 2) - 2) / 2), y = L.ly;
+  typer.forEach((typ, i) => {
+    const x = x0 + i * (w + 2), k = kvar(typ), tom = k <= 0;
+    rect(x, y, w, 28, PAL.kontur); rect(x + 1, y + 1, w - 2, 26, tom ? PAL.bjork3 : PAL.bjork1); rect(x + 1, y + 1, w - 2, 1, PAL.bjork0); rect(x + 1, y + 25, w - 2, 2, PAL.bjork3);
+    if (tom) g.globalAlpha = 0.35;
+    g.drawImage(RT.delIkon(typ), x + Math.round((w - 18) / 2), y + 2);
+    g.globalAlpha = 1;
+    skriv('×' + k, x + w / 2, y + 19, { align: 'c', color: tom ? PAL.bjork4 : PAL.ink });
+    zon('lada_' + typ, x, y, w, 28, null, { ljud: null, nyp: 0 });
+  });
+}
+
+function ritaKnappar(t) {
+  const y = L.ky, kw = V.kw - 12, x0 = V.kx + 6;
+  if (SP.laget === 'bygg') {
+    const sm = Math.floor((kw - 4 * 4) / 5);
+    knapp('angra', x0, y, sm, 24, '', () => vid('angra'), { farg: 'tra', ikon: RT.ikon('angra'), av: !SP.historik.length });
+    knapp('rensa', x0 + sm + 4, y, sm, 24, '', () => vid('rensa'), { farg: 'tra', ikon: RT.ikon('rensa'), av: !SP.delar.length });
+    const led = obegransat() ? '∞' : String(S.ledtradar);
+    knapp('ledtrad', x0 + (sm + 4) * 2, y, sm, 24, led, () => vid('ledtrad'), { farg: harLedtrad() ? 'gul' : 'gra', ikon: RT.ikon('ledtrad'), tryckAv: true });
+    knapp('kor', x0 + (sm + 4) * 3, y, kw - (sm + 4) * 3, 24, T(['RUN', 'KÖR']), () => vid('kor'), { farg: 'gron', ikon: RT.ikon('kor'), ljud: null });
+  } else if (SP.laget === 'kor') {
+    const hw = Math.floor((kw - 4) / 2);
+    knapp('fart', x0, y, hw, 24, '×' + SP.fart, () => vid('fart'), { farg: 'tra', ikon: RT.ikon('snabb') });
+    knapp('stopp', x0 + hw + 4, y, kw - hw - 4, 24, T(['STOP', 'STOPP']), () => vid('stopp'), { farg: 'rod', ikon: RT.ikon('stopp') });
+  } else if (SP.res && !SP.res.klar) {
+    knapp('justera', x0, y, kw, 24, T(['Adjust the track', 'Justera banan']), () => vid('stopp'), { farg: 'gul' });
+  }
+}
+
+function ritaMiss(t) {
+  const r = SP.res, w = Math.min(V.W - 20, 210), x = Math.round((V.W - w) / 2), y = L.by + 70;
+  panel(x, y, w, 58, 'pap');
+  skriv(T(['{0} of {1} marbles in the right cup', '{0} av {1} kulor i rätt kopp'], r.ratt, r.totalt), V.W / 2, y + 9, { align: 'c', color: PAL.ink });
+  const varfor = r.fel ? T(['Some went into the wrong cup.', 'Några hamnade i fel kopp.']) : r.ute ? T(['Some splashed into the brook.', 'Några plaskade ner i bäcken.']) : T(['Some got stuck on the way.', 'Några fastnade på vägen.']);
+  stycke(varfor + ' ' + T(['The dots show where they rolled.', 'Prickarna visar var de rullade.']), x + 10, y + 22, w - 20, { color: PAL.ink2, align: 'c' });
+}
+
+// en liten rad om delen när man trycker på den i lådan
+export function delText(typ) { const d = DELAR[typ]; return d ? `${T(d.namn)}: ${T(d.text)}` : ''; }
+export const vaningAv = (nr) => VANINGAR[Math.floor(nr / PER_VANING)];

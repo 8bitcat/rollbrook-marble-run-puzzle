@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Tinker Lane (io.eightbitcat.rollbrook)",
+  "description": "Rollbrook: Marble Run Puzzle (io.eightbitcat.rollbrook)",
   "scripts": {
     "serve": "node tools/serve.mjs",
     "test": "node tools/prov.mjs"
