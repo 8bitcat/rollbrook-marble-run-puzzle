@@ -251,4 +251,13 @@ export default {
   "Master: {0} parts": "Pakar: {0} bahagian",
   "Master star!": "Bintang pakar!",
   "A master solution uses one part fewer. Can you find it?": "Penyelesaian pakar guna satu bahagian kurang. Boleh anda jumpa?",
+  "Comet": "Komet",
+  "30 daily levels in a row": "30 tahap harian berturut-turut",
+  "Marble of the month!": "Guli bulan ini!",
+  "The {0} marble is yours. It only comes from the daily level this month.": "Guli {0} milik anda. Ia hanya ada dalam tahap harian bulan ini.",
+  "30 daily levels in a row! The Comet marble is yours.": "30 tahap harian berturut-turut! Guli Komet milik anda.",
+  "This month: the {0} marble. Solve the daily level to get it.": "Bulan ini: guli {0}. Selesaikan tahap harian untuk mendapatkannya.",
+  "Daily levels in a row: {0}/30 for the Comet marble.": "Tahap harian berturut-turut: {0}/30 untuk guli Komet.",
+  "{0} marble": "Guli {0}",
+  "Daily level in {0}": "Tahap harian {0}",
 };

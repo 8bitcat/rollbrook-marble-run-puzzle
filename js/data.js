@@ -44,6 +44,8 @@ export const SKAL = {
   koppar: { namn: ['Copper', 'Koppar'], hur: ['5 master stars', '5 mästarstjärnor'], mastare: 5 },
   jade: { namn: ['Jade', 'Jade'], hur: ['10 master stars', '10 mästarstjärnor'], mastare: 10 },
   solsten: { namn: ['Sunstone', 'Solsten'], hur: ['15 master stars', '15 mästarstjärnor'], mastare: 15 },
+  // 30 dagliga banor i rad (rapporten s6); månadens kulor (man1–man12) läggs till i samlingen när de finns
+  komet: { namn: ['Comet', 'Komet'], hur: ['30 daily levels in a row', '30 dagliga banor i rad'] },
 };
 export const SKALORDNING = Object.keys(SKAL);
 

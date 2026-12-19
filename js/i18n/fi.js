@@ -251,4 +251,13 @@ export default {
   "Master: {0} parts": "Mestari: {0} osaa",
   "Master star!": "Mestaritähti!",
   "A master solution uses one part fewer. Can you find it?": "Mestariratkaisussa on yksi osa vähemmän. Löydätkö sen?",
+  "Comet": "Komeetta",
+  "30 daily levels in a row": "30 päivän kenttää putkeen",
+  "Marble of the month!": "Kuukauden kuula!",
+  "The {0} marble is yours. It only comes from the daily level this month.": "Kuukauden {0} kuula on sinun. Sen saa vain tämän kuun päivän kentästä.",
+  "30 daily levels in a row! The Comet marble is yours.": "30 päivän kenttää putkeen! Komeettakuula on sinun.",
+  "This month: the {0} marble. Solve the daily level to get it.": "Tässä kuussa: kuukauden {0} kuula. Läpäise päivän kenttä saadaksesi sen.",
+  "Daily levels in a row: {0}/30 for the Comet marble.": "Päivän kenttiä putkeen: {0}/30 Komeettakuulaan.",
+  "{0} marble": "Kuukauden {0} kuula",
+  "Daily level in {0}": "Päivän kenttä: {0}",
 };

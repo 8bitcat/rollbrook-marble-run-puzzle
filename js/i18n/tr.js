@@ -251,4 +251,13 @@ export default {
   "Master: {0} parts": "Usta: {0} parça",
   "Master star!": "Usta yıldızı!",
   "A master solution uses one part fewer. Can you find it?": "Usta çözümü bir parça daha az kullanır. Bulabilir misin?",
+  "Comet": "Kuyruklu Yıldız",
+  "30 daily levels in a row": "30 gün üst üste günlük bölüm",
+  "Marble of the month!": "Ayın bilyesi!",
+  "The {0} marble is yours. It only comes from the daily level this month.": "{0} bilyesi senin. Sadece bu ay günlük bölümde var.",
+  "30 daily levels in a row! The Comet marble is yours.": "30 gün üst üste günlük bölüm! Kuyruklu Yıldız bilyesi senin.",
+  "This month: the {0} marble. Solve the daily level to get it.": "Bu ay: {0} bilyesi. Almak için günlük bölümü geç.",
+  "Daily levels in a row: {0}/30 for the Comet marble.": "Üst üste günlük bölüm: Kuyruklu Yıldız bilyesi için {0}/30.",
+  "{0} marble": "{0} bilyesi",
+  "Daily level in {0}": "{0} günlük bölümü",
 };

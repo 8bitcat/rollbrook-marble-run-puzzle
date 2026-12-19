@@ -2,11 +2,11 @@
 // En ruta i taget; nästa i kön visas när den förra stängs. main.js ger handlingarna (H).
 import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, prick, pek, zonAntal, klippZoner } from './skarm.js';
 import * as RT from './ritning.js';
-import { S, spara, ager, harSkal, gavaKlar, taGava, svitNu, idag, banaOppen, vaningOppen, vaningKlar, klaraPaVaning, obegransat, allaVaningar, ladaErbjudande, ANTAL_BANOR } from './lager.js';
+import { S, spara, ager, harSkal, gavaKlar, taGava, svitNu, idag, banaOppen, vaningOppen, vaningKlar, klaraPaVaning, obegransat, allaVaningar, ladaErbjudande, manadSkal, ANTAL_BANOR } from './lager.js';
 import { VANINGAR, PER_VANING, KOP, KOPORDNING, GAVOR, SKAL, SKALORDNING, DELAR } from './data.js';
 import { BANOR } from './banor.js';
 import { MASTARE } from './mastare.js';
-import { T, tal, tid, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
+import { T, tal, tid, SPRAKLISTA, SPRAK, sprakNamn, bytSprak, manadNamn } from './sprak.js';
 
 export const R = { namn: null, data: null, ko: [], t0: 0 };
 let H = {};
@@ -260,7 +260,10 @@ const RUTA = {
 
   // ===== kulsamlingen =====
   samling(d, t) {
-    const lista = SKALORDNING;
+    // månadens kulor: de man har och den här månadens (rapporten s6)
+    const mk = manadSkal(), manad = [...new Set([...Object.keys(S.skal).filter((s) => /^man\d+$/.test(s)), mk])].sort((a, b) => +a.slice(3) - +b.slice(3));
+    const lista = [...SKALORDNING, ...manad];
+    const info = (s) => (/^man\d+$/.test(s) ? { namn: [T(['{0} marble', '{0}kulan'], manadNamn(+s.slice(3), true)), T(['{0} marble', '{0}kulan'], manadNamn(+s.slice(3), true))], hur: [T(['Daily level in {0}', 'Dagens bana i {0}'], manadNamn(+s.slice(3))), T(['Daily level in {0}', 'Dagens bana i {0}'], manadNamn(+s.slice(3)))] } : SKAL[s]);
     // 15 mönster: rutan rullar när den inte ryms (mästarmönstren kom till i rapporten s4)
     const rh = 46, intro = T(['The colour shows which cup a marble belongs in. The pattern is yours to choose.', 'Färgen visar vilken kopp kulan ska till. Mönstret väljer du själv.']);
     const ty0 = wrap(intro, 236 - 20 - 24).length * LINE, total = ty0 + 2 + Math.ceil(lista.length / 2) * rh;
@@ -274,12 +277,12 @@ const RUTA = {
       // kulorna 2×2 och låset till vänster, så att namnet får plats (Clear glass, Stjärnströdd gick förr in i låset)
       if (har) ['R', 'B', 'G', 'Y'].forEach((f, j) => g.drawImage(RT.kula(f, s), x + 4 + (j % 2) * 10, y + 3 + Math.floor(j / 2) * 9));
       else g.drawImage(RT.ikon('las'), x + 4, y + 3);
-      const nm = T(SKAL[s].namn), nx = x + 26, nw = cw - 30;
+      const nm = T(info(s).namn), nx = x + 26, nw = cw - 30;
       if (textW(nm) <= nw) skriv(nm, nx, y + 6, { color: ink }); else stycke(nm, nx, y + 2, nw, { color: ink });
-      if (!har) stycke(T(SKAL[s].hur), x + 5, y + 19, cw - 10, { color: PAL.ink2 });
+      if (!har) stycke(T(info(s).hur), x + 5, y + 19, cw - 10, { color: PAL.ink2 });
       else if (vald) skriv(T(['✓ In use', '✓ Vald']), x + 5, y + 22, { color: PAL.gras4 });
       else skriv(T(['Tap to use', 'Tryck för att välja']), x + 5, y + 22, { color: PAL.ink2 });
-      zon('skal_' + s, x, y, cw, rh - 4, () => { if (har) { S.valtSkal = s; spara(); H.ljud?.('tap'); } else if (SKAL[s].hur[0] === 'Builder\'s Box') ovanpa('erbjudande', { k: 'lada' }); else if (s === 'guld') ovanpa('erbjudande', { k: 'guld' }); }, { ljud: null });
+      zon('skal_' + s, x, y, cw, rh - 4, () => { if (har) { S.valtSkal = s; spara(); H.ljud?.('tap'); } else if (info(s).hur[0] === 'Builder\'s Box') ovanpa('erbjudande', { k: 'lada' }); else if (s === 'guld') ovanpa('erbjudande', { k: 'guld' }); }, { ljud: null });
     });
     rullaSlut(R2);
   },
@@ -326,11 +329,15 @@ const RUTA = {
 
   // ===== dagens bana och veckans topplista =====
   dagens(d, t) {
-    const r = ram(226, 196, T(['Daily level', 'Dagens bana']));
+    const r = ram(226, 236, T(['Daily level', 'Dagens bana']));
     const gjord = S.dagens.datum === idag() && S.dagens.gjord;
     let y = r.iy;
     y += stycke(T(['The same level for everyone today. Solve it with as few parts as you can. Fewest parts tops the weekly list.', 'Samma bana för alla i dag. Lös den med så få delar du kan. Minst delar hamnar överst i veckans topplista.']), r.ix, y, r.iw, { color: vit }) + 6;
     if (!harSkal('bubbla')) { g.drawImage(RT.kula('R', 'bubbla'), r.ix, y); y += stycke(T(['First solve: the rare Bubbly marble.', 'Första lösningen: den sällsynta Bubbliga kulan.']), r.ix + 14, y, r.iw - 14, { color: PAL.rod3 }) + 4; }
+    // månadens kula och dagar i rad (rapporten s6)
+    const mk = manadSkal(), mn = manadNamn(+mk.slice(3));
+    if (!harSkal(mk)) { g.drawImage(RT.kula('B', mk), r.ix, y); y += stycke(T(['This month: the {0} marble. Solve the daily level to get it.', 'Den här månaden: {0}kulan. Klara dagens bana för att få den.'], mn), r.ix + 14, y, r.iw - 14, { color: PAL.rod3 }) + 4; }
+    if (!harSkal('komet')) { const ds = S.dsvit?.sista === idag() || S.dsvit?.sista === idag(Date.now() - 864e5) ? S.dsvit.n : 0; g.drawImage(RT.kula('Y', 'komet'), r.ix, y); y += stycke(T(['Daily levels in a row: {0}/30 for the Comet marble.', 'Dagens bana i rad: {0}/30 för Kometkulan.'], ds), r.ix + 14, y, r.iw - 14, { color: vit2 }) + 4; }
     if (gjord) skriv(T(['Solved today with {0} parts', 'Löst i dag med {0} delar'], S.dagens.delar), V.W / 2, y + 2, { align: 'c', color: PAL.rod3 });
     knapp('dagens_start', r.ix, r.y + r.h - 62, r.iw, 26, gjord ? T(['Play again', 'Spela igen']) : T(['Start', 'Starta']), () => { stang(); H.dagens?.(); }, { farg: 'gron', ikon: RT.ikon('kor') });
     knapp('dagens_topp', r.ix, r.y + r.h - 32, r.iw, 22, T(['Weekly top list', 'Veckans topplista']), () => ovanpa('topp'), { farg: 'bla', ikon: RT.ikon('trofe') });

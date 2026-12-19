@@ -251,4 +251,13 @@ export default {
   "Master: {0} parts": "Maestro: {0} piezas",
   "Master star!": "¡Estrella maestra!",
   "A master solution uses one part fewer. Can you find it?": "Una solución maestra usa una pieza menos. ¿La encuentras?",
+  "Comet": "Cometa",
+  "30 daily levels in a row": "30 niveles diarios seguidos",
+  "Marble of the month!": "¡Canica del mes!",
+  "The {0} marble is yours. It only comes from the daily level this month.": "La canica de {0} es tuya. Solo sale en el nivel diario de este mes.",
+  "30 daily levels in a row! The Comet marble is yours.": "¡30 niveles diarios seguidos! La canica Cometa es tuya.",
+  "This month: the {0} marble. Solve the daily level to get it.": "Este mes: la canica de {0}. Supera el nivel diario para conseguirla.",
+  "Daily levels in a row: {0}/30 for the Comet marble.": "Niveles diarios seguidos: {0}/30 para la canica Cometa.",
+  "{0} marble": "Canica de {0}",
+  "Daily level in {0}": "Nivel diario de {0}",
 };

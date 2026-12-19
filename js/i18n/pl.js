@@ -251,4 +251,13 @@ export default {
   "Master: {0} parts": "Mistrz: elementy {0}",
   "Master star!": "Gwiazda mistrza!",
   "A master solution uses one part fewer. Can you find it?": "Mistrzowskie rozwiązanie ma o jeden element mniej. Znajdziesz je?",
+  "Comet": "Kometa",
+  "30 daily levels in a row": "30 dziennych poziomów z rzędu",
+  "Marble of the month!": "Kulka miesiąca!",
+  "The {0} marble is yours. It only comes from the daily level this month.": "Kulka miesiąca ({0}) jest twoja. Można ją zdobyć tylko w tym miesiącu w poziomie dnia.",
+  "30 daily levels in a row! The Comet marble is yours.": "30 dziennych poziomów z rzędu! Kulka Kometa jest twoja.",
+  "This month: the {0} marble. Solve the daily level to get it.": "W tym miesiącu: kulka ({0}). Ukończ poziom dnia, aby ją zdobyć.",
+  "Daily levels in a row: {0}/30 for the Comet marble.": "Poziomy dnia z rzędu: {0}/30 do kulki Kometa.",
+  "{0} marble": "Kulka: {0}",
+  "Daily level in {0}": "Poziom dnia: {0}",
 };

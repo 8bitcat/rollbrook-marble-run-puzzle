@@ -251,4 +251,13 @@ export default {
   "Master: {0} parts": "Maestro: {0} pezzi",
   "Master star!": "Stella maestro!",
   "A master solution uses one part fewer. Can you find it?": "Una soluzione da maestro usa un pezzo in meno. Riesci a trovarla?",
+  "Comet": "Cometa",
+  "30 daily levels in a row": "30 livelli del giorno di fila",
+  "Marble of the month!": "Biglia del mese!",
+  "The {0} marble is yours. It only comes from the daily level this month.": "La biglia di {0} è tua. Si trova solo nel livello del giorno di questo mese.",
+  "30 daily levels in a row! The Comet marble is yours.": "30 livelli del giorno di fila! La biglia Cometa è tua.",
+  "This month: the {0} marble. Solve the daily level to get it.": "Questo mese: la biglia di {0}. Supera il livello del giorno per averla.",
+  "Daily levels in a row: {0}/30 for the Comet marble.": "Livelli del giorno di fila: {0}/30 per la biglia Cometa.",
+  "{0} marble": "Biglia di {0}",
+  "Daily level in {0}": "Livello del giorno a {0}",
 };

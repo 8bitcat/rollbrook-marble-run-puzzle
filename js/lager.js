@@ -22,6 +22,7 @@ function ny() {
     dagens: { datum: '', gjord: false, delar: 0, forsok: 0 },
     guide: { steg: 0, klar: false },
     mastare: {},             // banans nummer → 1 när den klarats med en del färre än målet (rapporten s4)
+    dsvit: { n: 0, sista: '' },   // dagens bana dagar i rad (rapporten s6: 30 i rad ger Kometen)
     dagar: [], nick: '', ljud: { musik: 0.7, ljud: 1 }, sett: {},
     ab: Math.random() < 0.5 ? 'a' : 'b',   // G4: A/B-variant per installation (b får lådan efter bana 6, a efter bana 8)
   };
@@ -32,7 +33,7 @@ function lasIn() {
     if (s && s.v === 1) {
       const b = ny();
       for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
-      for (const k of ['svit', 'gava', 'kop', 'erbj', 'dagens', 'guide', 'ljud']) s[k] = { ...b[k], ...(s[k] || {}) };
+      for (const k of ['svit', 'gava', 'kop', 'erbj', 'dagens', 'guide', 'ljud', 'dsvit']) s[k] = { ...b[k], ...(s[k] || {}) };
       return s;
     }
   } catch { /* trasig sparning: börja om */ }
@@ -111,7 +112,8 @@ export function geProdukt(k) {
   spara(true);
   return true;
 }
-export const harSkal = (s) => !!S.skal[s] || (s !== 'guld' && obegransat()) || (s === 'guld' && ager('guld'));
+// månadens kulor och Kometen går bara att få i dagens bana (Hela kvarnen ger dem inte)
+export const harSkal = (s) => !!S.skal[s] || (s !== 'guld' && s !== 'komet' && !/^man\d+$/.test(s) && obegransat()) || (s === 'guld' && ager('guld'));
 export const harLedtrad = () => obegransat() || S.ledtradar > 0;
 export function anvandLedtrad() { if (obegransat()) return true; if (S.ledtradar <= 0) return false; S.ledtradar--; spara(); return true; }
 
@@ -148,3 +150,12 @@ export function ladaErbjudande(fast = false) {
   return kvar > 0 ? kvar : null;
 }
 export const mastareTot = () => Object.keys(S.mastare || {}).length;
+// månadens kula: man1–man12 efter månaden i dag
+export const manadSkal = (t = Date.now()) => 'man' + (new Date(t).getMonth() + 1);
+// dagens bana klarad första gången i dag: räkna dagar i rad
+export function dagensSvit() {
+  const d = idag(), igar = idag(Date.now() - DAG);
+  if (S.dsvit.sista === d) return S.dsvit.n;
+  S.dsvit = { n: S.dsvit.sista === igar ? S.dsvit.n + 1 : 1, sista: d };
+  return S.dsvit.n;
+}

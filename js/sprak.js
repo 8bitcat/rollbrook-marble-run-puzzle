@@ -57,3 +57,8 @@ export function tid(sek) {
   sek = Math.max(0, Math.floor(sek));
   return Math.floor(sek / 60) + ':' + String(sek % 60).padStart(2, '0');
 }
+// månadens namn på spelarens språk (månadens kula, rapporten s6)
+// stor = versal först (när namnet börjar en mening); annars språkets egen form (december, Dezember)
+export function manadNamn(m, stor = false) {
+  try { const s = new Intl.DateTimeFormat(SPRAK, { month: 'long' }).format(new Date(2026, m - 1, 15)); return stor ? s[0].toLocaleUpperCase(SPRAK) + s.slice(1) : s; } catch { return String(m); }
+}

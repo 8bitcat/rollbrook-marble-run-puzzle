@@ -251,4 +251,13 @@ export default {
   "Master: {0} parts": "Maître : {0} pièces",
   "Master star!": "Étoile de maître !",
   "A master solution uses one part fewer. Can you find it?": "Une solution de maître utilise une pièce de moins. Sauras-tu la trouver ?",
+  "Comet": "Comète",
+  "30 daily levels in a row": "30 niveaux du jour d'affilée",
+  "Marble of the month!": "Bille du mois !",
+  "The {0} marble is yours. It only comes from the daily level this month.": "La bille de {0} est à toi. On ne l'obtient que dans le niveau du jour ce mois-ci.",
+  "30 daily levels in a row! The Comet marble is yours.": "30 niveaux du jour d'affilée ! La bille Comète est à toi.",
+  "This month: the {0} marble. Solve the daily level to get it.": "Ce mois-ci : la bille de {0}. Réussis le niveau du jour pour l'obtenir.",
+  "Daily levels in a row: {0}/30 for the Comet marble.": "Niveaux du jour d'affilée : {0}/30 pour la bille Comète.",
+  "{0} marble": "Bille de {0}",
+  "Daily level in {0}": "Niveau du jour en {0}",
 };

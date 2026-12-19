@@ -1,9 +1,9 @@
 // Rollbrook – start, bildrutan och allt som binder ihop kvarnen, banorna, rutorna, ljudet och appen.
 import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
-import { T, tal } from './sprak.js';
+import { T, tal, manadNamn } from './sprak.js';
 import { g, V, PAL, rect, anpassa, panel, skriv, textW, zonerKlara, pekskarm, pek, zonAv, nyZon } from './skarm.js';
 import * as RT from './ritning.js';
-import { S, nySpelare, spara, markeraDag, speldagar, svitKlar, idag, ladaErbjudande, ager, anvandLedtrad, harLedtrad, stjarnorFor, nastaBana, banaOppen, klar, antalKlara, vaningKlar, harSkal, gavaKlar, mastareTot, ANTAL_BANOR } from './lager.js';
+import { S, nySpelare, spara, markeraDag, speldagar, svitKlar, idag, ladaErbjudande, ager, anvandLedtrad, harLedtrad, stjarnorFor, nastaBana, banaOppen, klar, antalKlara, vaningKlar, harSkal, gavaKlar, mastareTot, manadSkal, dagensSvit, ANTAL_BANOR } from './lager.js';
 import { KOP, PER_VANING, TECKEN_TYP, NY_DEL, VANINGAR, SKAL, SKALORDNING } from './data.js';
 import { MASTARE } from './mastare.js';
 import { BANOR } from './banor.js';
@@ -116,6 +116,13 @@ function vinst(res) {
       vanner.rapportera({ dag: idag(), stjarnor: n, tips: poang, ledtradar: res.delar, streak: S.svit.n, rang: antalKlara() }).catch?.(() => {});
     }
     if (!S.skal.bubbla) { S.skal.bubbla = 1; setTimeout(() => visa('beloning', { titel: T(['Rare marble!', 'Sällsynt kula!']), bild: RT.kula('R', 'bubbla'), text: T(['The Bubbly marble is yours. It only comes from the daily level.', 'Den Bubbliga kulan är din. Den finns bara i dagens bana.']) }), 50); }
+    // månadens kula och 30 dagar i rad (rapporten s6)
+    if (forsta) {
+      const ds = dagensSvit(), mk = manadSkal();
+      st8('dagens_svit_' + Math.min(ds, 30));
+      if (!S.skal[mk]) { S.skal[mk] = 1; st8('manad_kula'); setTimeout(() => visa('beloning', { titel: T(['Marble of the month!', 'Månadens kula!']), bild: RT.kula('B', mk), text: T(['The {0} marble is yours. It only comes from the daily level this month.', '{0}kulan är din. Den finns bara i dagens bana den här månaden.'], manadNamn(+mk.slice(3), true)) }), 60); }
+      if (ds >= 30 && !S.skal.komet) { S.skal.komet = 1; st8('komet'); setTimeout(() => visa('beloning', { titel: T(['Rare marble!', 'Sällsynt kula!']), bild: RT.kula('Y', 'komet'), text: T(['30 daily levels in a row! The Comet marble is yours.', '30 dagliga banor i rad! Kometkulan är din.']) }), 70); }
+    }
     spara(true);
     st8('dagens_klar');
     visa('vinst', { res, stjarnor: n, par, dagens: true, rekord: !forsta && basta });

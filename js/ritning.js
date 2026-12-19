@@ -86,6 +86,26 @@ export function kula(f, skal = 'glas', v = 0) {
     if (skal === 'glas') { q(5, 6, rp[0]); q(6, 5, rp[0]); }
     if (skal === 'koppar') { for (const [x, y] of [[4, 2], [6, 4], [4, 6], [2, 4]]) q(x, y, H('#e08850')); q(5, 3, H('#b86034')); q(3, 5, H('#b86034')); }
     if (skal === 'jade') { q(2, 4, rp[0]); q(3, 5, rp[0]); q(4, 5, rp[0]); q(5, 4, rp[3]); q(6, 3, rp[3]); q(5, 6, rp[0]); }
+    // månadens kula (rapporten s6): en liten symbol per månad
+    if (/^man\d+$/.test(skal)) {
+      const m = +skal.slice(3), V0 = vit, GU = H('#f6d050'), RO = H('#e8604c'), GR = H('#86c04a'), OR = H('#e08850');
+      const MON = [
+        [[4, 2, V0], [4, 6, V0], [2, 4, V0], [6, 4, V0], [3, 3, V0], [5, 5, V0], [5, 3, V0], [3, 5, V0]],   // jan snöflinga
+        [[3, 3, RO], [5, 3, RO], [3, 4, RO], [4, 4, RO], [5, 4, RO], [4, 5, RO]],                         // feb hjärta
+        [[4, 6, GR], [4, 5, GR], [4, 4, GR], [3, 3, GR], [5, 3, GR]],                                     // mar grodd
+        [[4, 2, V0], [4, 3, V0], [3, 4, V0], [5, 4, V0], [4, 5, V0]],                                     // apr droppe
+        [[4, 4, GU], [4, 3, V0], [3, 4, V0], [5, 4, V0], [4, 5, V0]],                                     // maj blomma
+        [[4, 4, GU], [4, 2, GU], [2, 4, GU], [6, 4, GU], [4, 6, GU]],                                     // jun sol
+        [[2, 4, V0], [3, 3, V0], [4, 4, V0], [5, 3, V0], [6, 4, V0]],                                     // jul våg
+        [[4, 3, V0], [3, 4, V0], [4, 4, GU], [5, 4, V0], [4, 5, V0], [6, 6, V0]],                         // aug glitter
+        [[3, 5, OR], [4, 4, OR], [5, 3, OR], [4, 3, OR], [5, 4, OR]],                                     // sep löv
+        [[3, 4, OR], [4, 4, OR], [5, 4, OR], [4, 5, OR], [4, 3, GR]],                                     // okt pumpa
+        [[3, 3, V0], [2, 4, V0], [3, 5, V0], [4, 6, V0]],                                                 // nov måne
+        [[4, 2, GR], [3, 3, GR], [5, 3, GR], [2, 4, GR], [4, 4, GR], [6, 4, GR], [4, 5, OR]],             // dec gran
+      ][(m - 1) % 12] || [];
+      for (const [x, y, c] of MON) q(x, y, c);
+    }
+    if (skal === 'komet') { q(5, 3, vit); q(6, 2, H('#fff0a0')); q(4, 4, rp[0]); q(3, 5, rp[0]); q(2, 6, rp[3]); }
     if (skal === 'solsten') { q(4, 4, H('#fff0a0')); q(4, 3, vit); q(3, 4, vit); q(5, 4, vit); q(4, 5, vit); q(6, 6, H('#f6d050')); }
     // glansen: alltid en ljus prick uppe till vänster
     P.px(2, 2, vit); P.px(3, 2, rp[0]); P.px(2, 3, rp[0]);

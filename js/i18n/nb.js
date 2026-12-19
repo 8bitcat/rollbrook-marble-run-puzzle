@@ -251,4 +251,13 @@ export default {
   "Master: {0} parts": "Mester: {0} deler",
   "Master star!": "Mesterstjerne!",
   "A master solution uses one part fewer. Can you find it?": "En mesterløsning bruker én del færre. Klarer du å finne den?",
+  "Comet": "Komet",
+  "30 daily levels in a row": "30 dagens baner på rad",
+  "Marble of the month!": "Månedens klinkekule!",
+  "The {0} marble is yours. It only comes from the daily level this month.": "Klinkekula for {0} er din. Den finnes bare i dagens bane denne måneden.",
+  "30 daily levels in a row! The Comet marble is yours.": "30 dagens baner på rad! Kometkula er din.",
+  "This month: the {0} marble. Solve the daily level to get it.": "Denne måneden: klinkekula for {0}. Klar dagens bane for å få den.",
+  "Daily levels in a row: {0}/30 for the Comet marble.": "Dagens bane på rad: {0}/30 for Kometkula.",
+  "{0} marble": "Klinkekula for {0}",
+  "Daily level in {0}": "Dagens bane i {0}",
 };

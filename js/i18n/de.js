@@ -251,4 +251,13 @@ export default {
   "Master: {0} parts": "Meister: {0} Teile",
   "Master star!": "Meisterstern!",
   "A master solution uses one part fewer. Can you find it?": "Eine Meisterlösung braucht ein Teil weniger. Findest du sie?",
+  "Comet": "Komet",
+  "30 daily levels in a row": "30 Tageslevel in Folge",
+  "Marble of the month!": "Murmel des Monats!",
+  "The {0} marble is yours. It only comes from the daily level this month.": "Die {0}-Murmel gehört dir. Es gibt sie nur diesen Monat im Tageslevel.",
+  "30 daily levels in a row! The Comet marble is yours.": "30 Tageslevel in Folge! Die Komet-Murmel gehört dir.",
+  "This month: the {0} marble. Solve the daily level to get it.": "Diesen Monat: die {0}-Murmel. Löse das Tageslevel, um sie zu bekommen.",
+  "Daily levels in a row: {0}/30 for the Comet marble.": "Tageslevel in Folge: {0}/30 für die Komet-Murmel.",
+  "{0} marble": "{0}-Murmel",
+  "Daily level in {0}": "Tageslevel im {0}",
 };

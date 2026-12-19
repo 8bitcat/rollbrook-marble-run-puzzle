@@ -251,4 +251,13 @@ export default {
   "Master: {0} parts": "Meester: {0} onderdelen",
   "Master star!": "Meesterster!",
   "A master solution uses one part fewer. Can you find it?": "Een meesteroplossing gebruikt één onderdeel minder. Vind jij hem?",
+  "Comet": "Komeet",
+  "30 daily levels in a row": "30 dagelijkse levels op rij",
+  "Marble of the month!": "Knikker van de maand!",
+  "The {0} marble is yours. It only comes from the daily level this month.": "De {0}-knikker is van jou. Je krijgt hem alleen deze maand in het dagelijkse level.",
+  "30 daily levels in a row! The Comet marble is yours.": "30 dagelijkse levels op rij! De Komeetknikker is van jou.",
+  "This month: the {0} marble. Solve the daily level to get it.": "Deze maand: de {0}-knikker. Haal het dagelijkse level om hem te krijgen.",
+  "Daily levels in a row: {0}/30 for the Comet marble.": "Dagelijkse levels op rij: {0}/30 voor de Komeetknikker.",
+  "{0} marble": "{0}-knikker",
+  "Daily level in {0}": "Dagelijks level in {0}",
 };
