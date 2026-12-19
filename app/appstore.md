@@ -1,64 +1,57 @@
 # Rollbrook – den svenska App Store-sidan (sv)
 
-Läses av `node asc/asc-app.mjs` (kodblocken under varje fet rubrik). Huvudspråket är engelska i `app/appstore-en.md`.
+Läses av `node app/tools/asc-app.mjs` (kodblocken under varje fet rubrik). Huvudspråket är engelska i `app/appstore-en.md`.
 
 **Name** (högst 30)
 ```
-Rollbrook: Grävroguelite
+Rollbrook: Kulbanepussel
 ```
 
 **Subtitle** (högst 30)
 ```
-Mullvad mot mörkret i grottan
+Bygg rännor, sortera kulorna
 ```
 
 **Promotional Text** (högst 170)
 ```
-Mörkret har vaknat under ängen. Led mullvaden Pim genom tolv glödande lager, välj en ny kraft på varje nivå och besegra varje lagers vakt.
+Dra rännor, trattar och växlar till tavlan, tryck på KÖR och se riktig fysik rulla varje kula ner i koppen med samma färg. Färre delar ger fler stjärnor.
 ```
 
 **Description** (högst 4 000)
 ```
-Under ängen Rollbrook har mörkret vaknat, och det kryper uppåt mot mullvadsbyn. Du är Pim, byns minsta grävare, med en spräcklig pannlampa och en borr som går att bygga om. Varje dykning når lite djupare.
+Den gamla kvarnen i Rollbrook har stannat, och bävern Bram behöver hjälp att få vattenhjulet att snurra igen. Varje bana är en liten maskin: kulorna faller från behållarna överst, och du ska bygga en bana som för varje kula ner i koppen med samma färg.
 
-DRA FÖR ATT GRÄVA, BORREN GÖR RESTEN
-Dra var som helst med en tumme för att flytta Pim. Borren slår mot närmaste kryp av sig själv, och lampans ljuscirkel håller mörkret borta. Samla glimmer som fyller stapeln, och välj en av tre uppgraderingar på varje ny nivå: Taggrötter, Kiselslunga, Jordskalv, Gnistmalar, Kristallskärvor och mer.
+DRA, TRYCK, KÖR
+Dra delar från lådan till tavlan, tryck på en del för att vända den och tryck på KÖR. Kulorna rullar med riktig fysik: de tar fart i långa rännor, studsar mot studsarna, klickar genom växlarna och ramlar i bäcken om banan har ett hål. Ändra en del och kör igen tills varje kula hamnar i rätt kopp.
 
-TOLV LAGER, FYRA VAKTER
-Rotgångarna, Kristallgrottorna, Lyssvampsgrottan och till sist Den glödande kärnan. När tiden tar slut kommer lagrets vakt: en jättemask som gräver sig under dig, en glitterspindel som kastar skärvor, en svampjätte och Glödkungen. Besegra den och gräv djupare, eller vänd hem med fynden.
+FÄRRE DELAR, FLER STJÄRNOR
+Varje bana kan lösas på flera sätt. Använd så få delar som möjligt för tre stjärnor, och kom tillbaka senare för att slå ditt eget rekord.
 
-BYGG UT BYN
-Hemma köper glimret bestående förbättringar i Mormors kök, nya borrar i Smedjan och skalbaggsvänner i Skalbaggsstallet. Svampboden odlar glimmer medan du är borta. Lagerkartan visar varje lager du har tänt och nästa vakt som väntar längre ner.
+EN KVARN FULL AV MASKINER
+Hjulhuset börjar med rännor, trattar och studsar. Sorteringsloftet lägger till växlar som slår om för varje kula, färgslussar som släpper igenom en färg, magnetrännor och tunnlar. Kvarnstensvåningen blandar allt med fler färger och fler stenar i vägen. 45 provade banor, och varje klar våning får vattenhjulet att snurra fortare.
 
-EN NY GROTTA VARJE DAG
-Dagens dykning är samma grotta för alla, med en topplista för veckan. Dagens gåva med sju kort och en förlåtande svit: missar du en dag räknas den ändå. Nya skalbaggsvänner kommer vid 3, 7 och 14 dagar i rad.
+EN NY BANA VARJE DAG
+Dagens bana är densamma för alla. Lös den med så få delar som möjligt och se var du hamnar på veckans topplista. Dagliga gåvor med sju kort och en snäll svit: missar du en dag räknas den ändå.
 
-GRÄV MED KOMPISAR
-Byt sexsiffriga kompiskoder och se hur djupt dina kompisar kom i dagens dykning. Inga konton, ingen chatt.
+SAMLA KULOR
+Lås upp kulmönster för sviter, klara våningar och dagens bana: virvlar, kattögon, stjärnor, regnbågar, månstenar och mer. Färgen visar alltid vilken kopp kulan ska till.
 
-Varm, handgjord pixelgrafik, musik och ljud gjorda för spelet, och korta dykningar som passar en kaffepaus.
+SPELA MED KOMPISAR
+Byt en sexsiffrig kompiskod och se hur många delar dina kompisar behövde för dagens bana. Inga konton och ingen chatt.
 
-Gratis att spela, utan reklam, utan energitimer och utan spårning. Hela grottan går att klara utan att betala. Frivilliga köp: Grävarlådan, Dubbel svampbod, Kristallborren, Hela grytet och glimmerpaket.
+Varm handgjord pixelgrafik, lugn musik, ingen tidsgräns och ingen brådska. Kör du fast lägger en ledtråd ut nästa del åt dig.
 
-15 språk: svenska, engelska, tyska, franska, spanska, italienska, portugisiska, nederländska, danska, norska, finska, polska, turkiska, indonesiska och malajiska.
+Gratis att spela, utan reklam, utan energi och utan spårning. Alla banor går att lösa utan att betala. Valfria köp: Banbyggarens låda, Kvarnnyckeln, Hela kvarnen, Guldkvarnen och Ledtrådspåsen.
+
+15 språk: engelska, svenska, tyska, franska, spanska, italienska, portugisiska, nederländska, danska, norska, finska, polska, turkiska, indonesiska och malajiska.
 ```
 
 **Keywords** (högst 100, komma utan mellanslag)
 ```
-survivors,roguelike,mullvad,grotta,gräva,pixel,äventyr,action,arkad,hjälte,dungeon,gruva,offline
+fysik,logik,hjärngympa,maskin,domino,boll,sortera,färg,avkopplande,pixel,offline,bäver,kvarn,ränna
 ```
 
 **What's New**
 ```
-Den första dykningen i Rollbrook. Välkommen, Pim!
-```
-
-**Support URL**
-```
-https://8bitcat.github.io/rollbrook-marble-run-puzzle/support.html
-```
-
-**Marketing URL**
-```
-https://8bitcat.github.io/rollbrook-marble-run-puzzle/
+Rollbrooks första version. Bävern Bram väntar vid kvarnen!
 ```

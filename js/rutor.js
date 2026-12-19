@@ -72,7 +72,7 @@ const RUTA = {
     const v = d.v || 0, vd = VANINGAR[v], oppen = vaningOppen(v) && !vd.snart;
     const r = ram(236, 266, T(vd.namn));
     let y = r.iy;
-    y += stycke(T(vd.text), r.ix, y, r.iw, { color: vit, align: 'c' }) + 6;
+    y += stycke(T(vd.text), r.ix + 12, y, r.iw - 24, { color: vit, align: 'c' }) + 6;
     if (vd.snart) {
       g.drawImage(RT.bram('tanka', 0), V.W / 2 - 14, y + 8);
       stycke(T(['Bram is still drawing this floor. It comes in an update.', 'Bram ritar fortfarande på den här våningen. Den kommer i en uppdatering.']), r.ix, y + 48, r.iw, { color: vit, align: 'c' });
@@ -229,7 +229,7 @@ const RUTA = {
   samling(d, t) {
     const lista = SKALORDNING;
     const rh = 46, r = ram(236, 40 + Math.ceil(lista.length / 2) * rh, T(['Marble collection', 'Kulsamlingen']), { bandFarg: PAL.bjork1 });
-    const ty = stycke(T(['The colour shows which cup a marble belongs in. The pattern is yours to choose.', 'Färgen visar vilken kopp kulan ska till. Mönstret väljer du själv.']), r.ix, r.iy - 2, r.iw, { color: vit2, align: 'c' });
+    const ty = stycke(T(['The colour shows which cup a marble belongs in. The pattern is yours to choose.', 'Färgen visar vilken kopp kulan ska till. Mönstret väljer du själv.']), r.ix + 12, r.iy - 2, r.iw - 24, { color: vit2, align: 'c' });
     const cw = Math.floor((r.iw - 4) / 2);
     lista.forEach((s, i) => {
       const x = r.ix + (i % 2) * (cw + 4), y = r.iy + ty + 2 + Math.floor(i / 2) * rh, har = harSkal(s), vald = S.valtSkal === s;

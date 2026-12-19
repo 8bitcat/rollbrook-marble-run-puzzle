@@ -407,3 +407,19 @@ export function delIkon(typ) {
     else if (typ[0] === 'S') { planka(P, 1, 7, 16, 11, KULRAMP[typ[1]], 3); P.rect(1, 4, 2, 9, R.jarn[2]); P.rect(15, 4, 2, 10, R.jarn[2]); }
   });
 }
+
+// appikonen och startbilden: 64×64 bildpunkter på ritningsblått, en ränna med tre kulor ner i en kopp och Bram
+export function ikonBild() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const x = c.getContext('2d');
+  const hex = (n) => '#' + n.toString(16).padStart(6, '0');
+  x.fillStyle = hex(R.rit[2]); x.fillRect(0, 0, 64, 64);
+  x.fillStyle = hex(R.rit[1]);
+  for (let i = 4; i < 64; i += 10) { x.fillRect(i, 0, 1, 64); x.fillRect(0, i, 64, 1); }
+  x.drawImage(ranna(2, true), 6, 4);
+  x.drawImage(kula('R'), 10, 4); x.drawImage(kula('B'), 24, 11); x.drawImage(kula('Y'), 38, 18);
+  x.drawImage(kula('Y'), 52, 33);
+  x.drawImage(kopp('Y'), 38, 42);
+  x.drawImage(bram('glad'), 4, 31);
+  return c;
+}

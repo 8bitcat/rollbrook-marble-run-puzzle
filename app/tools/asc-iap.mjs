@@ -14,10 +14,10 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'store');
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6849536313';   // Rollbrook: Dig Roguelite
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6849536313';   // Rollbrook: Marble Run Puzzle
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/storebilder.mjs iap)
-const REVIEW = "Open the shop with the Shop tab (second of the four tabs at the bottom of the village screen). Whole Burrow Bundle (one-time): everything in the three bundles below in one purchase. Digger's Crate (one-time, starter pack): the beetle friend Glowy, 1,500 glimmer and one extra upgrade pick in every dive; it is also offered once, from the third session, for 72 hours. Double Mushroom Shed (one-time): the mushroom shed grows glimmer twice as fast and holds twice as much. Crystal Drill (one-time): a new drill with five upgrade steps in the Smithy (Smithy building > Crystal Drill); every hit splits into shards. Treasure Chest (consumable): 40,000 glimmer. Glimmer Pouch (consumable): 2,000 glimmer. Glimmer is spent in Grandma's Kitchen and the Smithy. Everything in the game can also be earned by playing. No ads, no loot boxes, no random rewards for money. Restore purchases is at the bottom of the shop and in Settings (gear, top right).";
+const REVIEW = "Open the shop with the Shop tab (yellow, third of the four tabs at the bottom of the mill screen). The Whole Mill (one-time): all floors open, unlimited hints and every purchasable marble pattern. Golden Mill (one-time): everything in The Whole Mill plus golden marbles and a golden water wheel. Mill Key (one-time): opens all floors at once and gives 15 hints. Builder's Box (one-time, starter pack): 10 hints and the marble patterns Swirl and Cat's Eye; it is also offered once after level 8, for 72 hours. Hint Pouch (consumable): 5 hints; a hint places the next part of a working solution. Every level can be solved without paying and without hints. No ads, no loot boxes, no random rewards for money. Restore purchases is at the bottom of the shop and in Settings (gear, top right).";
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -48,15 +48,14 @@ async function call1(method, p, body) {
 async function alla(p) { const out = []; let next = p; while (next) { const j = await call('GET', next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
-// ---------- köpen (1.0, 2026-12-18; innehållet som i js/data.js KOP). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
+// ---------- köpen (1.0, 2026-12-19; innehållet som i js/data.js KOP). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
 const PFX = 'io.eightbitcat.rollbrook.';
 const PRODUKTER = [
-  { sku: PFX + 'allt', typ: 'NON_CONSUMABLE', usd: 12.99, loc: { 'en-US': ["Whole Burrow Bundle", "Every bundle: Glowy, shed, drill"], sv: ["Hela grytet", "Alla paket: Glödis, bod och borr"] } },
-  { sku: PFX + 'gravarlada', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ["Digger's Crate", "Glowy, 1,500 glimmer, extra pick"], sv: ["Grävarlådan", "Glödis, 1 500 glimmer, extra val"] } },
-  { sku: PFX + 'dubbelbod', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ["Double Mushroom Shed", "The shed grows twice as fast"], sv: ["Dubbel svampbod", "Boden odlar dubbelt så fort"] } },
-  { sku: PFX + 'kristallborr', typ: 'NON_CONSUMABLE', usd: 7.99, loc: { 'en-US': ["Crystal Drill", "A new drill with five upgrades"], sv: ["Kristallborren", "En ny borr med fem steg"] } },
-  { sku: PFX + 'skattkista', typ: 'CONSUMABLE', usd: 19.99, loc: { 'en-US': ["Treasure Chest", "40,000 glimmer"], sv: ["Skattkistan", "40 000 glimmer"] } },
-  { sku: PFX + 'glimmerpung', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ["Glimmer Pouch", "2,000 glimmer"], sv: ["Glimmerpung", "2 000 glimmer"] } },
+  { sku: PFX + 'hela', typ: 'NON_CONSUMABLE', usd: 9.99, loc: { 'en-US': ["The Whole Mill", "All floors, unlimited hints, patterns"], sv: ["Hela kvarnen", "Alla våningar, fria ledtrådar, mönster"] } },
+  { sku: PFX + 'guld', typ: 'NON_CONSUMABLE', usd: 19.99, loc: { 'en-US': ["Golden Mill", "Whole Mill + golden marbles and wheel"], sv: ["Guldkvarnen", "Hela kvarnen + guldkulor och guldhjul"] } },
+  { sku: PFX + 'nyckel', typ: 'NON_CONSUMABLE', usd: 4.99, loc: { 'en-US': ["Mill Key", "All floors open and 15 hints"], sv: ["Kvarnnyckeln", "Alla våningar öppna och 15 ledtrådar"] } },
+  { sku: PFX + 'lada', typ: 'NON_CONSUMABLE', usd: 1.99, loc: { 'en-US': ["Builder's Box", "10 hints and two marble patterns"], sv: ["Banbyggarens låda", "10 ledtrådar och två kulmönster"] } },
+  { sku: PFX + 'pase', typ: 'CONSUMABLE', usd: 0.99, loc: { 'en-US': ["Hint Pouch", "5 hints"], sv: ["Ledtrådspåse", "5 ledtrådar"] } },
 ];
 // 1.2: köpens namn och text på de övriga 13 språken ur tools/i18n/butik-<id>.json
 {
@@ -64,7 +63,7 @@ const PRODUKTER = [
   for (const [id, loc] of Object.entries(LOKAL)) {
     const f = new URL(`../../tools/i18n/butik-${id}.json`, import.meta.url);
     if (!fs.existsSync(f)) continue;
-    const B = JSON.parse(fs.readFileSync(f, 'utf8')).iap;
+    const B = JSON.parse(fs.readFileSync(f, 'utf8')).iap || {};
     for (const P of PRODUKTER) { const k = P.sku.slice(PFX.length); if (B[k]) P.loc[loc] = B[k]; }
   }
 }

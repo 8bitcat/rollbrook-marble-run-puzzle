@@ -2,7 +2,7 @@
 <script src="../js/kit.js"></script>
 <script type="module">
 // Appikonen och startbilden ritas med spelets egna ritfunktioner (tools/ikon.mjs sparar dem).
-// Drömgården-stilen: ikonen är 32×32 bildpunkter som förstoras ×32 med heltal och utan utjämning.
+// Drömgården-stilen: ikonen är 64×64 bildpunkter som förstoras ×16 med heltal och utan utjämning.
 import { ikonBild } from '../js/ritning.js';
 function upp(src, skala, W, H, bg) {
   const k = document.createElement('canvas'); k.width = W; k.height = H; const c = k.getContext('2d');
@@ -12,7 +12,7 @@ function upp(src, skala, W, H, bg) {
   return k.toDataURL('image/png');
 }
 window.__ut = {
-  ikon: () => upp(ikonBild(), 32, 1024, 1024, '#1b1420'),
-  splash: () => upp(ikonBild(), 24, 2732, 2732, '#1b1420'),
+  ikon: () => upp(ikonBild(), 16, 1024, 1024, '#3f8ccf'),
+  splash: () => upp(ikonBild(), 16, 2732, 2732, '#3f8ccf'),
 };
 </script></body></html>

@@ -1,0 +1,890 @@
+[
+ {
+  "en": "r",
+  "sv": "l"
+ },
+ {
+  "en": "Chute",
+  "sv": "Ränna"
+ },
+ {
+  "en": "Rolls marbles sideways. Tap it to flip. Side by side they make one long chute.",
+  "sv": "Rullar kulorna åt sidan. Tryck för att vända. Bredvid varandra blir de en lång ränna."
+ },
+ {
+  "en": "Funnel",
+  "sv": "Tratt"
+ },
+ {
+  "en": "Catches marbles and drops them straight down the middle.",
+  "sv": "Fångar kulorna och släpper dem rakt ner i mitten."
+ },
+ {
+  "en": "Bumper",
+  "sv": "Studs"
+ },
+ {
+  "en": "A rubber knob. Marbles bounce off it.",
+  "sv": "En gummiknopp. Kulorna studsar mot den."
+ },
+ {
+  "en": "x",
+  "sv": "X"
+ },
+ {
+  "en": "Switch",
+  "sv": "Växel"
+ },
+ {
+  "en": "Sends one marble left, the next right, and so on. Tap to pick the first side.",
+  "sv": "Skickar en kula åt vänster, nästa åt höger och så vidare. Tryck för att välja första sidan."
+ },
+ {
+  "en": "m",
+  "sv": "n"
+ },
+ {
+  "en": "Magnet chute",
+  "sv": "Magnetränna"
+ },
+ {
+  "en": "Shoots marbles fast in the arrow direction. Tap to flip.",
+  "sv": "Skjuter iväg kulorna snabbt åt pilens håll. Tryck för att vända."
+ },
+ {
+  "en": "Red gate",
+  "sv": "Röd sluss"
+ },
+ {
+  "en": "Only red marbles fall through. The rest roll off to the right.",
+  "sv": "Bara röda kulor faller igenom. De andra rullar av åt höger."
+ },
+ {
+  "en": "Blue gate",
+  "sv": "Blå sluss"
+ },
+ {
+  "en": "Only blue marbles fall through. The rest roll off to the right.",
+  "sv": "Bara blå kulor faller igenom. De andra rullar av åt höger."
+ },
+ {
+  "en": "Green gate",
+  "sv": "Grön sluss"
+ },
+ {
+  "en": "Only green marbles fall through. The rest roll off to the right.",
+  "sv": "Bara gröna kulor faller igenom. De andra rullar av åt höger."
+ },
+ {
+  "en": "Yellow gate",
+  "sv": "Gul sluss"
+ },
+ {
+  "en": "Only yellow marbles fall through. The rest roll off to the right.",
+  "sv": "Bara gula kulor faller igenom. De andra rullar av åt höger."
+ },
+ {
+  "en": "The Wheel House",
+  "sv": "Hjulhuset"
+ },
+ {
+  "en": "Chutes, funnels and bumpers get the water wheel turning.",
+  "sv": "Rännor, trattar och studsar får vattenhjulet att snurra."
+ },
+ {
+  "en": "The Sorting Loft",
+  "sv": "Sorteringsloftet"
+ },
+ {
+  "en": "Switches, colour gates, magnet chutes and tunnels.",
+  "sv": "Växlar, färgslussar, magnetrännor och tunnlar."
+ },
+ {
+  "en": "The Millstone Floor",
+  "sv": "Kvarnstensvåningen"
+ },
+ {
+  "en": "Everything at once, with more colours and more stones.",
+  "sv": "Allt på en gång, med fler färger och fler stenar."
+ },
+ {
+  "en": "Clear glass",
+  "sv": "Klarglas"
+ },
+ {
+  "en": "From the start",
+  "sv": "Från början"
+ },
+ {
+  "en": "Swirl",
+  "sv": "Virvel"
+ },
+ {
+  "en": "Builder's Box",
+  "sv": "Banbyggarens låda"
+ },
+ {
+  "en": "Cat's eye",
+  "sv": "Kattöga"
+ },
+ {
+  "en": "Dotty",
+  "sv": "Prickig"
+ },
+ {
+  "en": "Daily gift, day 5",
+  "sv": "Dagens gåva, dag 5"
+ },
+ {
+  "en": "Starry",
+  "sv": "Stjärnströdd"
+ },
+ {
+  "en": "3 days in a row",
+  "sv": "3 dagar i rad"
+ },
+ {
+  "en": "Striped",
+  "sv": "Randig"
+ },
+ {
+  "en": "Finish the Wheel House",
+  "sv": "Klara Hjulhuset"
+ },
+ {
+  "en": "Bubbly",
+  "sv": "Bubblig"
+ },
+ {
+  "en": "Daily level",
+  "sv": "Dagens bana"
+ },
+ {
+  "en": "Rainbow",
+  "sv": "Regnbåge"
+ },
+ {
+  "en": "7 days in a row",
+  "sv": "7 dagar i rad"
+ },
+ {
+  "en": "Moonstone",
+  "sv": "Månsten"
+ },
+ {
+  "en": "Daily gift, day 7",
+  "sv": "Dagens gåva, dag 7"
+ },
+ {
+  "en": "Millstone",
+  "sv": "Kvarnsten"
+ },
+ {
+  "en": "Finish the Sorting Loft",
+  "sv": "Klara Sorteringsloftet"
+ },
+ {
+  "en": "Gold",
+  "sv": "Guld"
+ },
+ {
+  "en": "Golden Mill",
+  "sv": "Guldkvarnen"
+ },
+ {
+  "en": "The Whole Mill",
+  "sv": "Hela kvarnen"
+ },
+ {
+  "en": "Every floor open, unlimited hints and every marble design.",
+  "sv": "Alla våningar öppna, obegränsat med ledtrådar och alla kulmönster."
+ },
+ {
+  "en": "The Golden Mill",
+  "sv": "Guldkvarnen"
+ },
+ {
+  "en": "Everything in The Whole Mill, plus gold marbles and a golden water wheel. Thank you for building with us!",
+  "sv": "Allt i Hela kvarnen, och dessutom guldkulor och ett gyllene vattenhjul. Tack för att du bygger med oss!"
+ },
+ {
+  "en": "The Mill Key",
+  "sv": "Kvarnnyckeln"
+ },
+ {
+  "en": "Opens every floor right away, plus 15 hints.",
+  "sv": "Öppnar alla våningar direkt och ger 15 ledtrådar."
+ },
+ {
+  "en": "10 hints and two marble designs: Swirl and Cat's eye.",
+  "sv": "10 ledtrådar och två kulmönster: Virvel och Kattöga."
+ },
+ {
+  "en": "Hint Pouch",
+  "sv": "Ledtrådspåse"
+ },
+ {
+  "en": "5 hints. Each hint shows where one part goes.",
+  "sv": "5 ledtrådar. Varje ledtråd visar var en del ska ligga."
+ },
+ {
+  "en": "Hi, I'm Bram! The marbles must reach the cup with their colour. Drag a chute from the box to the glowing square.",
+  "sv": "Hej, jag är Bram! Kulorna ska ner i koppen med samma färg. Dra en ränna från lådan till rutan som lyser."
+ },
+ {
+  "en": "Now tap RUN and watch the marbles roll.",
+  "sv": "Tryck nu på KÖR och se kulorna rulla."
+ },
+ {
+  "en": "If a marble misses, tap Adjust, move or flip a part (tap it) and run again.",
+  "sv": "Missar en kula: tryck på Justera, flytta eller vänd en del (tryck på den) och kör igen."
+ },
+ {
+  "en": "The water wheel turns again! Fewer parts give more stars. Tap Next level.",
+  "sv": "Vattenhjulet snurrar igen! Färre delar ger fler stjärnor. Tryck på Nästa bana."
+ },
+ {
+  "en": "Stuck? The bulb is a hint: it puts one part in the right place. You get new hints every day from the gift in the mill.",
+  "sv": "Kör du fast? Lampan är en ledtråd: den lägger en del på rätt plats. Nya ledtrådar får du varje dag av gåvan i kvarnen."
+ },
+ {
+  "en": "Skip guide",
+  "sv": "Hoppa över"
+ },
+ {
+  "en": "Soon",
+  "sv": "Snart"
+ },
+ {
+  "en": "PLAY  Level {0}",
+  "sv": "SPELA  Bana {0}"
+ },
+ {
+  "en": "Gift",
+  "sv": "Gåva"
+ },
+ {
+  "en": "Daily",
+  "sv": "Dagens"
+ },
+ {
+  "en": "Shop",
+  "sv": "Butik"
+ },
+ {
+  "en": "Marbles",
+  "sv": "Kulor"
+ },
+ {
+  "en": "hela",
+  "sv": "guld"
+ },
+ {
+  "en": "Tunnels",
+  "sv": "Tunnlar"
+ },
+ {
+  "en": "A marble that rolls into a tunnel pops out of the tunnel with the same colour flag further down.",
+  "sv": "En kula som rullar in i en tunnel kommer ut ur tunneln med samma färgflagga längre ner."
+ },
+ {
+  "en": "New marble!",
+  "sv": "Ny kula!"
+ },
+ {
+  "en": "{0} days in a row! A new marble pattern for your collection.",
+  "sv": "{0} dagar i rad! Ett nytt kulmönster till samlingen."
+ },
+ {
+  "en": "Rare marble!",
+  "sv": "Sällsynt kula!"
+ },
+ {
+  "en": "The Bubbly marble is yours. It only comes from the daily level.",
+  "sv": "Den Bubbliga kulan är din. Den finns bara i dagens bana."
+ },
+ {
+  "en": "Floor complete!",
+  "sv": "Våningen klar!"
+ },
+ {
+  "en": "{0} is running again! The water wheel turns faster.",
+  "sv": "{0} går igen! Vattenhjulet snurrar fortare."
+ },
+ {
+  "en": "New marble pattern for your collection.",
+  "sv": "Nytt kulmönster till samlingen."
+ },
+ {
+  "en": "Your parts already match the solution. Tap RUN!",
+  "sv": "Dina delar stämmer redan med lösningen. Tryck på KÖR!"
+ },
+ {
+  "en": "In the app",
+  "sv": "I appen"
+ },
+ {
+  "en": "Purchases are made in the iPhone and iPad app.",
+  "sv": "Köpen görs i appen på iPhone och iPad."
+ },
+ {
+  "en": "Waiting for approval…",
+  "sv": "Väntar på godkännande …"
+ },
+ {
+  "en": "The purchase did not go through.",
+  "sv": "Köpet gick inte igenom."
+ },
+ {
+  "en": "Thank you!",
+  "sv": "Tack!"
+ },
+ {
+  "en": "{0} is yours. Happy building!",
+  "sv": "{0} är din. Lycka till med bygget!"
+ },
+ {
+  "en": "+{0} hints! Come back tomorrow for the next card.",
+  "sv": "+{0} ledtrådar! Kom tillbaka i morgon för nästa kort."
+ },
+ {
+  "en": "Daily gift",
+  "sv": "Dagens gåva"
+ },
+ {
+  "en": "A new marble pattern!",
+  "sv": "Ett nytt kulmönster!"
+ },
+ {
+  "en": "Purchases are made in the app.",
+  "sv": "Köpen görs i appen."
+ },
+ {
+  "en": "Could not reach the App Store.",
+  "sv": "Kunde inte nå App Store."
+ },
+ {
+  "en": "Purchases restored!",
+  "sv": "Köpen återställda!"
+ },
+ {
+  "en": "No purchases to restore.",
+  "sv": "Inga köp att återställa."
+ },
+ {
+  "en": "Friend code erased. You got a new one.",
+  "sv": "Kompiskoden är raderad. Du har fått en ny."
+ },
+ {
+  "en": "No connection right now.",
+  "sv": "Inget nät just nu."
+ },
+ {
+  "en": "Friend added!",
+  "sv": "Kompis tillagd!"
+ },
+ {
+  "en": "No one has that code.",
+  "sv": "Ingen har den koden."
+ },
+ {
+  "en": "That is your own code.",
+  "sv": "Det är din egen kod."
+ },
+ {
+  "en": "Your friend list is full.",
+  "sv": "Kompislistan är full."
+ },
+ {
+  "en": "You are ready, builder!",
+  "sv": "Nu är du redo, banbyggare!"
+ },
+ {
+  "en": "update ready",
+  "sv": "uppdatering klar"
+ },
+ {
+  "en": "Welcome back!",
+  "sv": "Välkommen tillbaka!"
+ },
+ {
+  "en": "Bram saved a gift for you: +{0} hints. The water wheel missed you!",
+  "sv": "Bram har sparat en gåva åt dig: +{0} ledtrådar. Vattenhjulet har saknat dig!"
+ },
+ {
+  "en": "Today's daily level is open. Can you solve it with four parts?",
+  "sv": "Dagens bana har öppnat. Klarar du den med fyra delar?"
+ },
+ {
+  "en": "Bram has drawn a brand new daily level. The same for everyone!",
+  "sv": "Bram har ritat en helt ny dagens bana. Samma för alla!"
+ },
+ {
+  "en": "A new day on the top list! Fewest parts wins.",
+  "sv": "En ny dag på topplistan! Minst delar vinner."
+ },
+ {
+  "en": "The marbles are waiting at the top of today's level.",
+  "sv": "Kulorna väntar högst upp på dagens bana."
+ },
+ {
+  "en": "Your daily gift is ready in the mill.",
+  "sv": "Dagens gåva väntar i kvarnen."
+ },
+ {
+  "en": "You have solved a level {0} days in a row. One level tonight keeps the streak going.",
+  "sv": "Du har klarat en bana {0} dagar i rad. En bana i kväll håller sviten vid liv."
+ },
+ {
+  "en": "The water wheel is standing still on {0}. Only {1} levels left.",
+  "sv": "Vattenhjulet står stilla på {0}. Bara {1} banor kvar."
+ },
+ {
+  "en": "The marbles are rolling in circles. Bram misses you!",
+  "sv": "Kulorna rullar runt i cirklar. Bram saknar dig!"
+ },
+ {
+  "en": "The spring flood moved some parts in the mill. Time to build?",
+  "sv": "Vårfloden har flyttat några delar i kvarnen. Dags att bygga?"
+ },
+ {
+  "en": "Bram is still drawing this floor. It comes in an update.",
+  "sv": "Bram ritar fortfarande på den här våningen. Den kommer i en uppdatering."
+ },
+ {
+  "en": "Finish {0} to open this floor, or open every floor now with the Mill Key.",
+  "sv": "Klara {0} för att öppna våningen, eller öppna alla våningar nu med Kvarnnyckeln."
+ },
+ {
+  "en": "{0} of {1} done",
+  "sv": "{0} av {1} klara"
+ },
+ {
+  "en": "New part!",
+  "sv": "Ny del!"
+ },
+ {
+  "en": "Got it",
+  "sv": "Uppfattat"
+ },
+ {
+  "en": "Drag it from the box onto the board.",
+  "sv": "Dra den från lådan upp på tavlan."
+ },
+ {
+  "en": "Stars",
+  "sv": "Stjärnor"
+ },
+ {
+  "en": "{0} parts or fewer",
+  "sv": "{0} delar eller färre"
+ },
+ {
+  "en": "All marbles in the right cup",
+  "sv": "Alla kulor i rätt kopp"
+ },
+ {
+  "en": "Every level can be solved without hints. Fixed parts (with a rivet) cannot be moved.",
+  "sv": "Alla banor går att lösa utan ledtrådar. Fasta delar (med en nit) går inte att flytta."
+ },
+ {
+  "en": "Daily level solved!",
+  "sv": "Dagens bana klar!"
+ },
+ {
+  "en": "Level {0} solved!",
+  "sv": "Bana {0} klar!"
+ },
+ {
+  "en": "{0} parts used · goal {1}",
+  "sv": "{0} delar · mål {1}"
+ },
+ {
+  "en": "New best!",
+  "sv": "Nytt rekord!"
+ },
+ {
+  "en": "Try with fewer parts for three stars.",
+  "sv": "Prova med färre delar för tre stjärnor."
+ },
+ {
+  "en": "See the top list",
+  "sv": "Se topplistan"
+ },
+ {
+  "en": "Next level",
+  "sv": "Nästa bana"
+ },
+ {
+  "en": "To the mill",
+  "sv": "Till kvarnen"
+ },
+ {
+  "en": "Try again",
+  "sv": "Igen"
+ },
+ {
+  "en": "Mill",
+  "sv": "Kvarnen"
+ },
+ {
+  "en": "Menu",
+  "sv": "Meny"
+ },
+ {
+  "en": "Continue",
+  "sv": "Fortsätt"
+ },
+ {
+  "en": "Music",
+  "sv": "Musik"
+ },
+ {
+  "en": "Sound",
+  "sv": "Ljud"
+ },
+ {
+  "en": "Settings",
+  "sv": "Inställningar"
+ },
+ {
+  "en": "Back to the mill",
+  "sv": "Tillbaka till kvarnen"
+ },
+ {
+  "en": "Your parts stay where you put them.",
+  "sv": "Dina delar ligger kvar där du lade dem."
+ },
+ {
+  "en": "Day {0}",
+  "sv": "Dag {0}"
+ },
+ {
+  "en": "+marble",
+  "sv": "+kula"
+ },
+ {
+  "en": "1 day in a row",
+  "sv": "1 dag i rad"
+ },
+ {
+  "en": "{0} days in a row",
+  "sv": "{0} dagar i rad"
+ },
+ {
+  "en": "Solve a level {0} days in a row for a new marble. One missed day is forgiven.",
+  "sv": "Klara en bana {0} dagar i rad för en ny kula. En missad dag förlåts."
+ },
+ {
+  "en": "Open the gift",
+  "sv": "Öppna gåvan"
+ },
+ {
+  "en": "Come back tomorrow",
+  "sv": "Kom tillbaka i morgon"
+ },
+ {
+  "en": "No ads and no subscriptions. Every level can be solved for free. Packs follow your Apple account; hint pouches are used up.",
+  "sv": "Ingen reklam och inga prenumerationer. Alla banor går att klara gratis. Paketen följer ditt Apple-konto, ledtrådspåsarna förbrukas."
+ },
+ {
+  "en": "Hints: {0}",
+  "sv": "Ledtrådar: {0}"
+ },
+ {
+  "en": "Best value",
+  "sv": "Bäst värde"
+ },
+ {
+  "en": "Popular",
+  "sv": "Populärast"
+ },
+ {
+  "en": "Owned",
+  "sv": "Köpt"
+ },
+ {
+  "en": "Restore purchases",
+  "sv": "Återställ köp"
+ },
+ {
+  "en": "Marble collection",
+  "sv": "Kulsamlingen"
+ },
+ {
+  "en": "The colour shows which cup a marble belongs in. The pattern is yours to choose.",
+  "sv": "Färgen visar vilken kopp kulan ska till. Mönstret väljer du själv."
+ },
+ {
+  "en": "✓ In use",
+  "sv": "✓ Vald"
+ },
+ {
+  "en": "Tap to use",
+  "sv": "Tryck för att välja"
+ },
+ {
+  "en": "Friends",
+  "sv": "Kompisar"
+ },
+ {
+  "en": "Your friend code",
+  "sv": "Din kompiskod"
+ },
+ {
+  "en": "Invite",
+  "sv": "Bjud in"
+ },
+ {
+  "en": "Add code",
+  "sv": "Lägg till"
+ },
+ {
+  "en": "No friends yet. Share your code, and you will see who solves the daily level with the fewest parts.",
+  "sv": "Inga kompisar än. Dela din kod, så ser du vem som löser dagens bana med minst delar."
+ },
+ {
+  "en": "Daily: {0} parts",
+  "sv": "Dagens: {0} delar"
+ },
+ {
+  "en": "Tap again to erase",
+  "sv": "Tryck igen för att radera"
+ },
+ {
+  "en": "Reset my friend code",
+  "sv": "Nollställ min kompiskod"
+ },
+ {
+  "en": "More games from 8bitcat",
+  "sv": "Fler spel från 8bitcat"
+ },
+ {
+  "en": "Friend code",
+  "sv": "Kompiskod"
+ },
+ {
+  "en": "The same level for everyone today. Solve it with as few parts as you can. Fewest parts tops the weekly list.",
+  "sv": "Samma bana för alla i dag. Lös den med så få delar du kan. Minst delar hamnar överst i veckans topplista."
+ },
+ {
+  "en": "First solve: the rare Bubbly marble.",
+  "sv": "Första lösningen: den sällsynta Bubbliga kulan."
+ },
+ {
+  "en": "Solved today with {0} parts",
+  "sv": "Löst i dag med {0} delar"
+ },
+ {
+  "en": "Play again",
+  "sv": "Spela igen"
+ },
+ {
+  "en": "Start",
+  "sv": "Starta"
+ },
+ {
+  "en": "Weekly top list",
+  "sv": "Veckans topplista"
+ },
+ {
+  "en": "Best daily level this week. Fewer parts is better.",
+  "sv": "Veckans bästa dagliga bana. Färre delar är bättre."
+ },
+ {
+  "en": "Loading…",
+  "sv": "Hämtar …"
+ },
+ {
+  "en": "{0} parts · {1} pts",
+  "sv": "{0} delar · {1} p"
+ },
+ {
+  "en": "Nobody has solved a daily level this week yet. Be the first!",
+  "sv": "Ingen har löst en daglig bana den här veckan än. Bli först!"
+ },
+ {
+  "en": "You: place {0} of {1}",
+  "sv": "Du: plats {0} av {1}"
+ },
+ {
+  "en": "(offline)",
+  "sv": "(utan nät)"
+ },
+ {
+  "en": "Play the daily level",
+  "sv": "Spela dagens bana"
+ },
+ {
+  "en": "Notifications",
+  "sv": "Notiser"
+ },
+ {
+  "en": "How to play",
+  "sv": "Så spelar man"
+ },
+ {
+  "en": "Restore",
+  "sv": "Återställ köp"
+ },
+ {
+  "en": "Rate the game",
+  "sv": "Betygsätt"
+ },
+ {
+  "en": "More games",
+  "sv": "Fler spel"
+ },
+ {
+  "en": "Privacy",
+  "sv": "Integritet"
+ },
+ {
+  "en": "Support",
+  "sv": "Hjälp"
+ },
+ {
+  "en": "Rollbrook collects anonymous statistics (no name, no tracking) to make the game better.",
+  "sv": "Rollbrook samlar anonym statistik (inget namn, ingen spårning) för att göra spelet bättre."
+ },
+ {
+  "en": "Language",
+  "sv": "Språk"
+ },
+ {
+  "en": "Special offer",
+  "sv": "Erbjudande"
+ },
+ {
+  "en": "Offer ends in {0}",
+  "sv": "Erbjudandet slutar om {0}"
+ },
+ {
+  "en": "Not now",
+  "sv": "Inte nu"
+ },
+ {
+  "en": "Notifications?",
+  "sv": "Notiser?"
+ },
+ {
+  "en": "Want a note when the daily level opens and your gift is ready? Friends can also cheer you on.",
+  "sv": "Vill du få veta när dagens bana öppnar och gåvan väntar? Kompisar kan också heja på dig."
+ },
+ {
+  "en": "Yes please",
+  "sv": "Ja tack"
+ },
+ {
+  "en": "Reward!",
+  "sv": "Belöning!"
+ },
+ {
+  "en": "Nice!",
+  "sv": "Toppen!"
+ },
+ {
+  "en": "Build marble runs with me in Rollbrook! Add my friend code {0} and see who solves the daily level with the fewest parts.",
+  "sv": "Bygg kulbanor med mig i Rollbrook! Lägg till min kompiskod {0} och se vem som löser dagens bana med minst delar."
+ },
+ {
+  "en": "I solved today's Rollbrook level with {0} parts. Can you use fewer?",
+  "sv": "Jag löste dagens bana i Rollbrook med {0} delar. Klarar du det med färre?"
+ },
+ {
+  "en": "Level {0}",
+  "sv": "Bana {0}"
+ },
+ {
+  "en": "RUN",
+  "sv": "KÖR"
+ },
+ {
+  "en": "STOP",
+  "sv": "STOPP"
+ },
+ {
+  "en": "Adjust the track",
+  "sv": "Justera banan"
+ },
+ {
+  "en": "{0} of {1} marbles in the right cup",
+  "sv": "{0} av {1} kulor i rätt kopp"
+ },
+ {
+  "en": "Some went into the wrong cup.",
+  "sv": "Några hamnade i fel kopp."
+ },
+ {
+  "en": "Some splashed into the brook.",
+  "sv": "Några plaskade ner i bäcken."
+ },
+ {
+  "en": "Some got stuck on the way.",
+  "sv": "Några fastnade på vägen."
+ },
+ {
+  "en": "The dots show where they rolled.",
+  "sv": "Prickarna visar var de rullade."
+ },
+ {
+  "en": "en",
+  "sv": "English"
+ },
+ {
+  "en": "sv",
+  "sv": "Svenska"
+ },
+ {
+  "en": "de",
+  "sv": "Deutsch"
+ },
+ {
+  "en": "fr",
+  "sv": "Français"
+ },
+ {
+  "en": "es",
+  "sv": "Español"
+ },
+ {
+  "en": "it",
+  "sv": "Italiano"
+ },
+ {
+  "en": "pt",
+  "sv": "Português"
+ },
+ {
+  "en": "nl",
+  "sv": "Nederlands"
+ },
+ {
+  "en": "da",
+  "sv": "Dansk"
+ },
+ {
+  "en": "nb",
+  "sv": "Norsk"
+ },
+ {
+  "en": "fi",
+  "sv": "Suomi"
+ },
+ {
+  "en": "pl",
+  "sv": "Polski"
+ },
+ {
+  "en": "tr",
+  "sv": "Türkçe"
+ },
+ {
+  "en": "id",
+  "sv": "Bahasa Indonesia"
+ },
+ {
+  "en": "ms",
+  "sv": "Bahasa Melayu"
+ }
+]
