@@ -8,7 +8,7 @@ import { KOP, PER_VANING, TECKEN_TYP, NY_DEL, VANINGAR } from './data.js';
 import { BANOR } from './banor.js';
 import { SP, startaBana, kor, stoppa, uppdatera, angra, rensa, ledtrad, vaxlaFart, vidHandelse, dagNr } from './spel.js';
 import { ritaSpel, spelPek, vidSpelvy, layout, L, cellXY, studsade, DR, plaskade, koppTraff, rensaEffekter, snappade } from './spelvy.js';
-import { ritaKvarn } from './kvarn.js';
+import { ritaKvarn, tandVaning, tandPagar } from './kvarn.js';
 import { R, visa, stang, oppen, ritaRuta, handlingar } from './rutor.js';
 import * as ljud from './ljud.js';
 import { ritaGuide, guideTryck, guideHandelse, guideHandlingar, guideAktiv, startaOm, guideMal, guideSteg, guideSyns, slutfor } from './guide.js';
@@ -37,6 +37,8 @@ function toast(s, f = PAL.vit) { G.toast = { s, f, t: performance.now() }; }
 // ---------- skärmarna ----------
 function tillKvarn() {
   stoppa(); G.var = 'kvarn'; ljud.musik('kvarn');
+  // en nyss klar våning tänds först; erbjudandet kommer nästa gång kvarnen öppnas
+  if (S.tand != null) { tandVaning(S.tand); S.tand = null; ljud.spela('win'); spara(); return; }
   erbjudanden();
   spara();
 }
@@ -130,6 +132,7 @@ function vinst(res) {
   const v = Math.floor(nr / PER_VANING);
   if (forstaGang && vaningKlar(v)) {
     st8('vaning_' + (v + 1));
+    S.tand = v;   // nästa gång kvarnen visas tänds våningen (rapporten a5)
     const skal = v === 0 ? 'rand' : v === 1 ? 'kvarn' : null;
     if (skal && !S.skal[skal]) S.skal[skal] = 1;
     spara(true);
@@ -149,7 +152,7 @@ function erbjudanden() {
   // Kvarnnyckeln: när första våningen är halvvägs
   if (antalKlara() >= 8 && !vaningKlar(0) && !S.erbj.nyckel && !ager('nyckel') && !ager('hela')) { S.erbj.nyckel = true; st8('erbjudande_visat'); st8('erbj_nyckel'); visa('erbjudande', { k: 'nyckel' }); return; }
   // Hela kvarnen: när första våningen är klar
-  if (vaningKlar(0) && !S.erbj.hela && !ager('hela')) { S.erbj.hela = true; st8('erbjudande_visat'); st8('erbj_hela'); visa('erbjudande', { k: 'hela' }); }
+  if (vaningKlar(0) && S.tand == null && !tandPagar() && !S.erbj.hela && !ager('hela')) { S.erbj.hela = true; st8('erbjudande_visat'); st8('erbj_hela'); visa('erbjudande', { k: 'hela' }); }
 }
 
 // ---------- spelvyns knappar ----------

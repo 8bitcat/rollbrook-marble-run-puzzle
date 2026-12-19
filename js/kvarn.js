@@ -8,6 +8,10 @@ import { VANINGAR, PER_VANING, BYGGDA_VANINGAR } from './data.js';
 import { T, tal } from './sprak.js';
 
 export const K = { millX: 0, millW: 0, markY: 0 };
+// en våning som just blev klar tänds fönster för fönster, hjulet snurrar fort och pokalen stiger (rapporten a5)
+let tand = null;
+export function tandVaning(v) { tand = { v, t0: performance.now() }; }
+export const tandPagar = () => !!tand && (performance.now() - tand.t0) < 4000;
 
 export function ritaKvarn(t, oppna) {
   const markY = V.H - V.bot - 118;
@@ -37,8 +41,20 @@ export function ritaKvarn(t, oppna) {
   let y = golv - grund.height - vh;
   const nasta = nastaBana(), nastaV = Math.floor(nasta / PER_VANING);
   VANINGAR.forEach((vd, i) => {
-    const lage = vd.snart ? 'snart' : vaningKlar(i) ? 'klar' : vaningOppen(i) ? 'pagar' : 'last';
-    g.drawImage(RT.vaning(mw, i, lage, vh), mx, y);
+    let lage = vd.snart ? 'snart' : vaningKlar(i) ? 'klar' : vaningOppen(i) ? 'pagar' : 'last';
+    const ta = tand && tand.v === i ? (performance.now() - tand.t0) / 1000 : null;
+    const nf = Math.max(2, Math.floor(mw / 46));
+    if (ta != null && ta < nf * 0.4 + 0.2) {
+      // fönstren tänds ett i taget: den släckta våningen, med den tända versionens fönsterkolumner ovanpå
+      lage = 'pagar';
+      g.drawImage(RT.vaning(mw, i, 'pagar', vh), mx, y);
+      const tandBild = RT.vaning(mw, i, 'klar', vh), tanda = Math.min(nf, Math.floor(ta / 0.4) + 1);
+      for (let j = 0; j < tanda; j++) { const fx = Math.round((j + 0.5) * mw / nf) - 7; g.drawImage(tandBild, fx, 0, 14, vh, mx + fx, y, 14, vh); }
+    } else g.drawImage(RT.vaning(mw, i, lage, vh), mx, y);
+    if (ta != null && ta >= nf * 0.4 && ta < nf * 0.4 + 1.6) {
+      const a = ta - nf * 0.4, lyft = Math.round(a * 30), tr = RT.ikon('trofe');
+      if (a < 1.2 || Math.floor(a * 10) % 2) g.drawImage(tr, Math.round(mx + mw / 2 - tr.width / 2), Math.round(y + vh / 2 - tr.height / 2 - lyft));
+    }
     // skylten på våningen
     const s = vd.snart ? T(['Soon', 'Snart']) : lage === 'last' ? '' : `${klaraPaVaning(i)}/${PER_VANING}`;
     const sw = Math.max(26, textW(s) + 8);
@@ -54,7 +70,7 @@ export function ritaKvarn(t, oppna) {
   g.drawImage(tak, mx - 8, y + vh - tak.height + 4);
   // vattenhjulet: snurrar fortare för varje klar bana (står stilla innan första banan)
   const klara = Math.min(ANTAL_BANOR, Object.keys(S.stjarnor).length);
-  const fart = klara === 0 ? 0 : 1.2 + klara * 0.12;
+  const fart = (klara === 0 ? 0 : 1.2 + klara * 0.12) * (tandPagar() ? 3 : 1);
   const f = Math.floor(t * fart * 2) % 8;
   const hj = RT.hjul(f, ager('guld'));
   const hx = mx + mw - 6, hy = golv - hj.height + 14;
