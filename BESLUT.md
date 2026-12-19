@@ -11,3 +11,7 @@
 - 2026-12-19 Åldersgräns 4+ (inget våld), kategori Games → Puzzle, Family. 15 språk, översatta av fyra agenter och provade med tools/i18n.mjs koll.
 - 2026-12-19 Likhetskollen gav 33 % mot Burrowbright (skalet). Skärmlagret (skarm.js) och guiden skrevs om med egen kod (Bram i guidens pratbubbla) → 26 %. kit.js och typsnittet är gemensamma enligt pixelstilsregeln.
 - 2026-12-19 Servern rollbrook.8bitcat.io är driftsatt (Worker + Durable Object), serverprovet godkänt. App Privacy: User ID + Gameplay Content (funktion) och statistikens rader (analys), inget kopplat till användaren.
+- 2026-12-19 Stilkoll mot Drömgården-stilen före inskick: rutorna gick från blå ritning till varmt ritpapper (pergament i träram, mörkt bläck), kvarnen fick ljus vänstersida, skuggsida och sel-out, Bram och buskarna markskugga, våningens namn en björkskylt och banrubriken ryms bredvid stjärnorna. Likhet 26 % (burrowbright), 4 % (dromgarden-app).
+- 2026-12-19 Bygge 2 ersatte bygge 1 i inskicket (bygge 1 hade den blå stilen). Apple svarade 500 på en statusfråga under uppladdningen; bygget blev ändå VALID.
+- 2026-12-19 Inskickad: 1.0 (2), reviewSubmission 3365c5ea-dc4e-4e45-ad2d-53679c6ded96, AFTER_APPROVAL, köpen hela/guld/nyckel/lada/pase i samma inskick. Inget pris eller namn behövde väljas utöver KONCEPT.md.
+- 2026-12-19 AI-ljudet (4 låtar + 24 ljud) står i GPU-kön (job-000311) och kodas till ai-ljud/ut-rb/spel/. Det går in i spelet först när Carl sagt ja, som självuppdatering.
