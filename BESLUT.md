@@ -3,3 +3,11 @@
 ## 19 dec
 - 2026-12-19 Förra väckningen (18 dec) nådde aldrig någon session, så bygget startar från noll i dag.
 - 2026-12-19 Namnet «Rollbrook: Marble Run Puzzle» var ledigt och är reserverat: Apple ID 6849536313, bundle-id io.eightbitcat.rollbrook, App ID 4V87PR9BHD. App Privacy och DSA (traderAppOverride = false) satta. Codemagic-delen av ny-app.mjs togs bort i kopian (tools/ny-app.mjs), eftersom vi bygger hemma.
+- 2026-12-19 Fysiken är Matter.js 0.20 med fast steg 1/120 s och kulor utan rotation (inertia Infinity), så att varje körning blir likadan. Banorna görs baklänges av tools/generera.mjs och provas med tre små knuffar, så att en lösning inte bara fungerar på en hårsmån.
+- 2026-12-19 45 banor på tre våningar (Hjulhuset, Sorteringsloftet, Kvarnstensvåningen) och 60 dagliga banor. Bana 37, 39 och 41 gick inte med par 4 och fick par 3 (LOSSA=1) med andra frön.
+- 2026-12-19 Våning 4–6 visas inte alls i 1.0 (de stod som «Snart»): Apple kan läsa «kommer snart» som ofärdigt innehåll (2.1). De läggs till med självuppdatering.
+- 2026-12-19 Köpen enligt KONCEPT.md: Hela kvarnen $9.99 («Bäst värde»), Guldkvarnen $19.99, Kvarnnyckeln $4.99 («Populärast»), Banbyggarens låda $1.99 (startpaket, erbjuds en gång efter bana 8, 72 h; A/B: efter bana 6) och Ledtrådspåse $0.99 (förbrukning).
+- 2026-12-19 Ljudet är syntes (effekter och en egen syntslinga per plats). AI-ljuden är inte godkända av Carl än, så de går via GPU-kön och ut med självuppdatering först efter hans ja.
+- 2026-12-19 Åldersgräns 4+ (inget våld), kategori Games → Puzzle, Family. 15 språk, översatta av fyra agenter och provade med tools/i18n.mjs koll.
+- 2026-12-19 Likhetskollen gav 33 % mot Burrowbright (skalet). Skärmlagret (skarm.js) och guiden skrevs om med egen kod (Bram i guidens pratbubbla) → 26 %. kit.js och typsnittet är gemensamma enligt pixelstilsregeln.
+- 2026-12-19 Servern rollbrook.8bitcat.io är driftsatt (Worker + Durable Object), serverprovet godkänt. App Privacy: User ID + Gameplay Content (funktion) och statistikens rader (analys), inget kopplat till användaren.
