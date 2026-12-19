@@ -226,4 +226,7 @@ export default {
   "The water wheel is standing still on {0}. Only one level left.": "Kincir air berhenti di {0}. Tinggal satu level lagi.",
   "1 part or fewer": "1 bagian atau kurang",
   "1 part used · goal {0}": "1 bagian dipakai · target {0}",
+  "{0} in a row": "{0} berturut-turut",
+  "{0} hints": "{0} petunjuk",
+  "1 hint": "1 petunjuk",
 };

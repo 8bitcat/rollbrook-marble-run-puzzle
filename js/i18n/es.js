@@ -226,4 +226,7 @@ export default {
   "The water wheel is standing still on {0}. Only one level left.": "La rueda hidráulica está parada en {0}. Solo queda un nivel.",
   "1 part or fewer": "1 pieza o menos",
   "1 part used · goal {0}": "1 pieza usada · meta {0}",
+  "{0} in a row": "{0} seguidos",
+  "{0} hints": "{0} pistas",
+  "1 hint": "1 pista",
 };

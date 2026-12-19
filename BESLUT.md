@@ -16,3 +16,11 @@
 - 2026-12-19 Inskickad: 1.0 (2), reviewSubmission 3365c5ea-dc4e-4e45-ad2d-53679c6ded96, AFTER_APPROVAL, köpen hela/guld/nyckel/lada/pase i samma inskick. Inget pris eller namn behövde väljas utöver KONCEPT.md.
 - 2026-12-19 AI-ljudet (4 låtar + 24 ljud) står i GPU-kön (job-000311) och kodas till ai-ljud/ut-rb/spel/. Det går in i spelet först när Carl sagt ja, som självuppdatering.
 - 2026-12-19 Apprapporten: https://kingensdator.taildec823.ts.net/rapport/rollbrook-marble-run-puzzle/ (34 förslag, 30 som självuppdatering). De 12 buggarna och regelbrotten rättas direkt och släpps som självuppdatering efter godkännandet; resten när Carl kryssar i tornet.
+- 2026-12-19 Carls val ur rapporten (34 st) byggs i hans ordning och går ut som självuppdatering efter Apples godkännande av 1.0 (2). s3 och s7 kräver nytt bygge, p4 och p6 görs i App Store Connect.
+- 2026-12-19 u1: stängkrysset har en egen kvadrat på minst 44 pt (räknas om per skärm), registreras sist och utan nyp.
+- 2026-12-19 u2 u3 u7 u9 m5 p1 (commit 204c764): prickarna efter körningen, guiden flyttar sig undan på 430 och långa språk, samlingens namn bryts, Tinker Lane-ikonen, erbjudanden även när vinstrutan stängs.
+- 2026-12-19 u4: erbjudandet visar det man får i egna lappar (ledtrådar med antal, kulmönstren, våningarna). Rekommenderat val: samma bildpunktsstorlek som resten, ingen uppförstoring.
+- 2026-12-19 u5: drop- och lamprutan på kvarnen säger «4 i rad» och «3 ledtrådar». Är skärmen för smal visas bara siffran.
+- 2026-12-19 u6: köpknapparna i butiken är 27 bildpunkter höga (minst 44 pt).
+- 2026-12-19 u8: korten i Dagens gåva börjar under stängkrysset.
+- 2026-12-19 Typsnittet fick tecknet ∞ (visades som «?» för den som har Hela kvarnen).

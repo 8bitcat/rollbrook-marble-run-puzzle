@@ -226,4 +226,7 @@ export default {
   "The water wheel is standing still on {0}. Only one level left.": "Su çarkı {0} katında duruyor. Sadece bir bölüm kaldı.",
   "1 part or fewer": "1 parça veya daha az",
   "1 part used · goal {0}": "1 parça kullanıldı · hedef {0}",
+  "{0} in a row": "{0} gün üst üste",
+  "{0} hints": "{0} ipucu",
+  "1 hint": "1 ipucu",
 };

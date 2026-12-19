@@ -72,18 +72,28 @@ export function ritaKvarn(t, oppna) {
   g.drawImage(RT.bram('sta', bf), mx - 30, golv - 32);
 
   // HUD: svit och ledtrådar till vänster, inställningar till höger
-  const hy0 = V.top + 4;
-  panel(4, hy0 - 1, 50, 18, 'pap');
+  // Droppen och lampan har korta texter (rapporten 19 dec: de såg ut som räknare fast de öppnar gåvan och butiken).
+  // Får texterna inte plats före knapparna till höger visas bara siffrorna.
+  const hy0 = V.top + 4, sv = svitNu(), led = S.ledtradar;
+  const ledTal = obegransat() ? '∞' : String(led);
+  let tSvit = T(['{0} in a row', '{0} i rad'], sv);
+  let tLed = !obegransat() && led === 1 ? T(['1 hint', '1 ledtråd']) : T(['{0} hints', '{0} ledtrådar'], ledTal);
+  const bredd = (s) => Math.max(34, 22 + textW(s) + 4), stjW = 46;
+  if (4 + bredd(tSvit) + 4 + bredd(tLed) + 4 + stjW > V.W - 54) { tSvit = String(sv); tLed = ledTal; }
+  const w1 = bredd(tSvit), x2 = 4 + w1 + 4, w2 = bredd(tLed), x3 = x2 + w2 + 4;
+  panel(4, hy0 - 1, w1, 18, 'pap');
   g.drawImage(RT.ikon('droppe'), 6, hy0);
-  skriv(String(svitNu()), 24, hy0 + 5, { color: PAL.ink });
-  zon('svit', 4, hy0 - 1, 50, 18, () => oppna('gava'), { ljud: 'tap' });
-  panel(58, hy0 - 1, 50, 18, 'pap');
-  g.drawImage(RT.ikon('ledtrad'), 60, hy0);
-  skriv(obegransat() ? '∞' : String(S.ledtradar), 78, hy0 + 5, { color: PAL.ink });
-  zon('ledhud', 58, hy0 - 1, 50, 18, () => oppna('butik'), { ljud: 'tap' });
-  panel(112, hy0 - 1, 46, 18, 'pap');
-  g.drawImage(RT.stjarna(true), 115, hy0 + 3);
-  skriv(String(stjarnorTot()), 129, hy0 + 5, { color: PAL.ink });
+  skriv(tSvit, 24, hy0 + 5, { color: PAL.ink });
+  zon('svit', 4, hy0 - 1, w1, 18, () => oppna('gava'), { ljud: 'tap' });
+  panel(x2, hy0 - 1, w2, 18, 'pap');
+  g.drawImage(RT.ikon('ledtrad'), x2 + 2, hy0);
+  skriv(tLed, x2 + 20, hy0 + 5, { color: PAL.ink });
+  zon('ledhud', x2, hy0 - 1, w2, 18, () => oppna('butik'), { ljud: 'tap' });
+  if (x3 + stjW <= V.W - 54) {
+    panel(x3, hy0 - 1, stjW, 18, 'pap');
+    g.drawImage(RT.stjarna(true), x3 + 3, hy0 + 3);
+    skriv(String(stjarnorTot()), x3 + 17, hy0 + 5, { color: PAL.ink });
+  }
   knapp('install', V.W - 26, hy0 - 1, 22, 18, '', () => oppna('install'), { farg: 'tra', ikon: RT.ikon('kugge') });
   knapp('vanner', V.W - 50, hy0 - 1, 22, 18, '', () => oppna('vanner'), { farg: 'tra', ikon: RT.ikon('vanner') });
 

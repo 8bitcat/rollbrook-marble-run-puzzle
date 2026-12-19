@@ -226,4 +226,7 @@ export default {
   "The water wheel is standing still on {0}. Only one level left.": "Vesipyörä seisoo kohdassa {0}. Enää yksi kenttä jäljellä.",
   "1 part or fewer": "1 osa tai vähemmän",
   "1 part used · goal {0}": "1 osa käytetty · tavoite {0}",
+  "{0} in a row": "{0} putkeen",
+  "{0} hints": "{0} vihjettä",
+  "1 hint": "1 vihje",
 };

@@ -226,4 +226,7 @@ export default {
   "The water wheel is standing still on {0}. Only one level left.": "Vandhjulet står stille på {0}. Kun én bane tilbage.",
   "1 part or fewer": "1 del eller færre",
   "1 part used · goal {0}": "1 del brugt · mål {0}",
+  "{0} in a row": "{0} i træk",
+  "{0} hints": "{0} hints",
+  "1 hint": "1 hint",
 };

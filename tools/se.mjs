@@ -26,7 +26,7 @@ for (const s of steg) {
   if (k === 'kvarn') await pg.evaluate(() => { window.__stang(); window.__kvarn(); });
   else if (k === 'spel') await pg.evaluate((nr) => { window.__stang(); window.__spela(nr); window.__stang(); }, +a);
   else if (k === 'dagens') await pg.evaluate(() => { window.__stang(); window.__dagens(); });
-  else if (k === 'ruta') await pg.evaluate((r) => window.__visa(r, r === 'banval' ? { v: 0 } : {}), a);
+  else if (k === 'ruta') { const [n, x] = a.split('='); await pg.evaluate(([r, x]) => window.__visa(r, r === 'banval' ? { v: 0 } : r === 'erbjudande' ? { k: x || 'lada' } : {}), [n, x]); }
   else if (k === 'stang') await pg.evaluate(() => window.__stang());
   else if (k === 'guideav') await pg.evaluate(() => { window.__S.guide.klar = true; });
   else if (k === 'los') await pg.evaluate(async () => { const m = await import('./js/spel.js'); const b = m.SP.bana; const D = await import('./js/data.js'); for (const [t, x, y] of b.losning) m.lagg(D.TECKEN_TYP[t], x, y, t); });

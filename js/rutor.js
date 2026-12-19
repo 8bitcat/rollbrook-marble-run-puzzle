@@ -69,7 +69,13 @@ export function ritaRuta(t) {
   const f = RUTA[R.namn];
   stangYta = null;
   if (f) f(R.data || {}, t);
-  if (stangYta) zon('stang', stangYta[0], stangYta[1], 16, 15, () => stang(), { ljud: 'close', nyp: 8 });
+  if (stangYta) {
+    // en egen kvadrat på minst 44 pt runt krysset (räknat om till bildpunkter för den här skärmen), utan nyp,
+    // så att klippZoner eller guiden aldrig krymper den
+    const s = Math.max(22, Math.ceil((44 * (window.devicePixelRatio || 1)) / V.S));
+    const cx = stangYta[0] + 8, cy = stangYta[1] + 7;
+    zon('stang', cx - (s >> 1), cy - (s >> 1), s, s, () => stang(), { ljud: 'close', nyp: 0 });
+  }
 }
 
 const RUTA = {
@@ -182,9 +188,10 @@ const RUTA = {
   gava(d, t) {
     const r = ram(234, 252, T(['Daily gift', 'Dagens gåva']), { bandFarg: PAL.rod0 });
     const dagIdx = S.gava.i % 7, klar = gavaKlar();
-    const cw = Math.floor((r.iw - 6) / 4), ch = 48;
+    // korten börjar under stängkrysset (rapporten 19 dec: krysset låg över Dag 4)
+    const cw = Math.floor((r.iw - 6) / 4), ch = 48, ky = r.iy + 8;
     GAVOR.forEach((gv, i) => {
-      const x = r.ix + (i % 4) * (cw + 2) + (i >= 4 ? Math.floor(cw / 2) : 0), y = r.iy + Math.floor(i / 4) * (ch + 4);
+      const x = r.ix + (i % 4) * (cw + 2) + (i >= 4 ? Math.floor(cw / 2) : 0), y = ky + Math.floor(i / 4) * (ch + 4);
       const idagKort = i === dagIdx;
       lapp(x, y, cw, ch, idagKort && klar ? PAL.gul0 : i < dagIdx ? PAL.pap2 : PAL.pap0);
       skriv(T(['Day {0}', 'Dag {0}'], i + 1), x + cw / 2, y + 4, { align: 'c', color: PAL.ink2 });
@@ -194,7 +201,7 @@ const RUTA = {
       if (i < dagIdx) g.drawImage(RT.ikon('bock'), x + cw - 14, y + 1);
       if (idagKort && klar && Math.floor(t * 3) % 2) rect(x, y, cw, 1, PAL.rod1);
     });
-    let y = r.iy + 2 * (ch + 4) + 6;
+    let y = ky + 2 * (ch + 4) + 6;
     const sv = svitNu();
     g.drawImage(RT.ikon('droppe'), r.ix, y - 3);
     skriv((sv === 1 ? T(['1 day in a row', '1 dag i rad']) : T(['{0} days in a row', '{0} dagar i rad'], sv)), r.ix + 18, y + 1, { color: vit });
@@ -208,7 +215,7 @@ const RUTA = {
   butik() {
     const maxH = V.H - V.top - V.bot - 26;
     const r0w = Math.min(240, V.W - 12), iw = r0w - 20, textB = iw - 80;
-    const hojd = (k) => { const p = KOP[k], n = wrap(T(p.text), textB).length; return Math.max(44, 18 + n * LINE + 6) + (k === 'hela' ? 4 : 0); };
+    const hojd = (k) => { const p = KOP[k], n = wrap(T(p.text), textB).length; return Math.max(50, 18 + n * LINE + 6 + 8) + (k === 'hela' ? 4 : 0); };
     const not = T(['No ads and no subscriptions. Every level can be solved for free. Packs follow your Apple account; hint pouches are used up.', 'Ingen reklam och inga prenumerationer. Alla banor går att klara gratis. Paketen följer ditt Apple-konto, ledtrådspåsarna förbrukas.']);
     const total = KOPORDNING.reduce((a, k) => a + hojd(k) + 4, 0) + 30 + wrap(not, iw).length * LINE + 4;
     const r = ram(r0w, Math.min(maxH, total + 40), T(['Shop', 'Butik']), { bandFarg: PAL.gul0 });
@@ -224,7 +231,8 @@ const RUTA = {
       if (tagg && !ag) { const w = textW(tagg) + 6; rect(r.ix + r.iw - w, y + 3, w, 10, p.basta ? PAL.rod2 : PAL.bla2); skriv(tagg, r.ix + r.iw - w / 2, y + 4, { align: 'c', color: PAL.vit }); }
       stycke(T(p.text), r.ix + 22, y + 17, textB, { color: PAL.ink2 });
       const pris = ag ? T(['Owned', 'Köpt']) : H.pris?.(k) || p.usd;
-      knapp('kop_' + k, r.ix + r.iw - 58, y + h - 24, 58, 20, pris, () => H.kop?.(k), { farg: ag ? 'gra' : 'gron', av: ag, ljud: null, nyp: 8 });
+      // 27 bildpunkter = minst 44 pt vid skala 5 på en 3x-skärm (rapporten 19 dec: förut 33 pt)
+      knapp('kop_' + k, r.ix + r.iw - 58, y + h - 31, 58, 27, pris, () => H.kop?.(k), { farg: ag ? 'gra' : 'gron', av: ag, ljud: null, nyp: 8 });
       y += h + 4;
     }
     knapp('aterstall', r.ix, y + 2, r.iw, 20, T(['Restore purchases', 'Återställ köp']), () => H.aterstall?.(), { farg: 'tra' });
@@ -367,10 +375,21 @@ const RUTA = {
   // ===== erbjudanden =====
   erbjudande(d) {
     const k = d.k, p = KOP[k];
-    const r = ram(224, 204, T(['Special offer', 'Erbjudande']), { bandFarg: PAL.rod0 });
-    lapp(V.W / 2 - 14, r.iy - 2, 28, 24); g.drawImage(kopIkon(k), Math.round(V.W / 2 - 8), r.iy + 2);
-    skriv(T(p.namn), V.W / 2, r.iy + 28, { align: 'c', color: PAL.rod3 });
-    stycke(T(p.text), r.ix, r.iy + 41, r.iw, { color: vit, align: 'c' });
+    const rader = wrap(T(p.text), 204).length;
+    const r = ram(224, 150 + rader * LINE + (d.kvar ? 12 : 0), T(['Special offer', 'Erbjudande']), { bandFarg: PAL.rod0 });
+    // det man får, sak för sak i egna lappar (rapporten 19 dec: förut bara en ikon på 16 bildpunkter)
+    const saker = INNEHALL[k] || [['ikon', 'ledtrad', '']];
+    const cw = 34, n = saker.length, x0 = Math.round(V.W / 2 - (n * cw + (n - 1) * 4) / 2);
+    saker.forEach(([typ, vad, txt], i) => {
+      const x = x0 + i * (cw + 4), y = r.iy;
+      lapp(x, y, cw, 36, PAL.pap0);
+      if (typ === 'kulor') vad.forEach((s, j) => g.drawImage(RT.kula('RBGY'[j], s), x + 7 + (j % 2) * 11, y + 4 + (j >> 1) * 10));
+      else if (typ === 'kula') g.drawImage(RT.kula(vad === 'guld' ? 'Y' : 'B', vad), x + 13, y + 9);
+      else g.drawImage(RT.ikon(vad), x + 9, y + 5);
+      if (txt) skriv(txt, x + cw / 2, y + 24, { align: 'c', color: ink });
+    });
+    skriv(T(p.namn), V.W / 2, r.iy + 42, { align: 'c', color: PAL.rod3 });
+    stycke(T(p.text), r.ix, r.iy + 55, r.iw, { color: vit, align: 'c' });
     if (d.kvar) skriv(T(['Offer ends in {0}', 'Erbjudandet slutar om {0}'], tid(d.kvar() / 60000)), V.W / 2, r.y + r.h - 72, { align: 'c', color: PAL.rod3 });
     knapp('erbj_kop', r.ix, r.y + r.h - 60, r.iw, 24, ager(k) ? T(['Owned', 'Köpt']) : H.pris?.(k) || p.usd, () => H.kop?.(k), { farg: 'gron', av: ager(k), ljud: null });
     knapp('erbj_nej', r.ix, r.y + r.h - 32, r.iw, 20, T(['Not now', 'Inte nu']), () => stang(), { farg: 'tra' });
@@ -398,6 +417,14 @@ const RUTA = {
   },
 };
 
+// innehållet i varje köp, som bilder i erbjudandet: [typ, vad, kort text]
+const INNEHALL = {
+  pase: [['ikon', 'ledtrad', '+5']],
+  lada: [['ikon', 'ledtrad', '+10'], ['kula', 'virvel', ''], ['kula', 'kattoga', '']],
+  nyckel: [['ikon', 'kvarn', '1-3'], ['ikon', 'ledtrad', '+15']],
+  hela: [['ikon', 'kvarn', '1-3'], ['ikon', 'ledtrad', '∞'], ['kulor', ['virvel', 'kattoga', 'stjarna', 'regnbage'], '']],
+  guld: [['ikon', 'kvarn', '1-3'], ['ikon', 'ledtrad', '∞'], ['kulor', ['virvel', 'kattoga', 'stjarna', 'regnbage'], ''], ['kula', 'guld', '']],
+};
 function kopIkon(k) {
   return k === 'hela' ? RT.ikon('kvarn') : k === 'guld' ? RT.ikon('trofe') : k === 'nyckel' ? RT.ikon('las') : k === 'lada' ? RT.ikon('butik') : RT.ikon('ledtrad');
 }
