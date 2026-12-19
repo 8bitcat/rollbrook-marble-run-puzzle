@@ -28,3 +28,4 @@
 - 2026-12-19 m3: efter bana 5 går «Nästa bana» en gång via kvarnen, där Bram pekar på Gåva. Är gåvan redan tagen den dagen avslutas guiden tyst och banan startar.
 - 2026-12-19 m4/p2: tredje missen på en bana ger Brams ruta «Visa en del» (gratis, en gång per bana); lådan kommer tidigast vid nästa miss. Erbjudandena säger hur många kluriga banor ledtrådarna räcker till (påse 3, låda 5, nyckel 8: rekommenderat antagande 1–2 ledtrådar per bana), och påsen nämner gåvan när ledtrådarna är slut.
 - 2026-12-19 p3 klar: korningar_<n> och ledtradar_<n> skickas när en bana klaras första gången (intro_klar, kop_*, erbj_nej_ gjordes tidigare).
+- 2026-12-19 a1: en kula som missar plaskar i bäcken med 4 bilder (ring och droppar i bäckens blå). a3: koppen blinkar grönt (rätt) eller rött (fel) i 0,6 s och kulan i rätt kopp hoppar till. Rekommenderat val: kulan i fel kopp studsar inte ut, eftersom det skulle ändra banornas resultat.

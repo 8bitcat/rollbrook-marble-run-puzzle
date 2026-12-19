@@ -59,6 +59,25 @@ export function spelPek(typ, p) {
 // ---------- ritningen ----------
 const studsTid = new Map();
 export function studsade(k, r) { studsTid.set(k * 100 + r, performance.now()); }
+// plask i bäcken (rapporten a1) och koppen som blinkar rätt/fel med en kula som hoppar till (a3)
+const plask = [], koppTid = new Map(), hoppTid = new Map();
+export function plaskade(x) { plask.push({ x: Math.max(6, Math.min(BW - 6, x)), t0: performance.now() }); }
+export function koppTraff(kk, ratt, kula) { koppTid.set(kk, { t0: performance.now(), ratt }); if (ratt) hoppTid.set(kula, performance.now()); }
+export function rensaEffekter() { plask.length = 0; koppTid.clear(); hoppTid.clear(); }
+function ritaPlask(bx, yb) {
+  const nu = performance.now();
+  for (let i = plask.length - 1; i >= 0; i--) {
+    const f = Math.floor((nu - plask[i].t0) / 70);   // 4 bilder à 70 ms
+    if (f > 3) { plask.splice(i, 1); continue; }
+    const x = Math.round(bx + plask[i].x), y = yb;
+    const ring = [3, 5, 7, 8][f], hojd = [3, 7, 9, 4][f];
+    // ringen på vattnet
+    rect(x - ring, y + 2, ring * 2 + 1, 1, f === 3 ? PAL.vat1 : PAL.vat0);
+    if (f < 3) { px(x - ring - 1, y + 3, PAL.vat1); px(x + ring + 1, y + 3, PAL.vat1); }
+    // dropparna
+    if (f < 3) for (const [dx, h] of [[-2, hojd], [0, hojd + 2], [2, hojd]]) { const dxx = x + dx * (f + 1); rect(dxx, y - h, 2, 2, PAL.vat2); px(dxx, y - h, PAL.vat0); }
+  }
+}
 
 function delBild(t, spoke = false) {
   switch (t) {
@@ -176,7 +195,15 @@ export function ritaSpel(t) {
   // tunnlar
   tunnlar.forEach((p, i) => { let c = cellXY(p.in.k, p.in.r); g.drawImage(RT.tunnel(false, i), c.x, c.y); c = cellXY(p.ut.k, p.ut.r); g.drawImage(RT.tunnel(true, i), c.x, c.y); });
   // koppar
-  for (const c of koppar) { const { x, y } = cellXY(c.k, c.r); g.drawImage(RT.kopp(c.farg), x, y + 4); }
+  for (const c of koppar) {
+    const { x, y } = cellXY(c.k, c.r);
+    g.drawImage(RT.kopp(c.farg), x, y + 4);
+    const kt = koppTid.get(c.k), a = kt ? performance.now() - kt.t0 : 1e9;
+    if (a < 600 && Math.floor(a / 100) % 2 === 0) {
+      const f = kt.ratt ? PAL.gras1 : PAL.rod1;
+      rect(x + 1, y + 4, 22, 1, f); rect(x + 1, y + 23, 22, 1, f); rect(x + 1, y + 4, 1, 20, f); rect(x + 22, y + 4, 1, 20, f);
+    }
+  }
   // hinkarna med kulorna som väntar
   const slappta = SP.V ? SP.V.hinkar : null;
   hinkar.forEach((h) => {
@@ -188,11 +215,13 @@ export function ritaSpel(t) {
   });
   // kulorna, klippta mot tavlan: en kula som missar försvinner i bäcken i stället för att synas på väggen under
   g.save(); g.beginPath(); g.rect(bx, by, BW, BH); g.clip();
-  for (const k of kulor()) {
-    if (k.ute) continue;
-    const p = k.b.position;
-    g.drawImage(RT.kula(k.farg, S.valtSkal), Math.round(bx + p.x - 4.5), Math.round(by + p.y - 4.5));
-  }
+  kulor().forEach((k, i) => {
+    if (k.ute) return;
+    const p = k.b.position, ht = hoppTid.get(i), hf = ht ? Math.floor((performance.now() - ht) / 50) : 9;
+    const hopp = hf < 5 ? [1, 3, 4, 3, 1][hf] : 0;
+    g.drawImage(RT.kula(k.farg, S.valtSkal), Math.round(bx + p.x - 4.5), Math.round(by + p.y - 4.5) - hopp);
+  });
+  ritaPlask(bx, by + BH - 8);
   g.restore();
   // delen man drar
   if (DR.aktiv && DR.flyttad) {

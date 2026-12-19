@@ -7,7 +7,7 @@ import { S, nySpelare, spara, markeraDag, speldagar, svitKlar, idag, ladaErbjuda
 import { KOP, PER_VANING, TECKEN_TYP, NY_DEL, VANINGAR } from './data.js';
 import { BANOR } from './banor.js';
 import { SP, startaBana, kor, stoppa, uppdatera, angra, rensa, ledtrad, vaxlaFart, vidHandelse, dagNr } from './spel.js';
-import { ritaSpel, spelPek, vidSpelvy, layout, L, cellXY, studsade, DR } from './spelvy.js';
+import { ritaSpel, spelPek, vidSpelvy, layout, L, cellXY, studsade, DR, plaskade, koppTraff, rensaEffekter } from './spelvy.js';
 import { ritaKvarn } from './kvarn.js';
 import { R, visa, stang, oppen, ritaRuta, handlingar } from './rutor.js';
 import * as ljud from './ljud.js';
@@ -71,7 +71,7 @@ vidHandelse((typ, d) => {
     case 'borttagen': ljud.spela('remove'); break;
     case 'angrad': case 'rensad': ljud.spela('close'); break;
     case 'ledtrad': ljud.spela('hint'); break;
-    case 'kor': ljud.spela('go'); guideHandelse('kor'); break;
+    case 'kor': ljud.spela('go'); rensaEffekter(); guideHandelse('kor'); break;
     case 'stopp': break;
     case 'slapp': ljud.spela('drop'); break;
     case 'klick': ljud.spela('roll', { vol: Math.min(1, (d.a || 1) / 4) }); break;
@@ -80,8 +80,8 @@ vidHandelse((typ, d) => {
     case 'vaxel': ljud.spela('switch'); break;
     case 'magnet': ljud.spela('zap'); break;
     case 'tunnel': ljud.spela('whoosh'); break;
-    case 'plask': ljud.spela('splash'); break;
-    case 'kopp': ljud.spela(d.a ? 'cup' : 'wrong'); break;
+    case 'plask': { ljud.spela('splash'); const k = SP.V?.kulor[d.k]?.b.position; if (k) plaskade(k.x); break; }
+    case 'kopp': ljud.spela(d.a ? 'cup' : 'wrong'); koppTraff(d.b, d.a, d.k); break;
     case 'vinst': vinst(d); break;
     case 'miss': {
       ljud.spela('miss'); st8('miss');
