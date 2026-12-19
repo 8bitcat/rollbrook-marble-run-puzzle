@@ -10,6 +10,39 @@ import { T, tal } from './sprak.js';
 export const K = { millX: 0, millW: 0, markY: 0 };
 // en våning som just blev klar tänds fönster för fönster, hjulet snurrar fort och pokalen stiger (rapporten a5)
 let tand = null;
+// Kvarnen byggs synligt (rapporten s5): varje klar bana på en våning sätter en rörlig del bakom fönstren.
+// MEK[i] = [fönster, del, ordning]: kugghjul, kulhiss, kvarnsten och kedja i den ordning banorna klaras.
+const MEK = [[0, 'kugg'], [1, 'hiss'], [2, 'kugg2'], [0, 'sten'], [1, 'kula2'], [2, 'kedja'], [1, 'kugg3'], [0, 'kugg4'], [2, 'hjul'], [1, 'lampa'], [0, 'kedja2'], [2, 'kugg5'], [1, 'kula3'], [0, 'flagga'], [2, 'kugg6']];
+function kugge(cx, cy, r, f, c, c2) {
+  rect(cx - r + 1, cy - r + 1, r * 2 - 1, r * 2 - 1, c);
+  const t = [[0, -r], [r, 0], [0, r], [-r, 0], [r - 1, -r + 1], [r - 1, r - 1], [-r + 1, r - 1], [-r + 1, -r + 1]];
+  for (let i = f % 2; i < 8; i += 2) px(cx + t[i][0], cy + t[i][1], c);
+  px(cx, cy, c2);
+}
+function mekanik(x, fy, fh, typ, t, j) {
+  const f = Math.floor(t * 4 + j), M = PAL.tra4, M2 = PAL.sten2;
+  const ix = x + 1, iy = fy + 1, ih = fh - 2;
+  switch (typ) {
+    case 'kugg': kugge(ix + 3, iy + 3, 2, f, M, M2); break;
+    case 'kugg2': kugge(ix + 6, iy + ih - 5, 3, f, M, M2); break;
+    case 'kugg3': kugge(ix + 7, iy + 4, 2, f + 1, M, M2); break;
+    case 'kugg4': kugge(ix + 7, iy + ih - 4, 2, f, M, M2); break;
+    case 'kugg5': kugge(ix + 3, iy + 4, 2, f + 1, M, M2); break;
+    case 'kugg6': kugge(ix + 5, iy + Math.floor(ih / 2), 2, f, M, M2); break;
+    case 'sten': { rect(ix + 1, iy + ih - 4, 8, 3, PAL.sten3); rect(ix + 1 + (f % 4) * 2, iy + ih - 4, 2, 1, PAL.sten1); break; }
+    case 'hiss': case 'kula2': case 'kula3': {
+      if (typ === 'hiss') rect(ix + 2, iy, 1, ih, M);
+      const fas = (t * 0.6 + (typ === 'kula2' ? 0.33 : typ === 'kula3' ? 0.66 : 0)) % 1, ky = Math.round(iy + ih - 3 - fas * (ih - 4));
+      rect(ix + 3, ky, 2, 2, typ === 'kula3' ? PAL.gras1 : typ === 'kula2' ? PAL.bla1 : PAL.rod1);
+      break;
+    }
+    case 'kedja': case 'kedja2': { const kx = typ === 'kedja' ? ix + 8 : ix + 1; rect(kx, iy, 1, ih, M2); for (let yy = (f % 3); yy < ih; yy += 3) px(kx, iy + yy, M); break; }
+    case 'hjul': { const cx = ix + 5, cy = iy + 5, a = f % 4, d = [[0, -3], [3, 0], [0, 3], [-3, 0]]; px(cx, cy, M); for (let k = 0; k < 4; k++) { const [dx, dy] = d[(k + a) % 4]; px(cx + Math.sign(dx) * 1 + dx, cy + dy, M); px(cx + Math.round(dx / 2), cy + Math.round(dy / 2), M); } break; }
+    case 'lampa': { rect(ix + 4, iy, 1, 3, M); rect(ix + 3, iy + 3, 3, 2, Math.floor(t * 2) % 2 ? PAL.gul0 : PAL.gul1); break; }
+    case 'flagga': { rect(ix + 2, iy + 1, 1, 6, M); rect(ix + 3, iy + 1, 3 + (f % 2), 2, PAL.rod1); break; }
+    default: break;
+  }
+}
 export const nedrakning = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
 export function tandVaning(v) { tand = { v, t0: performance.now() }; }
 export const tandPagar = () => !!tand && (performance.now() - tand.t0) < 4000;
@@ -52,6 +85,18 @@ export function ritaKvarn(t, oppna) {
       const tandBild = RT.vaning(mw, i, 'klar', vh), tanda = Math.min(nf, Math.floor(ta / 0.4) + 1);
       for (let j = 0; j < tanda; j++) { const fx = Math.round((j + 0.5) * mw / nf) - 7; g.drawImage(tandBild, fx, 0, 14, vh, mx + fx, y, 14, vh); }
     } else g.drawImage(RT.vaning(mw, i, lage, vh), mx, y);
+    // delarna bakom fönstren: en per klar bana; den nyaste glittrar första gångerna kvarnen visas
+    if (lage === 'pagar' || lage === 'klar') {
+      const kl = Math.min(MEK.length, klaraPaVaning(i)), fh = Math.max(14, vh - 18), fy = y + Math.round((vh - 3 - fh) / 2) - 1;
+      for (let q = 0; q < kl; q++) { const [j0, typ] = MEK[q], j = j0 % nf; mekanik(mx + Math.round((j + 0.5) * mw / nf) - 6, fy, fh, typ, t, j0); }
+      const sett = (S.sett.mek || {})[i] || 0;
+      if (kl > sett && kl > 0) {
+        const j = MEK[kl - 1][0] % nf;
+        if (Math.floor(t * 3) % 2) prick(mx + Math.round((j + 0.5) * mw / nf) + 3, fy - 2);
+        if (!K.mekT) K.mekT = performance.now();
+        if (performance.now() - K.mekT > 4000) { S.sett.mek = { ...(S.sett.mek || {}), [i]: kl }; K.mekT = 0; }
+      }
+    }
     if (ta != null && ta >= nf * 0.4 && ta < nf * 0.4 + 1.6) {
       const a = ta - nf * 0.4, lyft = Math.round(a * 30), tr = RT.ikon('trofe');
       if (a < 1.2 || Math.floor(a * 10) % 2) g.drawImage(tr, Math.round(mx + mw / 2 - tr.width / 2), Math.round(y + vh / 2 - tr.height / 2 - lyft));
