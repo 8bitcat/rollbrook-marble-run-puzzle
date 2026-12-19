@@ -185,9 +185,12 @@ if (cmd === 'skicka') {
 if (cmd === 'koll') {
   const gd = await detalj(); let fel = 0, ok = 0;
   for (const a of gd ? await alla(`/v1/gameCenterDetails/${gd.id}/gameCenterAchievements?limit=50`) : []) {
-    for (const l of await alla(`/v1/gameCenterAchievements/${a.id}/localizations?limit=50`)) {
-      const b = await tyst404(call('GET', `/v1/gameCenterAchievementLocalizations/${l.id}/gameCenterAchievementImage`));
-      const st = b?.data?.attributes.assetDeliveryState?.state || 'UTAN BILD';
+    // ett anrop per prestation: bilderna följer med (include), annars 60 anrop och 429 på den delade nyckeln
+    const j = await call('GET', `/v1/gameCenterAchievements/${a.id}/localizations?limit=50&include=gameCenterAchievementImage`);
+    const bilder = Object.fromEntries((j.included || []).map((x) => [x.id, x]));
+    for (const l of j.data) {
+      const bid = l.relationships?.gameCenterAchievementImage?.data?.id;
+      const st = (bid && bilder[bid]?.attributes.assetDeliveryState?.state) || 'UTAN BILD';
       if (st === 'COMPLETE') ok++; else { fel++; console.log(`  ${a.attributes.vendorIdentifier} ${l.attributes.locale}: ${st}`); }
     }
   }
