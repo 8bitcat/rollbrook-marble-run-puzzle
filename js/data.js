@@ -40,6 +40,10 @@ export const SKAL = {
   mane: { namn: ['Moonstone', 'Månsten'], hur: ['Daily gift, day 7', 'Dagens gåva, dag 7'] },
   kvarn: { namn: ['Millstone', 'Kvarnsten'], hur: ['Finish the Sorting Loft', 'Klara Sorteringsloftet'] },
   guld: { namn: ['Gold', 'Guld'], hur: ['Golden Mill', 'Guldkvarnen'] },
+  // mästarstjärnorna (rapporten s4): 15 banor går att klara med en del färre än målet
+  koppar: { namn: ['Copper', 'Koppar'], hur: ['5 master stars', '5 mästarstjärnor'], mastare: 5 },
+  jade: { namn: ['Jade', 'Jade'], hur: ['10 master stars', '10 mästarstjärnor'], mastare: 10 },
+  solsten: { namn: ['Sunstone', 'Solsten'], hur: ['15 master stars', '15 mästarstjärnor'], mastare: 15 },
 };
 export const SKALORDNING = Object.keys(SKAL);
 

@@ -3,7 +3,7 @@
 // ligger ett tryck bort (grundregel 2).
 import { g, V, PAL, rect, px, panel, knapp, zon, skriv, prick, textW, skugga, band } from './skarm.js';
 import * as RT from './ritning.js';
-import { S, nastaBana, vaningOppen, vaningKlar, klaraPaVaning, gavaKlar, svitNu, obegransat, ager, idag, stjarnorTot, ladaErbjudande, ANTAL_BANOR } from './lager.js';
+import { S, nastaBana, vaningOppen, vaningKlar, klaraPaVaning, gavaKlar, svitNu, obegransat, ager, idag, stjarnorTot, ladaErbjudande, mastareTot, ANTAL_BANOR } from './lager.js';
 import { VANINGAR, PER_VANING, BYGGDA_VANINGAR } from './data.js';
 import { T, tal } from './sprak.js';
 
@@ -95,7 +95,8 @@ export function ritaKvarn(t, oppna) {
   const ledTal = obegransat() ? '∞' : String(led);
   let tSvit = T(['{0} in a row', '{0} i rad'], sv);
   let tLed = !obegransat() && led === 1 ? T(['1 hint', '1 ledtråd']) : T(['{0} hints', '{0} ledtrådar'], ledTal);
-  const bredd = (s) => Math.max(34, 22 + textW(s) + 4), stjW = 46;
+  const mt = mastareTot(), stjTxt = String(stjarnorTot()), stjW = mt ? 17 + textW(stjTxt) + 16 + textW(String(mt)) + 6 : 46;
+  const bredd = (s) => Math.max(34, 22 + textW(s) + 4);
   if (4 + bredd(tSvit) + 4 + bredd(tLed) + 4 + stjW > V.W - 54) { tSvit = String(sv); tLed = ledTal; }
   const w1 = bredd(tSvit), x2 = 4 + w1 + 4, w2 = bredd(tLed), x3 = x2 + w2 + 4;
   panel(4, hy0 - 1, w1, 18, 'pap');
@@ -109,7 +110,9 @@ export function ritaKvarn(t, oppna) {
   if (x3 + stjW <= V.W - 54) {
     panel(x3, hy0 - 1, stjW, 18, 'pap');
     g.drawImage(RT.stjarna(true), x3 + 3, hy0 + 3);
-    skriv(String(stjarnorTot()), x3 + 17, hy0 + 5, { color: PAL.ink });
+    skriv(stjTxt, x3 + 17, hy0 + 5, { color: PAL.ink });
+    // mästarstjärnorna bredvid (rapporten s4)
+    if (mt) { const mx2 = x3 + 17 + textW(stjTxt) + 4; g.drawImage(RT.stjarna('m'), mx2, hy0 + 3); skriv(String(mt), mx2 + 13, hy0 + 5, { color: PAL.rod3 }); }
   }
   knapp('install', V.W - 26, hy0 - 1, 22, 18, '', () => oppna('install'), { farg: 'tra', ikon: RT.ikon('kugge') });
   // startpaketet syns så länge det gäller: lådan med nedräkningen under knapparna (rapporten p5)

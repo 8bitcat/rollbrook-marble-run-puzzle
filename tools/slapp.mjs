@@ -4,7 +4,7 @@
 // 2. app/paket.mjs: spelpaketet app-paket/rollbrook-<version>.zip (det som ligger i appen).
 // 3. version.json: {version, title, zip, sha256} – appen (js/appupdate.js) hämtar paketet och byter vid nästa start.
 // 4. commit, tagg v<version>, push → GitHub Pages publicerar spelet och paketet (~1 min).
-// Ett nytt App Store-bygge (Codemagic) behövs bara när något i app/ (Capacitor, tillägg, Info.plist) ändrats.
+// Ett nytt App Store-bygge (hemma, ios-linux/kor-bygg.sh) behövs bara när något i app/ (Capacitor, tillägg, Info.plist) ändrats.
 // Provkör först: node tools/play-test.mjs (alla lägen), node tools/shot.mjs.
 import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process'; import { fileURLToPath } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,5 +20,5 @@ const git = (...a) => execFileSync('git', a, { cwd: ROOT, stdio: 'inherit' });
 git('add', '-A');
 git('commit', '-q', '-m', `chore(release): ${V}${title ? ' – ' + title : ''}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`);
 git('tag', `v${V}`);
-git('push', '-q'); git('push', '-q', 'origin', `v${V}`);
+execFileSync('bash', [path.join(ROOT, 'tools', 'push.sh')], { cwd: ROOT, stdio: 'inherit' }); execFileSync('bash', [path.join(ROOT, 'tools', 'push.sh'), 'origin', `v${V}`], { cwd: ROOT, stdio: 'inherit' });
 console.log(`✓ ${V} släppt: webben om ~1 min, appen vid nästa start (+ en omstart)`);

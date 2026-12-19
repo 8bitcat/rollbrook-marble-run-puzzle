@@ -21,6 +21,7 @@ function ny() {
     erbj: { lada: 0, ladaSedd: false, nyckel: false, hela: false },
     dagens: { datum: '', gjord: false, delar: 0, forsok: 0 },
     guide: { steg: 0, klar: false },
+    mastare: {},             // banans nummer → 1 när den klarats med en del färre än målet (rapporten s4)
     dagar: [], nick: '', ljud: { musik: 0.7, ljud: 1 }, sett: {},
     ab: Math.random() < 0.5 ? 'a' : 'b',   // G4: A/B-variant per installation (b får lådan efter bana 6, a efter bana 8)
   };
@@ -146,3 +147,4 @@ export function ladaErbjudande(fast = false) {
   const kvar = S.erbj.lada + 72 * 3600e3 - Date.now();
   return kvar > 0 ? kvar : null;
 }
+export const mastareTot = () => Object.keys(S.mastare || {}).length;

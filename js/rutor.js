@@ -5,6 +5,7 @@ import * as RT from './ritning.js';
 import { S, spara, ager, harSkal, gavaKlar, taGava, svitNu, idag, banaOppen, vaningOppen, vaningKlar, klaraPaVaning, obegransat, allaVaningar, ladaErbjudande, ANTAL_BANOR } from './lager.js';
 import { VANINGAR, PER_VANING, KOP, KOPORDNING, GAVOR, SKAL, SKALORDNING, DELAR } from './data.js';
 import { BANOR } from './banor.js';
+import { MASTARE } from './mastare.js';
 import { T, tal, tid, SPRAKLISTA, SPRAK, sprakNamn, bytSprak } from './sprak.js';
 
 export const R = { namn: null, data: null, ko: [], t0: 0 };
@@ -109,6 +110,7 @@ const RUTA = {
         skriv(String(nr + 1), x + cw / 2, yy + 5 + (nere ? 1 : 0), { align: 'c', color: ink, scale: 1 });
         for (let s = 0; s < 3; s++) { const b = RT.stjarna(s < st); g.drawImage(b, x + Math.round(cw / 2 - 16) + s * 11, yy + 20 + (nere ? 1 : 0)); }
         if (!st && Math.floor(t * 2) % 2) prick(x + cw - 4, yy + 2);
+        if (S.mastare?.[nr]) g.drawImage(RT.stjarna('m'), x + cw - 12, yy + 2 + (nere ? 1 : 0));
         zon(id, x, yy, cw, ch, () => { stang(); H.spela?.(nr); }, { ljud: 'tap' });
       } else g.drawImage(RT.ikon('las'), x + Math.round(cw / 2 - 8), yy + 11);
     }
@@ -139,10 +141,11 @@ const RUTA = {
   },
   mal(d) {
     const par = d.par || 1;
-    const r = ram(220, 150, T(['Stars', 'Stjärnor']));
+    const r = ram(220, d.mastare ? 168 : 150, T(['Stars', 'Stjärnor']));
     let y = r.iy;
     const hogst = (n) => (n === 1 ? T(['1 part or fewer', '1 del eller färre']) : T(['{0} parts or fewer', '{0} delar eller färre'], n));
     const rader = [[3, hogst(par)], [2, hogst(par + 2)], [1, T(['All marbles in the right cup', 'Alla kulor i rätt kopp'])]];
+    if (d.mastare) { g.drawImage(RT.stjarna('m'), r.ix + 11, y); skriv(par - 1 === 1 ? T(['Master: 1 part', 'Mästare: 1 del']) : T(['Master: {0} parts', 'Mästare: {0} delar'], par - 1), r.ix + 40, y + 2, { color: PAL.rod3 }); y += 16; }
     for (const [n, s] of rader) { stjarnRad(r.ix, y, n); skriv(s, r.ix + 40, y + 2, { color: vit }); y += 16; }
     stycke(T(['Every level can be solved without hints. Fixed parts (with a rivet) cannot be moved.', 'Alla banor går att lösa utan ledtrådar. Fasta delar (med en nit) går inte att flytta.']), r.ix, y + 4, r.iw, { color: vit2, align: 'c' });
   },
@@ -165,6 +168,8 @@ const RUTA = {
     y += 12;
     if (d.rekord) { skriv(T(['New best!', 'Nytt rekord!']), V.W / 2, y, { align: 'c', color: PAL.rod3 }); y += 12; }
     if (n < 3 && !d.dagens) { y += stycke(T(['Try with fewer parts for three stars.', 'Prova med färre delar för tre stjärnor.']), r.ix, y, r.iw, { color: vit2, align: 'c' }); }
+    else if (d.mastare === 'ny') { const s = T(['Master star!', 'Mästarstjärna!']), w = textW(s) + 14; g.drawImage(RT.stjarna('m'), Math.round(V.W / 2 - w / 2), y - 2); skriv(s, Math.round(V.W / 2 - w / 2) + 14, y, { color: PAL.rod3 }); y += 12; }
+    else if (d.mastare === 'kan') { y += stycke(T(['A master solution uses one part fewer. Can you find it?', 'En mästarlösning har en del färre. Hittar du den?']), r.ix, y, r.iw, { color: vit2, align: 'c' }); }
     g.drawImage(RT.bram('glad', Math.floor(t * 4) % 2), V.W / 2 - 14, r.y + r.h - 110);
     for (let i = 0; i < 20; i++) { const q = ((t * 0.6 + i * 0.37) % 1), x = Math.round(V.W / 2 + Math.sin(i * 2.3) * (30 + q * 80)), yy = Math.round(r.y + q * 120 - 10); rect(x, yy, 2, 2, ['#f6d050', '#e8604c', '#5a90dc', '#86c04a'][i % 4]); }
     const by = r.y + r.h - 64;
@@ -256,11 +261,15 @@ const RUTA = {
   // ===== kulsamlingen =====
   samling(d, t) {
     const lista = SKALORDNING;
-    const rh = 46, r = ram(236, 40 + Math.ceil(lista.length / 2) * rh, T(['Marble collection', 'Kulsamlingen']), { bandFarg: PAL.bjork1 });
-    const ty = stycke(T(['The colour shows which cup a marble belongs in. The pattern is yours to choose.', 'Färgen visar vilken kopp kulan ska till. Mönstret väljer du själv.']), r.ix + 12, r.iy - 2, r.iw - 24, { color: vit2, align: 'c' });
+    // 15 mönster: rutan rullar när den inte ryms (mästarmönstren kom till i rapporten s4)
+    const rh = 46, intro = T(['The colour shows which cup a marble belongs in. The pattern is yours to choose.', 'Färgen visar vilken kopp kulan ska till. Mönstret väljer du själv.']);
+    const ty0 = wrap(intro, 236 - 20 - 24).length * LINE, total = ty0 + 2 + Math.ceil(lista.length / 2) * rh;
+    const r = ram(236, Math.min(V.H - V.top - V.bot - 26, total + 24), T(['Marble collection', 'Kulsamlingen']), { bandFarg: PAL.bjork1 });
+    const R2 = rulla(r.ix - 2, r.iy - 2, r.iw + 4, r.h - 22, total);
+    const ty = stycke(intro, r.ix + 12, r.iy - 2 + R2.dy, r.iw - 24, { color: vit2, align: 'c' });
     const cw = Math.floor((r.iw - 4) / 2);
     lista.forEach((s, i) => {
-      const x = r.ix + (i % 2) * (cw + 4), y = r.iy + ty + 2 + Math.floor(i / 2) * rh, har = harSkal(s), vald = S.valtSkal === s;
+      const x = r.ix + (i % 2) * (cw + 4), y = r.iy + ty + 2 + Math.floor(i / 2) * rh + R2.dy, har = harSkal(s), vald = S.valtSkal === s;
       lapp(x, y, cw, rh - 4, vald ? PAL.gul0 : har ? PAL.pap1 : PAL.sten1);
       // kulorna 2×2 och låset till vänster, så att namnet får plats (Clear glass, Stjärnströdd gick förr in i låset)
       if (har) ['R', 'B', 'G', 'Y'].forEach((f, j) => g.drawImage(RT.kula(f, s), x + 4 + (j % 2) * 10, y + 3 + Math.floor(j / 2) * 9));
@@ -272,6 +281,7 @@ const RUTA = {
       else skriv(T(['Tap to use', 'Tryck för att välja']), x + 5, y + 22, { color: PAL.ink2 });
       zon('skal_' + s, x, y, cw, rh - 4, () => { if (har) { S.valtSkal = s; spara(); H.ljud?.('tap'); } else if (SKAL[s].hur[0] === 'Builder\'s Box') ovanpa('erbjudande', { k: 'lada' }); else if (s === 'guld') ovanpa('erbjudande', { k: 'guld' }); }, { ljud: null });
     });
+    rullaSlut(R2);
   },
 
   // ===== kompisar =====

@@ -3,8 +3,9 @@ import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
 import { T, tal } from './sprak.js';
 import { g, V, PAL, rect, anpassa, panel, skriv, textW, zonerKlara, pekskarm, pek, zonAv, nyZon } from './skarm.js';
 import * as RT from './ritning.js';
-import { S, nySpelare, spara, markeraDag, speldagar, svitKlar, idag, ladaErbjudande, ager, anvandLedtrad, harLedtrad, stjarnorFor, nastaBana, banaOppen, klar, antalKlara, vaningKlar, harSkal, gavaKlar, ANTAL_BANOR } from './lager.js';
-import { KOP, PER_VANING, TECKEN_TYP, NY_DEL, VANINGAR } from './data.js';
+import { S, nySpelare, spara, markeraDag, speldagar, svitKlar, idag, ladaErbjudande, ager, anvandLedtrad, harLedtrad, stjarnorFor, nastaBana, banaOppen, klar, antalKlara, vaningKlar, harSkal, gavaKlar, mastareTot, ANTAL_BANOR } from './lager.js';
+import { KOP, PER_VANING, TECKEN_TYP, NY_DEL, VANINGAR, SKAL, SKALORDNING } from './data.js';
+import { MASTARE } from './mastare.js';
 import { BANOR } from './banor.js';
 import { SP, startaBana, kor, stoppa, uppdatera, angra, rensa, ledtrad, vaxlaFart, vidHandelse, dagNr } from './spel.js';
 import { ritaSpel, spelPek, vidSpelvy, layout, L, cellXY, studsade, DR, plaskade, koppTraff, rensaEffekter, snappade } from './spelvy.js';
@@ -121,6 +122,13 @@ function vinst(res) {
     return;
   }
   const nr = SP.nr, forra = S.stjarnor[nr] || 0, forstaGang = !forra;
+  // mästarstjärnan: en del färre än målet, på banor där det går (rapporten s4)
+  const kanMastare = !!MASTARE[nr], nyMastare = kanMastare && res.delar < par && !S.mastare[nr];
+  if (nyMastare) {
+    S.mastare[nr] = 1; st8('mastare'); st8('mastare_' + mastareTot());
+    const skal = SKALORDNING.find((s) => SKAL[s].mastare === mastareTot());
+    if (skal && !S.skal[skal]) { S.skal[skal] = 1; setTimeout(() => visa('beloning', { titel: T(['New marble!', 'Ny kula!']), bild: RT.kula('Y', skal), text: T(['{0} master stars! A new marble pattern for your collection.', '{0} mästarstjärnor! Ett nytt kulmönster till samlingen.'], mastareTot()) }), 40); }
+  }
   const rekord = !forstaGang && (S.minst[nr] == null || res.delar < S.minst[nr]);
   S.stjarnor[nr] = Math.max(forra, n);
   S.minst[nr] = Math.min(S.minst[nr] ?? 99, res.delar);
@@ -143,7 +151,7 @@ function vinst(res) {
   }
   if (forstaGang && (nr >= 4 || n === 3)) happyMoment(n === 3 ? 'tre' : 'bana', speldagar());
   const nasta = nr + 1 < ANTAL_BANOR && banaOppen(nr + 1) ? nr + 1 : null;
-  visa('vinst', { res, stjarnor: n, par, nr, nasta, rekord });
+  visa('vinst', { res, stjarnor: n, par, nr, nasta, rekord, mastare: kanMastare ? (nyMastare ? 'ny' : S.mastare[nr] ? 'har' : 'kan') : null });
   // notisfrågan efter första framgången
   if (canAsk() && antalKlara() >= 1 && !S.sett.notisFragad) { S.sett.notisFragad = true; spara(); visa('notis'); }
 }
@@ -163,7 +171,7 @@ vidSpelvy((typ, d) => {
   if (oppen()) return;
   switch (typ) {
     case 'meny': visa('paus'); break;
-    case 'mal': visa('mal', { par: SP.bana.par }); break;
+    case 'mal': visa('mal', { par: SP.bana.par, mastare: !SP.dagens && !!MASTARE[SP.nr] }); break;
     case 'info': visa('delinfo', { typ: d.typ }); break;
     case 'angra': angra(); break;
     case 'rensa': rensa(); break;

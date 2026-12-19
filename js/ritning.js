@@ -84,6 +84,9 @@ export function kula(f, skal = 'glas', v = 0) {
     if (skal === 'regnbage') { const rb = [H('#e8604c'), H('#f6d050'), H('#86c04a'), H('#5a90dc'), H('#a874d0')]; for (let x = 2; x <= 6; x++) q(x, 5, rb[x - 2]); }
     if (skal === 'kvarn') { q(5, 5, H('#b0a898')); q(3, 4, H('#8a8278')); q(6, 3, H('#b0a898')); }
     if (skal === 'glas') { q(5, 6, rp[0]); q(6, 5, rp[0]); }
+    if (skal === 'koppar') { for (const [x, y] of [[4, 2], [6, 4], [4, 6], [2, 4]]) q(x, y, H('#e08850')); q(5, 3, H('#b86034')); q(3, 5, H('#b86034')); }
+    if (skal === 'jade') { q(2, 4, rp[0]); q(3, 5, rp[0]); q(4, 5, rp[0]); q(5, 4, rp[3]); q(6, 3, rp[3]); q(5, 6, rp[0]); }
+    if (skal === 'solsten') { q(4, 4, H('#fff0a0')); q(4, 3, vit); q(3, 4, vit); q(5, 4, vit); q(4, 5, vit); q(6, 6, H('#f6d050')); }
     // glansen: alltid en ljus prick uppe till vänster
     P.px(2, 2, vit); P.px(3, 2, rp[0]); P.px(2, 3, rp[0]);
     P.kontur();
@@ -220,9 +223,10 @@ export function kopp(f) {
   });
 }
 // stjärnor (10×10)
+// full: true = gul, false = tom, 'm' = mästarstjärnan (koppar och guld, rapporten s4)
 export function stjarna(full) {
   return gor(`stj${full}`, 11, 11, (P) => {
-    const rp = full ? R.gul : [H('#e0d4c0'), H('#c8b8a0'), H('#a89880'), H('#887868')];
+    const rp = full === 'm' ? [H('#ffd890'), H('#f0a040'), H('#c86a28'), H('#8c3c18')] : full ? R.gul : [H('#e0d4c0'), H('#c8b8a0'), H('#a89880'), H('#887868')];
     const form = ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.', '.#.....#.'];
     form.forEach((rad, y) => [...rad].forEach((c, x) => { if (c === '#') P.px(x + 1, y + 1, y < 3 ? rp[0] : y < 6 ? rp[1] : rp[2]); }));
   });
