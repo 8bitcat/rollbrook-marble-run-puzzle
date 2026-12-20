@@ -1,6 +1,7 @@
 # HANDOVER – Rollbrook: Marble Run Puzzle (2026-12-20)
 
 ## Läget nu
+- **Kollat igen 20 dec (tornets stängning):** `asc-app.mjs koll` ger fortfarande 1.0 WAITING_FOR_REVIEW, bygge 2 VALID. Inget nytt arbete startat.
 - **1.0 (bygge 2)** står som WAITING_FOR_REVIEW (AFTER_APPROVAL). Den skickades in 19 dec 17:14, reviewSubmission 3365c5ea-dc4e-4e45-ad2d-53679c6ded96, och köpen ligger i samma inskick. **Dra inte tillbaka den.**
 - **1.0.1 (bygge 3)** är byggt hemma. Det är VALID och IN_BETA_TESTING, och Carl står som INSTALLED (båda ✓). Bygget har Game Center-rätten (com.apple.developer.game-center) och både Game Center- och Dela-pluginen.
 - **Rapportens förslag:** alla 34 som Carl valde är byggda och committade, och framstegen står på 30/34. Kvar att bocka av:
