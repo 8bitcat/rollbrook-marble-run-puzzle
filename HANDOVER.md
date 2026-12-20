@@ -1,5 +1,7 @@
 # HANDOVER – Rollbrook: Marble Run Puzzle (2026-12-20)
 
+Avslutande överlämning när tornet stängde fönstret 20 dec. Inga vakter, loopar, bakgrundsskal eller köjobb körs i sessionen. Nästa steg när jag väcks: se «Nästa steg när jag väcks» nedan.
+
 ## Läget nu
 - **Kollat igen 20 dec (tornets stängning):** `asc-app.mjs koll` ger fortfarande 1.0 WAITING_FOR_REVIEW, bygge 2 VALID. Inget nytt arbete startat. Rapportdelarna s3, s7, p4 och p6 är markerade `--vantar` i framsteg (30/34).
 - **Opushat:** handover-commitarna från 20 dec (5ba02f6 och den här) ligger bara lokalt. Pushen nekades (403), eftersom gh står på carlpalsson och repot är 8bitcat. Kör `/byt-konto` till 8bitcat och sedan `git push`. Byt inte konto mitt i en annan sessions arbete.
