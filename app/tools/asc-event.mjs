@@ -5,7 +5,9 @@
 //   node app/tools/asc-event.mjs lage                  händelserna och deras läge
 //   node app/tools/asc-event.mjs skapa [id]            skapa/uppdatera händelsen, texterna och tiderna
 //   node app/tools/asc-event.mjs bilder <id>           kortet (1920×1080) och sidan (1080×1920) per språk ur app/store/event/<id>/
-//   node app/tools/asc-event.mjs skicka <id>           skicka händelsen till App Review (Carl valde p6 i rapporten; appstore.md: inskick utan att fråga)
+//   node app/tools/asc-event.mjs skicka <id> [--forbered]  skicka händelsen till App Review (Carl valde p6 i rapporten;
+//                                                      appstore.md: inskick utan att fråga). --forbered lägger den bara i
+//                                                      det öppna utkastet från asc-app.mjs skicka --forbered.
 // Bilderna görs med tools/event-bilder.mjs. Apple: inga emojier i texterna.
 import fs from 'fs';
 import path from 'path';
@@ -141,6 +143,8 @@ if (cmd === 'skicka') {
     const utkast = (await get(`/v1/reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=5`)).data?.[0];
     const sub = utkast ? { data: utkast } : await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
     await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.data.id } }, appEvent: { data: { type: 'appEvents', id: ev.id } } } } });
+    // --forbered: lägg bara händelsen i utkastet (samma inskick som appversionen, som asc-app.mjs skicka sedan skickar)
+    if (process.argv.includes('--forbered')) return `lagd i utkastet ${sub.data.id} (inte skickat)`;
     await call('PATCH', `/v1/reviewSubmissions/${sub.data.id}`, { data: { type: 'reviewSubmissions', id: sub.data.id, attributes: { submitted: true } } });
     return `inskickad (${sub.data.id})`;
   });
