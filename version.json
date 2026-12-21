@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
-  "title": "Tre nya våningar, Verkstaden och dela banor",
-  "zip": "app-paket/rollbrook-1.0.1.zip",
-  "sha256": "39877b40f33727180de21acc6a53d7da7245fca5307edf11d73af4c4dea68de2"
+  "version": "1.0.2",
+  "title": "Länken från App Store-händelsen öppnar dagens bana",
+  "zip": "app-paket/rollbrook-1.0.2.zip",
+  "sha256": "e91f66c6b502e7d93d8b21f49b2fce9dd3cf922efd3bf169dd7739b68baa3028"
 }
