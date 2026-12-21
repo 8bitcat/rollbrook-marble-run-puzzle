@@ -1,6 +1,6 @@
 // Händelser i App Store (In-App Events) för Rollbrook: Marble Run Puzzle via API (rapporten p6, 21 dec 2026). Händelsen
 // syns på produktsidan och i sökresultaten. Kopierad från mobilfabriken/app/tools/asc-event.mjs med Rollbrooks app-id.
-// Appen har inget URL-schema, så händelsen saknar djuplänk: den öppnar appen, där dagens bana ligger på startskärmen.
+// Länken rollbrook://dagens öppnar dagens bana (js/main.js, självuppdatering 1.0.2; schemat finns i bygge 2 och 3).
 // Nyckeln (94H7H2CY53, App Manager) läses bara för att signera anropen – skrivs aldrig ut.
 //   node app/tools/asc-event.mjs lage                  händelserna och deras läge
 //   node app/tools/asc-event.mjs skapa [id]            skapa/uppdatera händelsen, texterna och tiderna
@@ -44,7 +44,7 @@ export const EVENTS = {
   // Vårfloden i kvarnen (rapporten p6): dagens bana (samma för alla, färst delar toppar veckans lista) och Bubbliga kulan,
   // som bara finns på dagens bana (js/data.js skal.bubbla). Veckan efter att 1.0 släpptes (21 dec), i tre veckor.
   varfloden: {
-    ref: 'Spring Flood 2026', badge: 'CHALLENGE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    ref: 'Spring Flood 2026', lank: 'rollbrook://dagens', badge: 'CHALLENGE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
     publish: '2026-12-22T08:00:00Z', start: '2026-12-28T08:00:00Z', slut: '2027-01-18T08:00:00Z',
     text: {
       'en-US': ['Spring Flood at the Mill', 'Win the Bubbly marble in the daily level', 'A new level every day, the same for everyone. Use the fewest parts, top the weekly list and win the Bubbly marble.'],
