@@ -393,7 +393,17 @@ pekskarm({
 // ---------- appen i bakgrunden ----------
 document.addEventListener('visibilitychange', () => { ljud.tyst(document.hidden); if (document.hidden) spara(true); });
 startShop((k) => { if (k) kopt(k); });
-startNotify((djup) => { if (oppen()) return; if (djup === 'vanner') visa('vanner'); else if (djup === 'dagens') visa('dagens'); });
+const oppnaDjup = (djup) => { if (oppen()) return; if (djup === 'vanner') visa('vanner'); else if (djup === 'dagens') visa('dagens'); };
+startNotify(oppnaDjup);
+// Djuplänkar (rapporten p6, App Store-händelsen «Vårfloden i kvarnen»): rollbrook://dagens öppnar dagens bana och
+// rollbrook://vanner vännerna. Schemat finns i bygget (ios-linux/mall/Info.plist) och @capacitor/app ger länken.
+{
+  const App = (() => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.App || null : null; } catch { return null; } })();
+  const djupUr = (url) => { const m = /^rollbrook:\/\/([a-z]+)/i.exec(url || ''); return m ? m[1].toLowerCase() : null; };
+  const lank = (url) => { const d = djupUr(url); if (d) { st8('djuplank_' + d); oppnaDjup(d); } };
+  if (App?.addListener) App.addListener('appUrlOpen', (e) => lank(e?.url));
+  App?.getLaunchUrl?.().then((r) => lank(r?.url)).catch(() => {});
+}
 const visaInfo = () => appinfo().then((i) => { G.info = `Rollbrook ${i.spel}` + (i.app ? ` · app ${i.app}` : '') + (i.vantar ? ` · ${T(['update ready', 'uppdatering klar'])}` : ''); }).catch(() => {});
 vidAppinfo(visaInfo); visaInfo();
 if (nySpelare) st8('ny_spelare');
