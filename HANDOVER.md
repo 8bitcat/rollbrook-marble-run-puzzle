@@ -1,6 +1,9 @@
 # HANDOVER – Rollbrook: Marble Run Puzzle (2026-12-22)
 
 ## Läget nu
+- **1.0.3 (bygge 4) väntar på granskning** sedan 22 dec 19:04: inskick 632e388f-0719-4e46-ae45-8763fc824b92, AFTER_APPROVAL, Kina av. Med: ny appikon, startbild, App Store-bilder på 15 språk och fyra nya Game Center-märken (version 2). Spelkoden i bygget är 1.0.4.
+  - Medan den väntar: ingen självuppdatering. Nya ändringar byggs till TestFlight som bygge 5.
+- **Självuppdatering 1.0.4 ute 22 dec:** större tryckytor.
 - **1.0.1 (bygge 3) är ute:** READY_FOR_SALE sedan 22 dec. Med i versionen:
   - Dela reprisen (s3).
   - Game Center: två topplistor och fyra prestationer (s7).
@@ -25,11 +28,10 @@
 - En rad i BESLUT.md.
 
 ## Väntar
-- **Nästa appversion:** App Store-bilderna, appikonen och Game Center-bilderna visar den gamla grafiken. Ta nya med `tools/storebilder.mjs`, `tools/ikon.mjs` och `tools/gc-bilder.mjs`.
 - **AI-ljudet** (job-000311, klart i GPU-kön, inget körs):
   - 4 låtar och 24 ljud finns i `D:\GamesProjects\ai-ljud\ut-rb\spel\{music,sfx}`.
   - Det väntar på Carls ja på ljudsidan. Sidan får inte delas.
-- Ingen ny version ligger hos Apple, och ingen ny version väntar på inskick.
+- Apples svar på 1.0.3.
 
 ## Nästa steg när jag väcks
 - **Carl har sagt ja till AI-ljudet:**
