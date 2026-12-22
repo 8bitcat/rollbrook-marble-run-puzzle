@@ -1,6 +1,6 @@
 {
-  "version": "1.0.2",
-  "title": "Länken från App Store-händelsen öppnar dagens bana",
-  "zip": "app-paket/rollbrook-1.0.2.zip",
-  "sha256": "e91f66c6b502e7d93d8b21f49b2fce9dd3cf922efd3bf169dd7739b68baa3028"
+  "version": "1.0.3",
+  "title": "Hela spelet omritat",
+  "zip": "app-paket/rollbrook-1.0.3.zip",
+  "sha256": "7ae46dc9340603018dfedf685b3aa8315bebe562e096f586e37787e37a151ae6"
 }
