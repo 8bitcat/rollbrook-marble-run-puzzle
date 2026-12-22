@@ -19,3 +19,4 @@ __pycache__/
 app/store/skarmbilder/
 shots/
 tools/bygg-kor.txt
+tools/out/
