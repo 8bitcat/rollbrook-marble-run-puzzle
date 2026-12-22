@@ -1,4 +1,15 @@
-# HANDOVER – Rollbrook: Marble Run Puzzle (2026-12-21)
+# HANDOVER – Rollbrook: Marble Run Puzzle (2026-12-22)
+
+## Läget nu (22 dec)
+- **1.0.1 (bygge 3) är ute:** READY_FOR_SALE, med Dela reprisen, Game Center (två topplistor, fyra prestationer), texterna på 15 språk och rubrikbilderna.
+- **Händelsen Vårfloden i kvarnen** (6850120124) är APPROVED. Den syns från 22 dec och pågår 28 dec–18 jan.
+- **Rapportens förslag:** 34/34 klara (framsteg).
+- TestFlight: bygge 3 IN_BETA_TESTING, Carl INSTALLED.
+- Ingen ny version väntar på inskick. Nästa steg är AI-ljudet (se Väntar nedan) som självuppdatering när Carl sagt ja.
+- Inget arbete pågår. Inga vakter, loopar eller bakgrundsjobb körs.
+
+---
+Äldre läge (21 dec):
 
 ## Läget nu
 - **1.0 (bygge 2) är ute:** READY_FOR_SALE sedan 21 dec.
