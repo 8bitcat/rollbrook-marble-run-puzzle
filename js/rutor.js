@@ -45,7 +45,7 @@ function ram(w, h, titel, o = {}) {
   zon('ram', x, y, w, h, null, { ljud: null, nyp: 0 });
   panel(x, y, w, h, o.typ || 'rit');
   if (titel) band(V.W / 2, y - 7, titel, o.bandFarg);
-  if (o.stang !== false) { knapp('stang', x + w - 22, y + 6, 16, 15, '', () => stang(), { farg: 'rod', ljud: 'close', nyp: 8 }); kryss(x + w - 14, y + 12); stangYta = [x + w - 22, y + 6]; }
+  if (o.stang !== false) { stangYta = [x + w - 22, y + 6]; }
   return { x, y, w, h, ix: x + 10, iy: y + 16, iw: w - 20 };
 }
 function kryss(cx, cy) { g.drawImage(RT.krysset(), cx - 4, cy - 4); }
@@ -91,6 +91,8 @@ export function ritaRuta(t) {
     // så att klippZoner eller guiden aldrig krymper den
     const s = Math.max(22, Math.ceil((44 * (window.devicePixelRatio || 1)) / V.S));
     const cx = stangYta[0] + 8, cy = stangYta[1] + 7;
+    // ritas sist, så att en lista eller en knapp aldrig täcker krysset
+    knapp('stang', stangYta[0], stangYta[1], 16, 15, '', () => stang(), { farg: 'rod', ljud: 'close', nyp: 8 }); kryss(cx, cy - 1);
     zon('stang', cx - (s >> 1), cy - (s >> 1), s, s, () => stang(), { ljud: 'close', nyp: 0 });
   }
 }
@@ -142,7 +144,7 @@ const RUTA = {
     const def = DELAR[d.typ] || {};
     const r = ram(220, 128, T(def.namn || ['', '']));
     lapp(r.ix, r.iy, 34, 30); g.drawImage(RT.delIkon(d.typ), r.ix + 8, r.iy + 6);
-    stycke(T(def.text || ['', '']), r.ix + 42, r.iy, r.iw - 42, { color: vit });
+    stycke(T(def.text || ['', '']), r.ix + 42, r.iy, r.iw - 56, { color: vit });
     stycke(T(['Drag it from the box onto the board.', 'Dra den från lådan upp på tavlan.']), r.ix, r.y + r.h - 34, r.iw, { color: vit2, align: 'c' });
   },
   mal(d) {
@@ -321,7 +323,7 @@ const RUTA = {
     knapp('fler_v', r.ix, r.y + r.h - 34, r.iw, 22, T(['More games from 8bitcat', 'Fler spel från 8bitcat']), () => ovanpa('fler'), { farg: 'bla', ikon: RT.ikon('fler') });
   },
   kod(d) {
-    const r = ram(200, 240, d.bana ? T(['Track code', 'Bankod']) : T(['Friend code', 'Kompiskod']));
+    const r = ram(200, 240, d.bana ? T(['Track code', 'Bankod']) : T(['Friend code', 'Kompiskod'])); r.iy += 9;   // under stängkrysset
     const s = d.s || '';
     lapp(r.ix, r.iy, r.iw, 22);
     skriv((s + '······'.slice(s.length)).replace(/(.{3})(.{3})/, '$1 $2'), V.W / 2, r.iy + 4, { align: 'c', color: ink, scale: 2 });
@@ -341,7 +343,7 @@ const RUTA = {
     const r = ram(226, 236, T(['Daily level', 'Dagens bana']));
     const gjord = S.dagens.datum === idag() && S.dagens.gjord;
     let y = r.iy;
-    y += stycke(T(['The same level for everyone today. Solve it with as few parts as you can. Fewest parts tops the weekly list.', 'Samma bana för alla i dag. Lös den med så få delar du kan. Minst delar hamnar överst i veckans topplista.']), r.ix, y, r.iw, { color: vit }) + 6;
+    y += stycke(T(['The same level for everyone today. Solve it with as few parts as you can. Fewest parts tops the weekly list.', 'Samma bana för alla i dag. Lös den med så få delar du kan. Minst delar hamnar överst i veckans topplista.']), r.ix, y, r.iw - 14, { color: vit }) + 6;
     if (!harSkal('bubbla')) { g.drawImage(RT.kula('R', 'bubbla'), r.ix, y); y += stycke(T(['First solve: the rare Bubbly marble.', 'Första lösningen: den sällsynta Bubbliga kulan.']), r.ix + 14, y, r.iw - 14, { color: PAL.rod3 }) + 4; }
     // månadens kula och dagar i rad (rapporten s6)
     const mk = manadSkal(), mn = manadNamn(+mk.slice(3));
@@ -380,7 +382,7 @@ const RUTA = {
 
   // ===== inställningar =====
   install() {
-    const r = ram(230, Math.min(V.H - V.top - V.bot - 20, 324), T(['Settings', 'Inställningar']));
+    const r = ram(230, Math.min(V.H - V.top - V.bot - 20, 324), T(['Settings', 'Inställningar'])); r.iy += 9;   // under stängkrysset
     let y = r.iy;
     const bw = Math.floor(r.iw / 2) - 2;
     const rader = [
@@ -399,15 +401,15 @@ const RUTA = {
     skriv(H.versionsrad?.() || '', V.W / 2, r.y + r.h - 18, { align: 'c', color: vit2 });
   },
   sprak() {
-    const r = ram(230, 50 + Math.ceil(SPRAKLISTA.length / 2) * 22, T(['Language', 'Språk']));
+    const r = ram(230, 50 + Math.ceil(SPRAKLISTA.length / 2) * 22, T(['Language', 'Språk'])); r.iy += 9;   // under stängkrysset
     const bw = Math.floor(r.iw / 2) - 2;
     SPRAKLISTA.forEach(([k, n], i) => knapp('sp_' + k, r.ix + (i % 2) * (bw + 4), r.iy + Math.floor(i / 2) * 22, bw, 20, n, () => bytSprak(k), { farg: k === SPRAK ? 'gul' : 'tra' }));
   },
   fler() {
-    const r = ram(236, Math.min(V.H - V.top - V.bot - 26, 340), T(['More games', 'Fler spel']));
+    const r = ram(236, Math.min(V.H - V.top - V.bot - 26, 340), T(['More games', 'Fler spel'])); r.iy += 9;   // under stängkrysset
     const lista = H.flerLista?.() || [];
     if (!lista.length) { skriv(T(['Loading…', 'Hämtar …']), V.W / 2, r.iy + 10, { align: 'c', color: vit2 }); return; }
-    const per = Math.floor((r.h - 30) / 26);
+    const per = Math.floor((r.h - 38) / 26);
     lista.slice(0, per).forEach((a, i) => {
       const y = r.iy + i * 26;
       lapp(r.ix - 2, y, r.iw + 4, 24);

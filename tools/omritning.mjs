@@ -3,8 +3,8 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { startServer } from './serve.mjs';
-const [vad = 'efter', lang = 'sv', W = 390, H = 844, DPR = 3, filter = ''] = process.argv.slice(2);
-const UT = 'tools/out/omritning'; fs.mkdirSync(UT, { recursive: true });
+const [vad = 'efter', lang = 'sv', W = 390, H = 844, DPR = 3, filter = '', UT = 'tools/out/omritning'] = process.argv.slice(2);
+fs.mkdirSync(UT, { recursive: true });
 const PORT = 9100 + Math.floor(Math.random() * 700), srv = await startServer(PORT);
 const br = await chromium.launch({ args: ['--use-angle=d3d11'] });
 const fel = new Set();

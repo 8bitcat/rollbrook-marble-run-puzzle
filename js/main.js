@@ -434,7 +434,7 @@ function bildruta(nu) {
     ritaSpel(t);
     if (G.repris && SP.V) REPRIS.fanga(SP.V.steg);
     // guidens dra-steg: från rännan i lådan till lösningens första ruta
-    guideMal.y = L.ly + 34; guideMal.golv = L.ky - 2; guideMal.tak = L.by + BH - 30;   // mellan lådan och knapparna, annars ovanför kopparna (nedersta raden på tavlan)
+    guideMal.y = L.ly + 33; guideMal.golv = L.ky; guideMal.tak = L.by + BH - 30;   // mellan lådan och knapparna, annars ovanför kopparna (nedersta raden på tavlan)
     if (guideSteg() === 'dra') {
       const slot = nyZon('lada_ramp'), l = SP.bana.losning?.[0];
       guideMal.fran = slot || null;

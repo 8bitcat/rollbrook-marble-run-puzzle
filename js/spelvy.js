@@ -12,8 +12,8 @@ import { T, tal } from './sprak.js';
 export const L = { bx: 0, by: 0, ly: 0, ky: 0, slot: 30, per: 6, rader: 1 };
 export function layout() {
   L.bx = Math.floor((V.W - BW) / 2);
-  L.by = V.top + 28;
-  L.ly = L.by + BH + 9;                // lådan
+  L.by = V.top + 26;
+  L.ly = L.by + BH + 8;                // lådan
   L.ky = V.H - V.bot - 30;             // knapparna
   const n = ladTyper().length;
   L.per = Math.max(1, Math.min(n, Math.floor((V.W - 10) / (L.slot + 2))));
@@ -162,7 +162,8 @@ function ritaBakgrund(t) {
   const mitt = V.W / 2, kor = SP.laget === 'kor', klar = SP.laget === 'klar' && SP.res?.klar;
   const nyss = [...koppTid.values()].some((k) => k.ratt && performance.now() - k.t0 < 900);
   const br = klar || nyss ? RT.bram('glad', Math.floor(t * 6) % 2) : kor ? RT.bram('peka', 0) : RT.bram('sta', Math.floor(t * 1.5) % 7 === 6 ? 3 : 0);
-  sak(RT.verktyg(), Math.round(mitt + 14)); if (V.W >= 216) sak(RT.rulle(), Math.round(mitt + 60));
+  const trangt = plats < 30;
+  sak(RT.verktyg(), Math.round(mitt + 14)); if (V.W >= 216 || trangt) sak(RT.rulle(), Math.round(mitt + (trangt ? -62 : 60)));
   if (plats >= 30) { sak(RT.burk(), Math.round(mitt - 92)); sak(br, Math.round(mitt - 48)); }
 }
 
@@ -197,6 +198,7 @@ export function ritaSpel(t) {
   // spåren från förra körningen (prickar i kulans färg)
   // också i missrutan, som hänvisar till prickarna (förr syntes de först efter «Justera banan»)
   const missad = SP.laget === 'klar' && SP.res && !SP.res.klar;
+  g.save(); g.beginPath(); g.rect(bx, by, BW, BH - 8); g.clip();
   if (bygg || missad) for (const s of SP.spar) {
     if (!s) continue;
     const f = { R: PAL.rod1, B: PAL.bla1, G: PAL.gras1, Y: PAL.gul1 }[s.f];
@@ -204,6 +206,8 @@ export function ritaSpel(t) {
     for (let i = 0; i < s.p.length; i += 4) rect(bx + s.p[i] - 1, by + s.p[i + 1] - 1, 2, 2, f);
     g.globalAlpha = 1;
   }
+
+  g.restore();
 
   // fasta saker
   for (const d of fast) {
