@@ -2,11 +2,11 @@
 // En bildpunkt i spelet är alltid S×S skärmpixlar, aldrig utjämnad (Drömgården-stilen). Duken är stående och
 // 200–260 bildpunkter bred; på iPad blir den bredare men pixlarna är lika stora.
 import { text, textW, wrap, LINE } from './font.js';
+import { nyprick } from './ritning.js';
 
 // ===== färgerna =====
-// Ramperna går från ljust till mörkt. Accenterna: natt #23324a, salvia #7a9a6c, grädde #f4ecd8, tegel #d9583b och
-// ritningsblått #3f8ccf (bara i ikonen och kulorna). Menyerna är varmt ritpapper med blyertsrutnät i en träram,
-// uppnålade på en björkvägg (Drömgården-stilen: pergament, brun kant, ljus överkant, mörk underkant).
+// Ramperna går från ljust till mörkt. Menyerna är pergament i träram med mässingshörn (Drömgården-stilen:
+// brun kant, ljus överkant, mörk underkant).
 const ramp = (namn, ...toner) => Object.fromEntries(toner.map((t, i) => [namn + i, t]));
 export const PAL = {
   kontur: '#2a1c1e', ink: '#3a2622', ink2: '#5a3e30', skugga: 'rgba(30,26,20,0.30)',
@@ -88,45 +88,52 @@ export function skugga(cx, cy, rx, ry = Math.max(1, Math.round(rx * 0.45))) {
 const alfa = (a, rita) => { const f = g.globalAlpha; g.globalAlpha = a; rita(); g.globalAlpha = f; };
 // en ram: kontur ytterst, fyllning innanför
 function ram(x, y, w, h, kant, fyll) { rect(x, y, w, h, kant); rect(x + 1, y + 1, w - 2, h - 2, fyll); }
-// en röd knappnål
-function nal(x, y) { rect(x, y, 3, 3, PAL.rod3); rect(x, y, 2, 2, PAL.rod1); px(x, y, PAL.rod0); }
+// en rundad platta: konturen är en bildpunkt kortare i varje hörn
+function rund(x, y, w, h, kant, fyll) { rect(x + 1, y, w - 2, h, kant); rect(x, y + 1, w, h - 2, kant); rect(x + 1, y + 1, w - 2, h - 2, fyll); }
+// ett mässingshörn på 6×6 bildpunkter (sx, sy = −1/1 åt vilket håll hörnet pekar)
+function horn(x, y, sx, sy) {
+  for (let j = 0; j < 6; j++) for (let i = 0; i < 6; i++) {
+    if (i > 2 && j > 2) continue;
+    px(sx > 0 ? x + i : x - i, sy > 0 ? y + j : y - j, i === 0 || j === 0 ? (sx > 0 || sy > 0 ? PAL.gul0 : PAL.gul2) : i === 5 || j === 5 || (i === 2 && j > 1) || (j === 2 && i > 1) ? PAL.gul3 : PAL.gul1);
+  }
+}
 
 // ===== ark =====
-// 'rit' = ritpapper i träram med blyertsrutnät och nålar · 'pap' = gräddvitt pappersark · 'mork' = halvgenomskinlig natt
+// 'rit' = pergament i träram med mässingshörn · 'pap' = litet pergamentark med läpp · 'mork' = halvgenomskinlig natt
 export function panel(x, y, w, h, typ = 'rit') {
   [x, y, w, h] = [x, y, w, h].map(Math.round);
   if (typ === 'mork') {
-    alfa(0.84, () => rect(x, y, w, h, PAL.natt));
-    rect(x, y, w, 1, PAL.natt3); rect(x, y + h - 1, w, 1, PAL.kontur);
+    alfa(0.88, () => rund(x, y, w, h, PAL.kontur, PAL.tra4));
+    rect(x + 1, y + 1, w - 2, 1, PAL.tra2); rect(x + 1, y + h - 2, w - 2, 1, PAL.kontur);
     return;
   }
-  alfa(0.3, () => rect(x + 2, y + 3, w, h, '#1e1a14'));
   if (typ === 'rit') {
-    // ritpapper: pergament i träram, blyertsrutnät och en tunn ramlinje fyra bildpunkter in
-    ram(x, y, w, h, PAL.tra4, PAL.pap1);
-    rect(x + 1, y + 1, w - 2, 1, PAL.tra2); rect(x + 1, y + 1, 1, h - 2, PAL.tra2);
-    rect(x + 1, y + h - 2, w - 2, 1, PAL.tra3); rect(x + w - 2, y + 1, 1, h - 2, PAL.tra3);
-    for (let gx = x + 10; gx < x + w - 3; gx += 8) rect(gx, y + 3, 1, h - 6, PAL.ritlinje);
-    for (let gy = y + 10; gy < y + h - 3; gy += 8) rect(x + 3, gy, w - 6, 1, PAL.ritlinje);
-    rect(x + 2, y + 2, w - 4, 1, PAL.vit); rect(x + 2, y + h - 4, w - 4, 2, PAL.pap2);
-    const [ix, iy, iw, ih] = [x + 4, y + 5, w - 8, h - 10];
-    rect(ix, iy, iw, 1, PAL.ritram); rect(ix, iy + ih - 1, iw, 1, PAL.ritram); rect(ix, iy, 1, ih, PAL.ritram); rect(ix + iw - 1, iy, 1, ih, PAL.ritram);
-  } else {
-    ram(x, y, w, h, PAL.pap3, PAL.pap1);
-    rect(x + 1, y + 1, w - 2, 1, PAL.vit); rect(x + 1, y + h - 3, w - 2, 2, PAL.pap2);
+    alfa(0.3, () => rect(x + 2, y + 3, w, h, '#1e1a14'));
+    rund(x, y, w, h, PAL.kontur, PAL.tra2);
+    rect(x + 1, y + 1, w - 2, 1, PAL.tra0); rect(x + 1, y + 1, 1, h - 2, PAL.tra1); rect(x + 1, y + h - 2, w - 2, 1, PAL.tra4); rect(x + w - 2, y + 2, 1, h - 3, PAL.tra3);
+    rect(x + 3, y + 3, w - 6, h - 6, PAL.tra4); rect(x + 4, y + 4, w - 8, h - 8, PAL.pap0);
+    rect(x + 4, y + 4, w - 8, 1, PAL.pap2); rect(x + 4, y + 4, 1, h - 8, PAL.pap1); rect(x + 4, y + h - 6, w - 8, 2, PAL.pap2);
+    // tunn ramlinje med små hörnprydnader
+    const [ix, iy, iw, ih] = [x + 6, y + 7, w - 12, h - 15], c = PAL.ritram;
+    rect(ix + 4, iy, iw - 8, 1, c); rect(ix + 4, iy + ih - 1, iw - 8, 1, c); rect(ix, iy + 4, 1, ih - 8, c); rect(ix + iw - 1, iy + 4, 1, ih - 8, c);
+    for (const [a, b] of [[ix, iy], [ix + iw - 2, iy], [ix, iy + ih - 2], [ix + iw - 2, iy + ih - 2]]) rect(a, b, 2, 2, PAL.pap3);
+    horn(x, y, 1, 1); horn(x + w - 1, y, -1, 1); horn(x, y + h - 1, 1, -1); horn(x + w - 1, y + h - 1, -1, -1);
+    return;
   }
-  nal(x + 2, y + 2); nal(x + w - 5, y + 2);
+  alfa(0.26, () => rect(x + 1, y + h, w - 1, 2, '#1e1a14'));
+  rund(x, y, w, h, PAL.tra4, PAL.pap0);
+  rect(x + 1, y + 1, w - 2, 1, PAL.vit); rect(x + 1, y + h - 3, w - 2, 2, PAL.pap2); rect(x + 1, y + h - 2, w - 2, 1, PAL.pap3);
+  if (h >= 26) for (const [a, b] of [[x + 3, y + 3], [x + w - 5, y + 3], [x + 3, y + h - 7], [x + w - 5, y + h - 7]]) rect(a, b, 2, 2, PAL.pap3);
 }
-// rubrikskylten: en björkbräda med två tejpbitar, centrerad kring cx
+// rubrikskylten: en träskylt med vikta bandändar och två mässingsspikar, centrerad kring cx
 export function band(cx, y, s, f = PAL.bjork1) {
-  const w = textW(s) + 18, x = Math.round(cx - w / 2);
-  rect(x + 1, y, w - 2, 15, PAL.kontur); rect(x, y + 1, w, 13, PAL.kontur);
-  rect(x + 1, y + 1, w - 2, 13, f);
-  rect(x + 2, y + 1, w - 4, 1, PAL.bjork0); rect(x + 1, y + 12, w - 2, 2, PAL.bjork3);
-  const adra = Math.min(10, w - 8);
-  rect(x + 4, y + 5, adra, 1, PAL.bjork2); rect(x + w - 16, y + 9, adra, 1, PAL.bjork2);
-  alfa(0.75, () => { rect(x - 3, y - 2, 7, 5, PAL.vit1); rect(x + w - 4, y - 2, 7, 5, PAL.vit1); });
-  text(g, s, cx, y + 3, { align: 'c', color: PAL.ink, shadow: PAL.bjork0 });
+  const w = textW(s) + 22, x = Math.round(cx - w / 2);
+  const [ljus, lapp, mork] = f === PAL.rod0 ? ['#ffc0ac', PAL.rod1, PAL.rod3] : f === PAL.gul0 ? [PAL.vit, PAL.gul2, PAL.gul3] : [PAL.bjork0, PAL.bjork3, PAL.bjork4];
+  for (const sx of [-1, 1]) { const a = sx < 0 ? x - 6 : x + w - 3; rect(a, y + 4, 9, 12, PAL.kontur); rect(a + 1, y + 5, 7, 10, mork); rect(sx < 0 ? a : a + 7, y + 8, 2, 4, PAL.kontur); }
+  rund(x, y, w, 15, PAL.kontur, f);
+  rect(x + 2, y + 1, w - 4, 1, ljus); rect(x + 1, y + 12, w - 2, 2, lapp);
+  for (const a of [x + 4, x + w - 6]) { rect(a, y + 6, 2, 2, PAL.gul3); px(a, y + 6, PAL.gul0); }
+  text(g, s, cx, y + 3, { align: 'c', color: PAL.ink, shadow: ljus });
 }
 
 // ===== knappar =====
@@ -134,7 +141,7 @@ export function band(cx, y, s, f = PAL.bjork1) {
 const KNAPPFARG = {
   gul: [PAL.gul0, PAL.gul1, PAL.gul3, PAL.ink], gron: [PAL.gras0, PAL.gras2, PAL.gras4, PAL.vit],
   rod: [PAL.rod0, PAL.rod2, PAL.rod3, PAL.vit], bla: [PAL.rit0, PAL.rit2, PAL.rit4, PAL.vit],
-  tra: [PAL.bjork0, PAL.bjork2, PAL.bjork4, PAL.ink], gra: [PAL.sten1, PAL.sten2, PAL.sten4, PAL.vit2],
+  tra: [PAL.bjork0, PAL.bjork2, PAL.bjork4, PAL.ink], gra: ['#d0c4b0', '#b4a690', '#7c6e60', PAL.ink2],
   lila: [PAL.lila0, PAL.lila2, PAL.lila3, PAL.vit],
 };
 const LAPP = 2;
@@ -147,11 +154,14 @@ export function platta(x, y, w, h, farg = 'gul', nere = false) {
   rect(x0 + 1, y0 + 1, w - 2, ih + djup - 2, lapp);
   rect(x0 + 1, y0 + 1, w - 2, ih - 2, yta);
   rect(x0 + 2, y0 + 1, w - 4, 1, hog); rect(x0 + 1, y0 + 2, 1, ih - 4, hog);
+  // en mjuk skugga nertill på ytan och små nitar i hörnen på de stora knapparna
+  alfa(0.12, () => { rect(x0 + 2, y0 + ih - 4, w - 3, 3, PAL.kontur); rect(x0 + w - 2, y0 + 2, 1, ih - 6, PAL.kontur); });
+  if (h >= 24 && w >= 50) for (const a of [x0 + 3, x0 + w - 5]) for (const b of [y0 + 3, y0 + ih - 6]) { rect(a, b, 2, 2, lapp); px(a, b, hog); }
   return y0;
 }
 export function knappRita(x, y, w, h, s, o = {}) {
   const av = !!o.av, farg = av ? 'gra' : o.farg || 'gul';
-  const textF = av ? PAL.sten3 : (KNAPPFARG[o.farg || 'gul'] || KNAPPFARG.gul)[3];
+  const textF = av ? '#6e6054' : (KNAPPFARG[o.farg || 'gul'] || KNAPPFARG.gul)[3];
   const yta = platta(x, y, w, h, farg, !!o.nere);
   const mittY = yta + Math.round((h - LAPP - 7) / 2) - 1, skugg = av ? null : 'rgba(0,0,0,0.25)';
   if (!o.ikon) { if (s) text(g, s, x + w / 2, mittY, { align: 'c', color: textF, shadow: skugg }); return; }
@@ -168,10 +178,7 @@ export function stapel(x, y, w, h, del, f = PAL.gul1, bak = PAL.natt) {
   if (fylld > 1) rect(x + 1, y + 1, fylld, 1, 'rgba(255,255,255,0.35)');
 }
 // den röda pricken som säger «här finns något nytt»
-export function prick(x, y) {
-  rect(x - 1, y - 2, 4, 6, PAL.kontur); rect(x - 2, y - 1, 6, 4, PAL.kontur);
-  rect(x - 1, y - 1, 4, 4, PAL.rod1); px(x, y - 1, PAL.rod0);
-}
+export function prick(x, y) { g.drawImage(nyprick(), Math.round(x) - 4, Math.round(y) - 4); }
 // text som bryts på flera rader; svarar med höjden
 export function stycke(s, x, y, maxW, o = {}) {
   const rad = o.lh || LINE, cx = o.align === 'c' ? x + maxW / 2 : x;

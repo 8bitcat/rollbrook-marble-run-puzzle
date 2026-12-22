@@ -1,5 +1,5 @@
 // Före- och efterbilder till omritningen: node tools/omritning.mjs fore|efter [lang] [bredd höjd dpr] [filter]
-// Scenerna delas på fyra sidor som körs samtidigt. Bilderna hamnar i tools/out/omritning/<scen>-<fore|efter>.png.
+// Scenerna delas på sju sidor som körs samtidigt. Bilderna hamnar i tools/out/omritning/<scen>-<fore|efter>.png.
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import { startServer } from './serve.mjs';
@@ -16,7 +16,7 @@ const SCENER = {
   'bana-02': spel(1), 'bana-07-byggd': spel(6, { los: 1 }), 'bana-13-kor': spel(12, { los: 1, kor: 1500 }), 'bana-20-byggd': spel(19, { los: 1 }),
   'bana-26-kor': spel(25, { los: 1, kor: 1800 }), 'bana-38-byggd': spel(37, { los: 1 }), 'bana-42-kor': spel(41, { los: 1, kor: 2200 }), 'bana-46-byggd': spel(45, { los: 1 }),
   'bana-55-kor': spel(54, { los: 1, kor: 2500 }), 'bana-62-byggd': spel(61, { los: 1 }), 'bana-77-byggd': spel(76, { los: 1 }), 'bana-88-kor': spel(87, { los: 1, kor: 2500 }),
-  'bana-miss': spel(9, { kor: 9000 }), 'dagens-bana': { dagens: 1, klara: 22, los: 1 }, 'verkstad': { verkstad: 1, klara: 90 },
+  'bana-miss': spel(9, { kor: 9000 }), 'dagens-bana': { dagens: 1, klara: 22, los: 1 }, 'verkstad': { kvarn: true, verkstad: 1, klara: 90 },
   'ruta-banval': ruta('banval', { v: 1 }), 'ruta-banval-last': ruta('banval', { v: 3 }), 'ruta-nydel': ruta('nydel', { typ: 'tratt' }), 'ruta-delinfo': ruta('delinfo', { typ: 'hiss' }), 'ruta-mal': ruta('mal', { par: 4, mastare: 1 }),
   'ruta-vinst': { spel: 12, klara: 12, los: 1, ruta: 'vinst', data: { stjarnor: 3, nr: 12, nasta: 13, par: 3, res: { delar: 3 }, rekord: 1 } }, 'ruta-paus': { spel: 12, klara: 12, ruta: 'paus' }, 'ruta-gava': ruta('gava'), 'ruta-butik': ruta('butik'), 'ruta-samling': ruta('samling', {}, { js: "for(const k of ['virvel','kattoga','prick','stjarna','rand','bubbla','regnbage','mane'])window.__S.skal[k]=1" }), 'ruta-samling-2': ruta('samling', { sy: 400 }, { js: "for(const k of ['kvarn','guld','koppar','jade','solsten','komet','man1','man2','man6','man10','man12'])window.__S.skal[k]=1" }),
   'ruta-vanner': ruta('vanner'), 'ruta-kod': ruta('kod', { s: '123' }), 'ruta-dagens': ruta('dagens'), 'ruta-topp': ruta('topp'), 'ruta-install': ruta('install'), 'ruta-sprak': ruta('sprak'), 'ruta-fler': ruta('fler'),
@@ -43,7 +43,7 @@ async function arbetare() {
       for (const k of ['tratt', 'studs', 'vaxel', 'sluss', 'magnet', 'tunnel', 'hiss', 'deltunnel', 'kugg']) S.sett[k] = 1;
       if (s.js) (0, eval)(s.js);
       st();
-      if (s.kvarn) window.__kvarn();
+      if (s.kvarn) { window.__kvarn(); await new Promise((r) => setTimeout(r, 700)); }
       if (s.spel != null) window.__spela(s.spel);
       if (s.dagens) window.__dagens();
       if (s.verkstad) (await import('./js/rutor.js')) && window.__zon('verkstad')?.gor?.();
@@ -58,6 +58,6 @@ async function arbetare() {
     await ctx.close();
   }
 }
-await Promise.all([1, 2, 3, 4].map(arbetare));
+await Promise.all([1, 2, 3, 4, 5, 6, 7].map(arbetare));
 console.log(fel.size ? 'FEL:\n' + [...fel].join('\n') : 'inga fel');
 await br.close(); srv.close();

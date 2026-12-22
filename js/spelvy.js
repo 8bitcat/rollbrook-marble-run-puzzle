@@ -9,13 +9,17 @@ import { S, harLedtrad, obegransat } from './lager.js';
 import { T, tal } from './sprak.js';
 
 // ---------- var allt ligger ----------
-export const L = { bx: 0, by: 0, ly: 0, ky: 0, slot: 30 };
+export const L = { bx: 0, by: 0, ly: 0, ky: 0, slot: 30, per: 6, rader: 1 };
 export function layout() {
   L.bx = Math.floor((V.W - BW) / 2);
-  L.by = V.top + 24;
-  L.ly = L.by + BH + 6;                // lådan
+  L.by = V.top + 28;
+  L.ly = L.by + BH + 9;                // lådan
   L.ky = V.H - V.bot - 30;             // knapparna
-  if (L.ky < L.ly + 32) L.ky = L.ly + 32;
+  const n = ladTyper().length;
+  L.per = Math.max(1, Math.min(n, Math.floor((V.W - 10) / (L.slot + 2))));
+  L.rader = Math.max(1, Math.ceil(n / L.per));   // verkstaden har fler delar än som ryms på en rad
+  if (L.rader > 1) L.per = Math.ceil(n / L.rader);
+  if (L.ky < L.ly + 2 + 30 * L.rader) L.ky = L.ly + 2 + 30 * L.rader;
   return L;
 }
 export const cellAv = (x, y) => { const k = Math.floor((x - L.bx) / C), r = Math.floor((y - L.by) / C); return k >= 0 && k < KOL && r >= 0 && r < RAD ? { k, r } : null; };
@@ -25,11 +29,15 @@ export const cellXY = (k, r) => ({ x: L.bx + k * C, y: L.by + r * C });
 export const DR = { aktiv: false, typ: null, i: -1, x: 0, y: 0, x0: 0, y0: 0, flyttad: false };
 let vid = () => {};
 export const vidSpelvy = (f) => { vid = f; };
+// facken i lådan: plats i ligger på rad ⌊i/per⌋, varje rad centrerad
+function fack(i, n) {
+  const r = Math.floor(i / L.per), pa = Math.min(L.per, n - r * L.per), w = L.slot + 2;
+  return { x: Math.round(V.W / 2 - (pa * w - 2) / 2) + (i % L.per) * w, y: L.ly + r * 30 };
+}
 function slotAv(x, y) {
-  const typer = ladTyper(), n = typer.length, w = L.slot, x0 = Math.round(V.W / 2 - (n * (w + 2) - 2) / 2);
-  if (y < L.ly || y > L.ly + 28) return null;
-  const i = Math.floor((x - x0) / (w + 2));
-  return i >= 0 && i < n ? typer[i] : null;
+  const typer = ladTyper(), n = typer.length;
+  for (let i = 0; i < n; i++) { const f = fack(i, n); if (x >= f.x - 1 && x <= f.x + L.slot && y >= f.y && y <= f.y + 28) return typer[i]; }
+  return null;
 }
 export function spelPek(typ, p) {
   if (SP.laget !== 'bygg') return false;
@@ -117,6 +125,16 @@ function delBild(t, spoke = false) {
     default: return null;
   }
 }
+// allt på tavlan samlas i en kö: först alla slagskuggor, sedan bilderna, så att ingen skugga hamnar på en del
+let ko = [];
+const lagg2 = (b, x, y, lyft = 0) => ko.push([b, x, y, lyft]);
+function tomKo() {
+  g.save(); g.beginPath(); g.rect(L.bx, L.by, BW, BH); g.clip();
+  g.globalAlpha = 0.3; for (const [b, x, y, l] of ko) g.drawImage(RT.slag(b), x + 2 + l, y + 2 + l);
+  g.restore();
+  for (const [b, x, y, l] of ko) g.drawImage(b, x, y - l);
+  ko = [];
+}
 // rännor i rad ritas som en lång ränna (samma som fysiken bygger)
 function ritaRannor(lista, spoke) {
   const map = new Map();
@@ -128,15 +146,24 @@ function ritaRannor(lista, spoke) {
     let n = 1;
     while (map.get(d.r * 100 + d.k + n)?.t === d.t) n++;
     const { x, y } = cellXY(d.k, d.r);
-    g.drawImage(RT.ranna(n, d.t === 'r', spoke), x - 1, y - 1 - snappLyft(d.k, d.r, n));
+    lagg2(RT.ranna(n, d.t === 'r', spoke), x - 1, y - 1, snappLyft(d.k, d.r, n));
   }
 }
 
 function ritaBakgrund(t) {
-  // kvarnens innervägg: brädor i björk och en bjälke
-  rect(0, 0, V.W, V.H, PAL.bjork3);
-  for (let x = 0; x < V.W; x += 20) { rect(x, 0, 1, V.H, PAL.bjork4); rect(x + 1, 0, 1, V.H, PAL.bjork2); }
-  for (let y = 70; y < V.H; y += 130) { rect(0, y, V.W, 8, PAL.tra3); rect(0, y, V.W, 1, PAL.tra2); rect(0, y + 7, V.W, 1, PAL.tra4); }
+  // kvarnens innervägg i våningens ton, lampor i takbjälken och Brams arbetsbänk nertill
+  const v = SP.verkstad || SP.dagens ? 0 : Math.floor((SP.nr || 0) / PER_VANING), ladBotten = L.ly + 30 * L.rader + 2;
+  const bank = L.ky - 9, plats = bank - ladBotten;
+  g.drawImage(RT.rum(V.W, V.H, v, L.by + BH + 6, bank), 0, 0);
+  if (V.top >= 30) for (const x of [0.24, 0.76]) { const l = RT.lampa(V.top - 28); g.drawImage(l, Math.round(V.W * x) - 7, 11); }
+  if (plats < 26) return;
+  // sakerna på bänken; Bram följer med i spelet
+  const fot = bank + 4, sak = (b, x) => { g.save(); g.globalAlpha = 0.25; g.drawImage(RT.slag(b), x + 2, fot - b.height + 1); g.restore(); g.drawImage(b, x, fot - b.height); };
+  const mitt = V.W / 2, kor = SP.laget === 'kor', klar = SP.laget === 'klar' && SP.res?.klar;
+  const nyss = [...koppTid.values()].some((k) => k.ratt && performance.now() - k.t0 < 900);
+  const br = klar || nyss ? RT.bram('glad', Math.floor(t * 6) % 2) : kor ? RT.bram('peka', 0) : RT.bram('sta', Math.floor(t * 1.5) % 7 === 6 ? 3 : 0);
+  sak(RT.verktyg(), Math.round(mitt + 14)); if (V.W >= 216) sak(RT.rulle(), Math.round(mitt + 60));
+  if (plats >= 30) { sak(RT.burk(), Math.round(mitt - 92)); sak(br, Math.round(mitt - 48)); }
 }
 
 export function ritaSpel(t) {
@@ -144,18 +171,17 @@ export function ritaSpel(t) {
   ritaBakgrund(t);
   const { bx, by } = L;
   // ramen och tavlan
-  rect(bx - 5, by - 5, BW + 10, BH + 10, PAL.kontur);
-  rect(bx - 4, by - 4, BW + 8, BH + 8, PAL.tra2); rect(bx - 4, by - 4, BW + 8, 1, PAL.tra1); rect(bx - 4, by + BH + 3, BW + 8, 1, PAL.tra4);
-  rect(bx - 1, by - 1, BW + 2, BH + 2, PAL.tra4);
+  g.globalAlpha = 0.28; rect(bx - 3, by - 2, BW + 12, BH + 13, '#1e1a14'); g.globalAlpha = 1;
+  g.drawImage(RT.tavelram(BW + 12, BH + 12), bx - 6, by - 6);
   g.drawImage(RT.tavla(BW, BH), bx, by);
   // bäcken under tavlan (där kulorna som missar plaskar)
-  for (let x = 0; x < BW; x += 32) g.drawImage(RT.back(Math.floor(t * 4) % 4), bx + x, by + BH - 8, Math.min(32, BW - x), 8);
+  for (let x = 0; x < BW; x += 32) g.drawImage(RT.back(Math.floor(t * 4) % 4), 0, 0, 32, 9, bx + x, by + BH - 9, 32, 9);
 
   const { fast, hinkar, koppar, tunnlar } = tolka(SP.bana);
   const bygg = SP.laget === 'bygg';
   // rutnätet: små blyertskryss i varje hörn, tydligare medan man bygger
-  g.globalAlpha = bygg ? 0.55 : 0.25;
-  for (let r = 1; r < RAD - 1; r++) for (let k = 1; k < KOL; k++) { rect(bx + k * C - 1, by + r * C, 3, 1, PAL.tra3); rect(bx + k * C, by + r * C - 1, 1, 3, PAL.tra3); }
+  g.globalAlpha = bygg ? 0.6 : 0.25;
+  for (let r = 1; r < RAD; r++) for (let k = 1; k < KOL; k++) { rect(bx + k * C - 1, by + r * C, 3, 1, PAL.bjork4); rect(bx + k * C, by + r * C - 1, 1, 3, PAL.bjork4); }
   g.globalAlpha = 1;
 
   // drar man en del: markera rutorna där den får ligga
@@ -182,7 +208,7 @@ export function ritaSpel(t) {
   // fasta saker
   for (const d of fast) {
     const { x, y } = cellXY(d.k, d.r);
-    if (d.t === '#') g.drawImage(RT.sten(), x, y);
+    if (d.t === '#') lagg2(RT.sten(d.k * 3 + d.r), x, y);
   }
   ritaRannor(fast, false);
   // utlagda delar (den man drar ritas vid fingret)
@@ -190,10 +216,8 @@ export function ritaSpel(t) {
   ritaRannor(utlagda, false);
   // hissarnas schakt: två skenor upp till raden där kulan släpps, med en liten avsats åt utgångens håll
   for (const d of [...fast, ...utlagda]) if (d.t === 'h' || d.t === 'H') {
-    const { x, y } = cellXY(d.k, d.r), top = cellXY(d.k, Math.max(1, d.r - HISS_RADER)).y + 4;
-    for (const sx of [x + 4, x + 20]) { rect(sx, top, 2, y - top + 2, PAL.tra3); rect(sx, top, 1, y - top + 2, PAL.tra2); }
-    const ax = d.t === 'h' ? x + 20 : x - 2;
-    rect(ax, top + 6, 8, 2, PAL.tra3); rect(ax, top + 6, 8, 1, PAL.tra1);
+    const { x, y } = cellXY(d.k, d.r), top = cellXY(d.k, Math.max(1, d.r - HISS_RADER)).y;
+    lagg2(RT.schakt(y - top, d.t === 'h'), x - 4, top);
   }
   const korVax = new Map();
   for (const v of vaxlar()) korVax.set(v.k * 100 + v.r, v.hoger);
@@ -212,8 +236,11 @@ export function ritaSpel(t) {
     if (d.t === 'o') { const st = studsTid.get(d.k * 100 + d.r); if (st && performance.now() - st < 120) b = RT.studs(false, 1); }
     if ((d.t === 'k' || d.t === 'K') && korKugg.has(d.k * 100 + d.r)) b = RT.kuggRanna(korKugg.get(d.k * 100 + d.r), false, Math.floor(t * 6));
     if ((d.t === 'u' || d.t === 'U') && tnr.has(d.k * 100 + d.r)) b = RT.deltunnel(d.t === 'U', tnr.get(d.k * 100 + d.r));
-    if (b) g.drawImage(b, x - 1, y - 1 - snappLyft(d.k, d.r));
+    if (b) lagg2(b, x - 1, y - 1, snappLyft(d.k, d.r));
   }
+  // tunnlar
+  tunnlar.slice(0, fastaT).forEach((p, i) => { let c = cellXY(p.in.k, p.in.r); lagg2(RT.tunnel(false, i), c.x, c.y); c = cellXY(p.ut.k, p.ut.r); lagg2(RT.tunnel(true, i), c.x, c.y); });
+  tomKo();
   ritaDamm();
   // utlagda rännor får en liten böjd pil i hörnet: tryck så vänds den (rapporten m2). Den försvinner när
   // spelaren har vänt delar några gånger.
@@ -233,8 +260,6 @@ export function ritaSpel(t) {
   }
   // utlagda ledtrådsdelar får en liten glödlampa
   for (const d of utlagda) if (d.hjalp) { const { x, y } = cellXY(d.k, d.r); rect(x + C - 4, y + 1, 3, 3, PAL.gul1); px(x + C - 4, y + 1, PAL.vit); }
-  // tunnlar
-  tunnlar.slice(0, fastaT).forEach((p, i) => { let c = cellXY(p.in.k, p.in.r); g.drawImage(RT.tunnel(false, i), c.x, c.y); c = cellXY(p.ut.k, p.ut.r); g.drawImage(RT.tunnel(true, i), c.x, c.y); });
   // koppar
   for (const c of koppar) {
     const { x, y } = cellXY(c.k, c.r);
@@ -242,7 +267,7 @@ export function ritaSpel(t) {
     const kt = koppTid.get(c.k), a = kt ? performance.now() - kt.t0 : 1e9;
     if (a < 600 && Math.floor(a / 100) % 2 === 0) {
       const f = kt.ratt ? PAL.gras1 : PAL.rod1;
-      rect(x + 1, y + 4, 22, 1, f); rect(x + 1, y + 23, 22, 1, f); rect(x + 1, y + 4, 1, 20, f); rect(x + 22, y + 4, 1, 20, f);
+      rect(x, y + 4, 24, 2, f); rect(x, y + 22, 24, 2, f); rect(x, y + 4, 2, 20, f); rect(x + 22, y + 4, 2, 20, f);
     }
   }
   // hinkarna med kulorna som väntar
@@ -251,7 +276,8 @@ export function ritaSpel(t) {
     const { x, y } = cellXY(h.k, h.r);
     g.drawImage(RT.hink(), x, y);
     const vantar = slappta ? slappta.filter((s) => s.k === h.k && !s.slappt).map((s) => s.farg) : [...h.kulor];
-    vantar.slice(0, 4).forEach((f, i) => g.drawImage(RT.kula(f, S.valtSkal), x + 2 + (i % 2) * 6 + (i >= 2 ? 3 : 0), y - 1 + (i >= 2 ? -5 : 0) + 4 - (i % 2)));
+    vantar.slice(0, 4).forEach((f, i) => g.drawImage(RT.kula(f, S.valtSkal), x + 3 + (i % 2) * 8 + (i >= 2 ? (i % 2 ? -2 : 2) : 0), y + 1 - (i >= 2 ? 5 : 0)));
+    g.drawImage(RT.hinkFram(), x, y);
     if (vantar.length > 4) skriv('+' + (vantar.length - 4), x + C - 1, y - 6, { align: 'r', color: PAL.ink });
   });
   // kulorna, klippta mot tavlan: en kula som missar försvinner i bäcken i stället för att synas på väggen under
@@ -280,7 +306,7 @@ export function ritaSpel(t) {
 
 function ritaHud(t) {
   const y = V.top + 3;
-  knapp('meny', 6, y, 22, 18, '', () => vid('meny'), { farg: 'tra', ikon: RT.ikon('meny') });
+  knapp('meny', 5, y, 22, 18, '', () => vid('meny'), { farg: 'tra', ikon: RT.ikon('meny') });
   const kompis = SP.verkstad && SP.bana.kompis;
   const titel = kompis ? T(['Track {0}', 'Bana {0}'], kompis.replace(/(\d{3})(\d{3})/, '$1 $2')) : SP.verkstad ? T(['Workshop', 'Verkstaden']) : SP.dagens ? T(['Daily level', 'Dagens bana']) : T(['Level {0}', 'Bana {0}'], SP.nr + 1);
   // skylten fyller platsen mellan menyknappen och stjärnorna (fast bredd hamnade under stjärnorna på breda telefoner)
@@ -288,10 +314,10 @@ function ritaHud(t) {
   const kodT = T(['Code', 'Kod']), kodW = textW(kodT) + 12;
   const under = kompis ? T(['Goal: {0} parts', 'Mål: {0} delar'], SP.bana.par) : '';
   const hoger = kompis ? textW(under) + 12 : SP.verkstad ? kodW + 22 + 14 : 70;
-  const px0 = 32, pw = Math.max(50, Math.min(140, V.W - hoger - px0)), pcx = px0 + pw / 2;
+  const px0 = 31, pw = Math.max(50, Math.min(140, V.W - hoger - px0 - 3)), pcx = px0 + pw / 2;
   panel(px0, y - 1, pw, 20, 'pap');
   skriv(titel, pcx, y + 5, { align: 'c', color: PAL.ink });
-  if (kompis) { skriv(under, V.W - 6, y + 4, { align: 'r', color: PAL.ink2, shadow: PAL.bjork1 }); return; }
+  if (kompis) { panel(V.W - textW(under) - 12, y - 1, textW(under) + 9, 20, 'pap'); skriv(under, V.W - 8, y + 5, { align: 'r', color: PAL.ink2, shadow: PAL.bjork1 }); return; }
   if (SP.verkstad) {
     knapp('bana_dela', V.W - 28, y, 22, 18, '', () => vid('delaBana'), { farg: 'gron', ikon: RT.ikon('dela') });
     knapp('bana_kod', V.W - 32 - kodW, y, kodW, 18, kodT, () => vid('bankod'), { farg: 'tra' });
@@ -300,20 +326,25 @@ function ritaHud(t) {
   // målet: tre stjärnor med högst «par» delar
   const par = SP.bana.par, delar = SP.delar.length;
   const n = delar <= par ? 3 : delar <= par + 2 ? 2 : 1;
-  for (let i = 0; i < 3; i++) g.drawImage(RT.stjarna(i < n), V.W - 64 + i * 11, y + 1);
-  skriv(`${delar}/${par}`, V.W - 6, y + 4, { align: 'r', color: delar <= par ? PAL.gras4 : PAL.rod3, shadow: PAL.bjork1 });
+  panel(V.W - 70, y - 1, 66, 20, 'pap');
+  for (let i = 0; i < 3; i++) g.drawImage(RT.stjarna(i < n), V.W - 67 + i * 10, y + 3);
+  skriv(`${delar}/${par}`, V.W - 8, y + 5, { align: 'r', color: delar <= par ? PAL.gras4 : PAL.rod3 });
   zon('mal', V.W - 66, y, 62, 16, () => vid('mal'), { ljud: 'tap' });
 }
 
 function ritaLada(t) {
-  const typer = ladTyper(), n = typer.length, w = L.slot, x0 = Math.round(V.W / 2 - (n * (w + 2) - 2) / 2), y = L.ly;
+  const typer = ladTyper(), n = typer.length, w = L.slot;
+  if (!n) return;
+  const tw = L.per * (w + 2) + 6; g.drawImage(RT.fackLada(tw, 30 * L.rader + 6), Math.round(V.W / 2 - tw / 2), L.ly - 4);
   typer.forEach((typ, i) => {
-    const x = x0 + i * (w + 2), k = kvar(typ), tom = k <= 0;
-    rect(x, y, w, 28, PAL.kontur); rect(x + 1, y + 1, w - 2, 26, tom ? PAL.bjork3 : PAL.bjork1); rect(x + 1, y + 1, w - 2, 1, PAL.bjork0); rect(x + 1, y + 25, w - 2, 2, PAL.bjork3);
-    if (tom) g.globalAlpha = 0.35;
-    g.drawImage(RT.delIkon(typ), x + Math.round((w - 18) / 2), y + 2);
+    const { x, y } = fack(i, n), k = kvar(typ), tom = k <= 0;
+    // facket: ljus björk när det finns delar kvar, mörkt och tomt annars
+    rect(x, y, w, 28, tom ? PAL.tra4 : PAL.tra3); rect(x + 1, y + 1, w - 2, 26, tom ? '#8a6242' : PAL.bjork1);
+    rect(x + 1, y + 1, w - 2, 1, tom ? PAL.tra4 : PAL.bjork3); rect(x + 1, y + 1, 1, 26, tom ? PAL.tra4 : PAL.bjork2); rect(x + 1, y + 26, w - 2, 1, tom ? PAL.tra2 : PAL.bjork0);
+    if (tom) g.globalAlpha = 0.4;
+    g.drawImage(RT.delIkon(typ), x + 2, y + 2);
     g.globalAlpha = 1;
-    skriv('×' + k, x + w / 2, y + 19, { align: 'c', color: tom ? PAL.bjork4 : PAL.ink });
+    skriv('×' + k, x + w - 2, y + 18, { align: 'r', color: tom ? PAL.bjork2 : PAL.ink, shadow: tom ? null : PAL.bjork0 });
     zon('lada_' + typ, x, y, w, 28, null, { ljud: null, nyp: 0 });
   });
 }

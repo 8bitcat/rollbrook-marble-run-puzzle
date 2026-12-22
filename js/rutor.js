@@ -1,4 +1,4 @@
-// Rollbrook – alla rutor och menyer, ritade som ritningar på blått papper uppnålade på björkträ.
+// Rollbrook – alla rutor och menyer, ritade som pergament i träram med mässingshörn.
 // En ruta i taget; nästa i kön visas när den förra stängs. main.js ger handlingarna (H).
 import { g, V, PAL, rect, px, panel, band, knapp, zon, skriv, stycke, textW, wrap, LINE, prick, pek, zonAntal, klippZoner } from './skarm.js';
 import * as RT from './ritning.js';
@@ -48,7 +48,7 @@ function ram(w, h, titel, o = {}) {
   if (o.stang !== false) { knapp('stang', x + w - 22, y + 6, 16, 15, '', () => stang(), { farg: 'rod', ljud: 'close', nyp: 8 }); kryss(x + w - 14, y + 12); stangYta = [x + w - 22, y + 6]; }
   return { x, y, w, h, ix: x + 10, iy: y + 16, iw: w - 20 };
 }
-function kryss(cx, cy) { for (let i = -2; i <= 2; i++) { px(cx + i, cy + i, PAL.vit); px(cx + i, cy - i, PAL.vit); } }
+function kryss(cx, cy) { g.drawImage(RT.krysset(), cx - 4, cy - 4); }
 function rulla(x, y, w, h, total) {
   const d = R.data, max = Math.max(0, total - h);
   d.sy = Math.max(0, Math.min(max, d.sy || 0));
@@ -64,11 +64,17 @@ function rullaSlut(r) {
   klippZoner(r.fran, r.y, r.y + r.h);
   if (r.max > 0) {
     const d = R.data, lh = Math.max(12, Math.round(r.h * r.h / (r.h + r.max))), ly = r.y + Math.round((r.h - lh) * (d.sy / r.max));
-    rect(r.x + r.w + 3, r.y, 2, r.h, PAL.pap2); rect(r.x + r.w + 3, ly, 2, lh, PAL.tra2);
+    rect(r.x + r.w + 1, r.y, 2, r.h, PAL.pap2); rect(r.x + r.w + 1, ly, 2, lh, PAL.tra2);
   }
 }
+const LAST = '#d9c7a4';   // låsta lappar: urblekt pergament i stället för grått
 // ett pappersark (lapp) på ritningen
-function lapp(x, y, w, h, f = PAL.vit) { rect(x, y, w, h, PAL.pap4); rect(x + 1, y + 1, w - 2, h - 2, f); rect(x + 1, y + 1, w - 2, 1, PAL.vit); rect(x + 1, y + h - 2, w - 2, 1, PAL.pap2); }
+function lapp(x, y, w, h, f = PAL.vit) {
+  const kant = f === LAST ? PAL.pap3 : f === PAL.gul0 ? PAL.gul3 : PAL.pap4;
+  rect(x + 1, y, w - 2, h, kant); rect(x, y + 1, w, h - 2, kant); rect(x + 1, y + 1, w - 2, h - 2, f);
+  if (f === LAST) { rect(x + 1, y + 1, w - 2, 1, PAL.pap3); return; }
+  rect(x + 1, y + 1, w - 2, 1, PAL.vit); rect(x + 1, y + h - 3, w - 2, 2, f === PAL.gul0 ? PAL.gul1 : PAL.pap1); rect(x + 1, y + h - 2, w - 2, 1, f === PAL.gul0 ? PAL.gul2 : PAL.pap2);
+}
 function stjarnRad(x, y, n) { for (let i = 0; i < 3; i++) g.drawImage(RT.stjarna(i < n), x + i * 11, y); }
 
 // Stängkrysset registreras om sist, så att det vinner över innehållet under det (det sist registrerade vinner).
@@ -105,7 +111,7 @@ const RUTA = {
     for (let i = 0; i < PER_VANING; i++) {
       const nr = v * PER_VANING + i, x = r.ix + (i % 5) * (cw + 4), yy = y + Math.floor(i / 5) * (ch + 5);
       const op = banaOppen(nr), st = S.stjarnor[nr] || 0, id = 'bana' + nr, nere = pek.ner && pek.zon?.id === id;
-      lapp(x, yy + (nere ? 1 : 0), cw, ch, !op ? PAL.sten1 : st ? PAL.pap1 : PAL.pap0);
+      lapp(x, yy + (nere ? 1 : 0), cw, ch, !op ? LAST : st ? PAL.pap1 : PAL.pap0);
       if (op) {
         skriv(String(nr + 1), x + cw / 2, yy + 5 + (nere ? 1 : 0), { align: 'c', color: ink, scale: 1 });
         for (let s = 0; s < 3; s++) { const b = RT.stjarna(s < st); g.drawImage(b, x + Math.round(cw / 2 - 16) + s * 11, yy + 20 + (nere ? 1 : 0)); }
@@ -117,7 +123,7 @@ const RUTA = {
     y += 3 * (ch + 5) + 4;
     if (!oppen) {
       stycke(T(['Finish {0} to open this floor, or open every floor now with the Mill Key.', 'Klara {0} för att öppna våningen, eller öppna alla våningar nu med Kvarnnyckeln.'], T(VANINGAR[v - 1].namn)), r.ix, y, r.iw, { color: vit, align: 'c' });
-      knapp('banval_nyckel', r.ix, r.y + r.h - 34, r.iw, 24, T(KOP.nyckel.namn) + ' · ' + (H.pris?.('nyckel') || KOP.nyckel.usd), () => ovanpa('erbjudande', { k: 'nyckel' }), { farg: 'gul', ikon: RT.ikon('las') });
+      knapp('banval_nyckel', r.ix, r.y + r.h - 34, r.iw, 24, T(KOP.nyckel.namn) + ' · ' + (H.pris?.('nyckel') || KOP.nyckel.usd), () => ovanpa('erbjudande', { k: 'nyckel' }), { farg: 'gul', ikon: RT.ikon('nyckel') });
     } else skriv(T(['{0} of {1} done', '{0} av {1} klara'], klaraPaVaning(v), PER_VANING), V.W / 2, y, { align: 'c', color: vit2 });
   },
 
@@ -276,7 +282,7 @@ const RUTA = {
     const cw = Math.floor((r.iw - 4) / 2);
     lista.forEach((s, i) => {
       const x = r.ix + (i % 2) * (cw + 4), y = r.iy + ty + 2 + Math.floor(i / 2) * rh + R2.dy, har = harSkal(s), vald = S.valtSkal === s;
-      lapp(x, y, cw, rh - 4, vald ? PAL.gul0 : har ? PAL.pap1 : PAL.sten1);
+      lapp(x, y, cw, rh - 4, vald ? PAL.gul0 : har ? PAL.pap1 : LAST);
       // kulorna 2×2 och låset till vänster, så att namnet får plats (Clear glass, Stjärnströdd gick förr in i låset)
       if (har) ['R', 'B', 'G', 'Y'].forEach((f, j) => g.drawImage(RT.kula(f, s), x + 4 + (j % 2) * 10, y + 3 + Math.floor(j / 2) * 9));
       else g.drawImage(RT.ikon('las'), x + 4, y + 3);
@@ -477,11 +483,11 @@ const RACKER = { pase: 3, lada: 5, nyckel: 8 };
 const INNEHALL = {
   pase: [['ikon', 'ledtrad', '+5']],
   lada: [['ikon', 'ledtrad', '+10'], ['kula', 'virvel', ''], ['kula', 'kattoga', '']],
-  nyckel: [['ikon', 'kvarn', '1-3'], ['ikon', 'ledtrad', '+15']],
-  hela: [['ikon', 'kvarn', '1-3'], ['ikon', 'ledtrad', '∞'], ['kulor', ['virvel', 'kattoga', 'stjarna', 'regnbage'], '']],
-  guld: [['ikon', 'kvarn', '1-3'], ['ikon', 'ledtrad', '∞'], ['kulor', ['virvel', 'kattoga', 'stjarna', 'regnbage'], ''], ['kula', 'guld', '']],
+  nyckel: [['ikon', 'kvarn', '1-6'], ['ikon', 'ledtrad', '+15']],
+  hela: [['ikon', 'kvarn', '1-6'], ['ikon', 'ledtrad', '∞'], ['kulor', ['virvel', 'kattoga', 'stjarna', 'regnbage'], '']],
+  guld: [['ikon', 'kvarn', '1-6'], ['ikon', 'ledtrad', '∞'], ['kulor', ['virvel', 'kattoga', 'stjarna', 'regnbage'], ''], ['kula', 'guld', '']],
 };
 function kopIkon(k) {
-  return k === 'hela' ? RT.ikon('kvarn') : k === 'guld' ? RT.ikon('trofe') : k === 'nyckel' ? RT.ikon('las') : k === 'lada' ? RT.ikon('butik') : RT.ikon('ledtrad');
+  return k === 'hela' ? RT.ikon('kvarn') : k === 'guld' ? RT.ikon('trofe') : k === 'nyckel' ? RT.ikon('nyckel') : k === 'lada' ? RT.ikon('butik') : RT.ikon('ledtrad');
 }
 export { BANOR, ANTAL_BANOR, vaningKlar, allaVaningar };
