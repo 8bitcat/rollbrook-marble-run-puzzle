@@ -6,7 +6,9 @@
   - Game Center: två topplistor och fyra prestationer (s7).
   - Texterna på 15 språk och rubrikbilderna (p4).
 - **Händelsen «Vårfloden i kvarnen»** (6850120124, p6) är APPROVED. Den syns från 22 dec och pågår 28 dec–18 jan.
-- **Självuppdateringar ute:** 1.0.1 (våningarna 4–6, Verkstaden m.m.) och 1.0.2 (länken rollbrook://dagens).
+- **1.0.3 ute som självuppdatering 22 dec: hela spelet omritat** (OMRITNING.md). Före och efter: https://kingensdator.taildec823.ts.net/rapport/rollbrook-marble-run-puzzle-omritning/
+  - Bilder: `node tools/omritning.mjs efter`. Prov med riktiga drag: `node tools/spelprov.mjs`.
+- **Tidigare självuppdateringar:** 1.0.1 (våningarna 4–6, Verkstaden m.m.) och 1.0.2 (länken rollbrook://dagens).
 - **Rapportens förslag:** 34/34 klara i framsteg.
 - **TestFlight:** bygge 3 är IN_BETA_TESTING och Carl står som INSTALLED.
 - Inget arbete pågår. Inga vakter, loopar, bakgrundsskal eller köjobb körs i den här sessionen.
@@ -23,6 +25,7 @@
 - En rad i BESLUT.md.
 
 ## Väntar
+- **Nästa appversion:** App Store-bilderna, appikonen och Game Center-bilderna visar den gamla grafiken. Ta nya med `tools/storebilder.mjs`, `tools/ikon.mjs` och `tools/gc-bilder.mjs`.
 - **AI-ljudet** (job-000311, klart i GPU-kön, inget körs):
   - 4 låtar och 24 ljud finns i `D:\GamesProjects\ai-ljud\ut-rb\spel\{music,sfx}`.
   - Det väntar på Carls ja på ljudsidan. Sidan får inte delas.
