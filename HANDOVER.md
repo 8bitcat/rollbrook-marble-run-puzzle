@@ -1,56 +1,41 @@
-# HANDOVER – Rollbrook: Marble Run Puzzle (2026-12-22)
+# HANDOVER – Rollbrook: Marble Run Puzzle (2026-12-22 kväll)
 
 ## Läget nu
-- **1.0.3 (bygge 4) väntar på granskning** sedan 22 dec 19:04: inskick 632e388f-0719-4e46-ae45-8763fc824b92, AFTER_APPROVAL, Kina av. Med: ny appikon, startbild, App Store-bilder på 15 språk och fyra nya Game Center-märken (version 2). Spelkoden i bygget är 1.0.4.
-  - Medan den väntar: ingen självuppdatering. Nya ändringar byggs till TestFlight som bygge 5.
-- **Självuppdatering 1.0.4 ute 22 dec:** större tryckytor.
-- **1.0.1 (bygge 3) är ute:** READY_FOR_SALE sedan 22 dec. Med i versionen:
-  - Dela reprisen (s3).
-  - Game Center: två topplistor och fyra prestationer (s7).
-  - Texterna på 15 språk och rubrikbilderna (p4).
-- **Händelsen «Vårfloden i kvarnen»** (6850120124, p6) är APPROVED. Den syns från 22 dec och pågår 28 dec–18 jan.
-- **1.0.3 ute som självuppdatering 22 dec: hela spelet omritat** (OMRITNING.md). Före och efter: https://kingensdator.taildec823.ts.net/rapport/rollbrook-marble-run-puzzle-omritning/
-  - Bilder: `node tools/omritning.mjs efter`. Prov med riktiga drag: `node tools/spelprov.mjs`.
-- **Tidigare självuppdateringar:** 1.0.1 (våningarna 4–6, Verkstaden m.m.) och 1.0.2 (länken rollbrook://dagens).
-- **Rapportens förslag:** 34/34 klara i framsteg.
-- **TestFlight:** bygge 3 är IN_BETA_TESTING och Carl står som INSTALLED.
-- Inget arbete pågår. Inga vakter, loopar, bakgrundsskal eller köjobb körs i den här sessionen.
-- **Repo:** 8bitcat/rollbrook-marble-run-puzzle (main), pushat.
-  - Pusha med `bash tools/push.sh`, som använder 8bitcat-token. Vanlig `git push` ger 403 eftersom gh står på carlpalsson.
-
-## Klart 22 dec
-- Kollat att 1.0.1 är READY_FOR_SALE och att händelsen är APPROVED:
-  - `asc-app.mjs koll`
-  - `asc-event.mjs lage`
-- `tools/asc-gamecenter.mjs koll`: 60 bilder COMPLETE.
-- `framsteg.mjs --klar s3,s7,p4,p6` gav 34/34.
-- Fyra klart.mjs-notiser är skickade (dela, Game Center, bilderna, händelsen).
-- En rad i BESLUT.md.
+- **App Store: 1.0.3 (bygge 4) väntar på granskning** sedan 22 dec 19:04.
+  - Inskick 632e388f-0719-4e46-ae45-8763fc824b92, AFTER_APPROVAL, 174 länder, Kina av.
+  - Med: ny appikon, startbild, App Store-bilder på 15 språk och fyra nya Game Center-märken (version 2).
+  - Spelkoden i bygget är 1.0.4.
+- **Ute i App Store nu:** 1.0.1 (bygge 3) med självuppdatering 1.0.4.
+- **TestFlight:** bygge 4 är IN_BETA_TESTING och Carl står som INSTALLED.
+- **Omritningen är klar** och avbockad i framsteg. Före och efter: https://kingensdator.taildec823.ts.net/rapport/rollbrook-marble-run-puzzle-omritning/
+- **Händelsen «Vårfloden i kvarnen»** (6850120124) är APPROVED och pågår 28 dec–18 jan.
+- **Rapportens förslag:** 34/34 klara.
+- **Byggkön:** inget jobb väntar. job-000414 blev bygget. job-000416 var en dubblett som jag avbröt själv (CANCELLED) och kräver inget.
+- Inget arbete pågår, och inga bakgrundsjobb körs.
 
 ## Väntar
-- **AI-ljudet** (job-000311, klart i GPU-kön, inget körs):
-  - 4 låtar och 24 ljud finns i `D:\GamesProjects\ai-ljud\ut-rb\spel\{music,sfx}`.
-  - Det väntar på Carls ja på ljudsidan. Sidan får inte delas.
-- Apples svar på 1.0.3.
+- **Apples svar på 1.0.3.**
+- **Carls ja till AI-ljudet** (job-000311): 4 låtar och 24 ljud i `D:\GamesProjects\ai-ljud\ut-rb\spel\{music,sfx}`. Ljudsidan får inte delas.
+
+## Medan 1.0.3 granskas
+- Släpp ingen självuppdatering och rör inte inskicket.
+- Nya ändringar byggs till TestFlight som 1.0.3 bygge 5.
 
 ## Nästa steg när jag väcks
-- **Carl har sagt ja till AI-ljudet:**
-  1. Lägg filerna i `audio\` och koppla in dem.
-  2. Kör `node tools/regress.mjs`.
-  3. Släpp som självuppdatering (nästa version 1.0.3) och skicka en klart.mjs-notis (`--typ ljud`).
-- **Tornet säger att Apples läge har ändrats** (t.ex. ett avslag på händelsen):
-  - Läs läget med `asc-app.mjs koll` och `asc-event.mjs lage`.
-  - Rätta och skicka in igen enligt appstore.md.
-- **Nya förslag som kräver ett nytt bygge (1.0.2 i ASC):**
-  - Bygg hemma med xtool (`ios-linux/bygg.sh`).
-  - Skapa versionen med `asc-app.mjs nyversion`.
-  - Skicka in med AFTER_APPROVAL.
+- **1.0.3 godkänd:** kolla med `node app/tools/asc-app.mjs koll` och skriv en rad i BESLUT.md. Släpp sedan det som väntar som självuppdatering 1.0.5.
+- **1.0.3 avslagen:** läs skälet, rätta och skicka in igen. Skriv raden i `D:\GamesProjects\APPLE-FEL.md`.
+- **Ja till AI-ljudet:** lägg filerna i `audio\` och koppla in dem. Kör proven nedan och släpp enligt läget ovan.
+
+## Kommandon
+- Pusha: `bash tools/push.sh` (8bitcat-token, vanlig `git push` ger 403).
+- Självuppdatering: `node tools/slapp.mjs 1.0.5 "<titel>"` från main.
+- Prov: `node tools/regress.mjs` (90 + 60 banor), `node tools/spelprov.mjs` (riktiga drag), `node tools/i18n.mjs koll`, `node tools/utan-nat.mjs`.
+- Bilder: `tools/omritning.mjs`, `tools/storebilder.mjs alla`, `tools/ikon.mjs`, `tools/gc-bilder.mjs` (ikon och märken ritas i `tools/markbilder.js`).
+- Bygge via kön: `jobb.mjs ny --ko bygg …`, sedan `jobb.mjs kor <jobb> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/rollbrook-marble-run-puzzle/ios-linux/kor-bygg.sh <version>`.
+  - **Sätt `export MSYS_NO_PATHCONV=1` först i Git Bash.** Annars skrivs sökvägen om och bygget startar aldrig.
+  - Misslyckas jobbet ställs det tillbaka i kön av sig självt. Kör om samma jobb, skapa inget nytt.
+- Inskick: `asc-app.mjs nyversion`, `version`, `bilder --om` (går att köra om), `bygge`, `skicka --forbered`, `tools/asc-gamecenter.mjs skicka <id>`, `asc-app.mjs skicka`.
+  - Apples anropstak delas av alla sessioner (429). Kör därför uppladdningarna i bakgrunden med lång tidsgräns.
 
 ## Öppna frågor
 - Inga till Carl, utöver hans ja till AI-ljudet.
-
-## Bevis
-- BESLUT.md: raden 22 dec.
-- `node app/tools/asc-app.mjs koll`: 1.0 och 1.0.1 READY_FOR_SALE, bygge 3 VALID.
-- `node app/tools/asc-event.mjs lage`: 6850120124 APPROVED.
-- `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.rollbrook`: bygge 3 IN_BETA_TESTING, Carl INSTALLED.
