@@ -195,7 +195,7 @@ export const skriv = (s, x, y, o) => text(g, s, x, y, o);
 const Y = { aktiva: [], nya: [] };
 export const pek = { ner: false, x: 0, y: 0, x0: 0, y0: 0, t0: 0, zon: null, drag: false, blockerad: false, rullar: false, id: null };
 export function zon(id, x, y, w, h, gor, o = {}) {
-  Y.nya.push({ id, x, y, w, h, gor, nyp: o.nyp ?? 4, ljud: o.ljud === undefined ? 'tap' : o.ljud });
+  Y.nya.push({ id, x, y, w, h, gor, nyp: o.nyp ?? Math.max(4, Math.min(7, Math.ceil((30 - Math.min(w, h)) / 2))), ljud: o.ljud === undefined ? 'tap' : o.ljud });
 }
 export function zonerKlara() { Y.aktiva = Y.nya; Y.nya = []; }
 export const zonAntal = () => Y.nya.length;
@@ -204,7 +204,7 @@ export function klippZoner(fran, y0, y1) {
   const fore = Y.nya.slice(0, fran), efter = [];
   for (const z of Y.nya.slice(fran)) {
     const topp = Math.max(z.y, y0), botten = Math.min(z.y + z.h, y1);
-    if (botten - topp >= 4) efter.push({ ...z, y: topp, h: botten - topp, nyp: Math.min(z.nyp, 2) });
+    if (botten - topp >= 4) efter.push({ ...z, y: topp, h: botten - topp, nyp: Math.min(z.nyp, 4) });
   }
   Y.nya = fore.concat(efter);
 }
