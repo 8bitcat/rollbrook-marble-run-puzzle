@@ -53,8 +53,7 @@ fysik,logik,hjärngympa,maskin,domino,boll,sortera,färg,avkopplande,pixel,offli
 
 **What's New**
 ```
-Tre nya våningar med 45 nya banor: kulhissar, tunnlar du lägger själv och kugghjulsrännor.
-Verkstaden: bygg fritt och dela din bana med en kompis som en sexsiffrig kod.
-Dela en repris av dina banor med tre stjärnor.
-Topplistor och prestationer i Game Center.
+Hela spelet är omritat: kvarnen, verkstaden, varje del, varje kula och Bram själv.
+Varje våning i kvarnen har nu sitt eget utseende och sin egen verkstad.
+Lådan med delar och menyerna får bättre plats på alla skärmar.
 ```

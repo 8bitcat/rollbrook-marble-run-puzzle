@@ -54,10 +54,9 @@ physics,logic,brain,contraption,machine,domino,ball,sort,color,relaxing,pixel,of
 
 **What's New**
 ```
-Three new floors with 45 new levels: marble lifts, tunnels you lay yourself and gear chutes.
-The Workshop: build freely and share your track with a friend as a six-digit code.
-Share a replay of your three-star runs.
-Game Center leaderboards and achievements.
+The whole game has been redrawn: the mill, the workshop, every part, every marble and Bram himself.
+Each floor of the mill now has its own look and its own workshop.
+The parts box and the menus fit better on every screen.
 ```
 
 **Support URL**

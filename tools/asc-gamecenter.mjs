@@ -3,6 +3,7 @@
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut.
 //   node tools/asc-gamecenter.mjs lista          vad som finns
 //   node tools/asc-gamecenter.mjs allt           skapa det som saknas (förmågan, Game Center, topplistor, prestationer, språk, bilder)
+//   node tools/asc-gamecenter.mjs nya-bilder     byt bilderna på utgivna prestationer (ny version), sedan skicka <id>
 //   node tools/asc-gamecenter.mjs koll           varje prestationsbild måste vara COMPLETE (AWAITING_UPLOAD ger 409 i inskicket)
 //   node tools/asc-gamecenter.mjs version <v>    koppla Game Center till appversionen <v> (inför inskicket av bygget)
 //   node tools/asc-gamecenter.mjs skicka [<id>]  topplistornas och prestationernas versioner i ett inskick (eller bara läget)
@@ -195,4 +196,34 @@ if (cmd === 'koll') {
     }
   }
   console.log(`${ok} bilder COMPLETE, ${fel} inte klara`);
+}
+// byt prestationernas bilder (omritningen 22 dec): en utgiven version är låst, så en ny version skapas och får nya bilder.
+// Går att köra om: bilder som redan har rätt storlek i den nya versionen hoppas över. Versionerna följer med `skicka <id>`.
+if (cmd === 'nya-bilder') {
+  const gd = await detalj(); let klara = 0, fel = 0;
+  const REDIGERBAR = ['PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW', 'DEVELOPER_REJECTED', 'REJECTED'];
+  for (const a of await alla(`/v1/gameCenterDetails/${gd.id}/gameCenterAchievementsV2?limit=200`)) {
+    const A = PRESTATIONER.find((p) => p.id === a.attributes.vendorIdentifier); if (!A) continue;
+    let v = (await alla(`/v2/gameCenterAchievements/${a.id}/versions?limit=50`)).sort((x, y) => (y.attributes.version || 0) - (x.attributes.version || 0))[0];
+    if (!REDIGERBAR.includes(v?.attributes.state)) {
+      v = (await call('POST', '/v2/gameCenterAchievementVersions', { data: { type: 'gameCenterAchievementVersions', relationships: { achievement: rel('gameCenterAchievements', a.id) } } })).data;
+      console.log(`+ ${A.id}: ny version ${v.attributes.version} (${v.attributes.state})`);
+    }
+    const fil = `app/store/gamecenter/${A.bild}.png`, data = fs.readFileSync(fil), lok = await alla(`/v2/gameCenterAchievementVersions/${v.id}/localizations?limit=50`);
+    for (const locale of SPRAK) try {
+      let l = lok.find((x) => x.attributes.locale === locale);
+      if (!l) l = (await call('POST', '/v2/gameCenterAchievementLocalizations', { data: { type: 'gameCenterAchievementLocalizations', attributes: { locale, name: A.namn[locale], beforeEarnedDescription: A.fore[locale], afterEarnedDescription: A.efter[locale] }, relationships: { version: rel('gameCenterAchievementVersions', v.id) } } })).data;
+      const har = (await tyst404(call('GET', `/v2/gameCenterAchievementLocalizations/${l.id}/image`)))?.data;
+      if (har && har.attributes.fileSize === data.length && har.attributes.assetDeliveryState?.state === 'COMPLETE') { klara++; continue; }
+      if (har) await call('DELETE', `/v2/gameCenterAchievementImages/${har.id}`);
+      const im = (await call('POST', '/v2/gameCenterAchievementImages', { data: { type: 'gameCenterAchievementImages', attributes: { fileName: `${A.bild}.png`, fileSize: data.length }, relationships: { localization: rel('gameCenterAchievementLocalizations', l.id) } } })).data;
+      for (const op of im.attributes.uploadOperations || []) {
+        const r = await fetch(op.url, { method: op.method, headers: Object.fromEntries((op.requestHeaders || []).map((h) => [h.name, h.value])), body: data.subarray(op.offset, op.offset + op.length) });
+        if (!r.ok) throw new Error(`uppladdning ${r.status}`);
+      }
+      await call('PATCH', `/v2/gameCenterAchievementImages/${im.id}`, { data: { type: 'gameCenterAchievementImages', id: im.id, attributes: { uploaded: true } } });
+      klara++; console.log(`  ✓ ${A.bild} ${locale}`);
+    } catch (e) { fel++; console.log(`  ✗ ${A.bild} ${locale}: ${e.message.slice(0, 300)}`); }
+  }
+  console.log(`${klara} bilder på plats, ${fel} fel`); process.exitCode = fel ? 1 : 0;
 }

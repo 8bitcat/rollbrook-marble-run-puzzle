@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 9100 + Math.floor(Math.random() * 300);
+const PORT = 20000 + (process.pid % 20000); // flera språk kan köras samtidigt
 const IAP = process.argv[2] === 'iap';
 const ALLA = ['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms'];
 const SPRAK = IAP ? ['en'] : process.argv[2] === 'alla' ? ALLA : process.argv[2] ? [process.argv[2]] : ['en', 'sv'];
@@ -85,7 +85,7 @@ for (const lang of SPRAK) for (const enh of ENHETER) {
       r(0, 0, lw, lh, PAL.tra4);
       for (let y = 9; y < lh - 3; y += 10) { r(0, y, lw, 1, PAL.tra5); r(0, y + 1, lw, 1, PAL.tra3); }
       r(0, lh - 3, lw, 1, PAL.tra3); r(0, lh - 2, lw, 2, PAL.kontur);
-      const sc = F.wrap(txt, lw - 16, 2).length <= 2 ? 2 : 1; // samma storlek på alla bilder
+      const sc = (W > 2000 ? [3, 2, 1] : [2, 1]).find((k) => F.wrap(txt, lw - 16, k).length <= 2 && F.wrap(txt, lw - 16, k).length * F.LINE * k < lh - 6) || 1;
       const rader = F.wrap(txt, lw - 16, sc), rh = F.LINE * sc, y0 = Math.round((lh - 3 - rader.length * rh) / 2) + sc;
       rader.forEach((t, i) => F.text(bx, t, lw / 2, y0 + i * rh, { scale: sc, align: 'c', color: PAL.vit, shadow: PAL.tra5, outline: PAL.kontur }));
       const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
