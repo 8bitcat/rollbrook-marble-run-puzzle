@@ -16,7 +16,7 @@ export const SKU = (k) => PFX + k;
 // pris och valuta för statistiken: StoreKits siffror, annars dollarpriset i data.js
 export const prisFor = (k) => rawPris[k] || { pris: parseFloat(String(KOP[k]?.usd || '').replace(/[^0-9.]/g, '')) || 0, valuta: 'USD' };
 let kopPagar = false;
-export const priceText = (k) => prices[k] || (canBuy() ? KOP[k].usd : KOP[k].usd);
+export const priceText = (k) => prices[k] || (plug() ? '...' : KOP[k].usd);   // kopkollen: inget pris förrän App Store har svarat
 
 function book(tx) {
   const id = String(tx?.productIdentifier || '');
@@ -66,7 +66,7 @@ export function startShop(onBought) {
   if (!NP) return;
   // köp som blir klara senare (Ask to Buy) skickas till statistiken här; vanliga köp skickas av main.js
   try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) { const p = prisFor(k); try { S8()?.kop?.(SKU(k), p.pris, p.valuta); } catch { /* ok */ } } onBought?.(k); } }); } catch { /* ok */ }
-  NP.getProducts({ productIdentifiers: Object.keys(KOP).map((k) => PFX + k), productType: 'inapp' })
+  NP.getProducts({ productIdentifiers: Object.keys(KOP).map((k) => PFX + k), productType: 'inapp', vantaTills: true })
     .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (KOP[k] && pr.price != null && pr.currencyCode) rawPris[k] = { pris: Number(pr.price), valuta: String(pr.currencyCode) }; if (KOP[k] && pr.priceString) { const ps = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); prices[k] = known(ps) ? ps : (pr.price != null && pr.currencyCode ? `${pr.price} ${pr.currencyCode}` : ps.replace(/[^0-9.,' ]/g, '').trim() || KOP[k].usd); } } onBought?.(null); })
     .catch(() => {});
   setTimeout(() => { restore(true).then((n) => { if (n > 0) onBought?.(null); }).catch(() => {}); }, 3000);
