@@ -11,7 +11,7 @@ async function prov(nr, W, H, D) {
   await pg.goto(`http://127.0.0.1:${PORT}/?lang=sv&notch=1`); await pg.waitForFunction(() => window.__visa && window.__zon); await pg.waitForTimeout(300);
   const los = await pg.evaluate(async (nr) => {
     const S = window.__S, st = () => { for (let i = 0; i < 9 && window.__R.namn; i++) window.__stang(); };
-    S.guide.klar = true; for (let i = 0; i < (nr < 0 ? 90 : Math.max(nr, 5)); i++) S.stjarnor[i] = 3; for (const k of ['tratt', 'studs', 'vaxel', 'sluss', 'magnet', 'tunnel', 'hiss', 'deltunnel', 'kugg']) S.sett[k] = 1;
+    S.guide.klar = true; for (let i = 0; i < (nr < 0 ? 135 : Math.max(nr, 5)); i++) S.stjarnor[i] = 3; for (const k of ['tratt', 'studs', 'vaxel', 'sluss', 'magnet', 'tunnel', 'hiss', 'deltunnel', 'kugg']) S.sett[k] = 1;
     st(); if (nr < 0) { window.__kvarn(); await new Promise((r) => setTimeout(r, 700)); st(); window.__zon('verkstad').gor(); } else window.__spela(nr);
     await new Promise((r) => setTimeout(r, 600)); st(); await new Promise((r) => setTimeout(r, 100));
     return nr < 0 ? [['k', 3, 5]] : (await import('./js/spel.js')).SP.bana.losning;
@@ -33,5 +33,5 @@ async function prov(nr, W, H, D) {
   } else console.log('✓ verkstaden: del dragen från andra raden');
   await ctx.close();
 }
-await Promise.allSettled([prov(0, 390, 844, 3), prov(12, 375, 667, 2), prov(37, 430, 932, 3), prov(54, 390, 844, 3), prov(76, 820, 1180, 2), prov(-1, 390, 844, 3)]).then((a) => a.forEach((x) => { if (x.status === 'rejected') { fel++; console.log('✗', x.reason.message.split('\n')[0]); } }));
+await Promise.allSettled([prov(0, 390, 844, 3), prov(12, 375, 667, 2), prov(37, 430, 932, 3), prov(54, 390, 844, 3), prov(76, 820, 1180, 2), prov(92, 390, 844, 3), prov(107, 375, 667, 2), prov(124, 390, 844, 3), prov(-1, 390, 844, 3)]).then((a) => a.forEach((x) => { if (x.status === 'rejected') { fel++; console.log('✗', x.reason.message.split('\n')[0]); } }));
 console.log(fel ? `${fel} FEL` : 'inga fel'); await br.close(); srv.close(); process.exit(fel ? 1 : 0);

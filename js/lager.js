@@ -1,8 +1,7 @@
 // Rollbrook – det som sparas (localStorage): banor och stjärnor, ledtrådar, kulsamlingen, svit, dagens gåva och köpen.
-import { GAVOR, KOP, PER_VANING, BYGGDA_VANINGAR, SKAL } from './data.js';
+import { GAVOR, KOP, PER_VANING, BYGGDA_VANINGAR, SKAL, BRAM, LEDGAVA } from './data.js';
 
 const NYCKEL = 'rollbrook.spar';
-const DAG = 864e5;
 export const ANTAL_BANOR = PER_VANING * BYGGDA_VANINGAR;
 
 function ny() {
@@ -22,8 +21,9 @@ function ny() {
     dagens: { datum: '', gjord: false, delar: 0, forsok: 0 },
     guide: { steg: 0, klar: false },
     mastare: {},             // banans nummer → 1 när den klarats med en del färre än målet (rapporten s4)
-    dsvit: { n: 0, sista: '' },
-    verkstad: [],            // delarna i verkstaden (rapporten s2)   // dagens bana dagar i rad (rapporten s6: 30 i rad ger Kometen)
+    dsvit: { n: 0, sista: '' },   // dagar med dagens bana klarad (30 ger Kometen)
+    mil: 0,                  // hur många belöningar för var femte klarad bana som är utdelade (banbeloning)
+    verkstad: [],            // delarna i verkstaden (rapporten s2)
     dagar: [], nick: '', ljud: { musik: 0.7, ljud: 1 }, sett: {},
     ab: Math.random() < 0.5 ? 'a' : 'b',   // G4: A/B-variant per installation (b får lådan efter bana 6, a efter bana 8)
   };
@@ -35,6 +35,9 @@ function lasIn() {
       const b = ny();
       for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
       for (const k of ['svit', 'gava', 'kop', 'erbj', 'dagens', 'guide', 'ljud', 'dsvit']) s[k] = { ...b[k], ...(s[k] || {}) };
+      // dagarna räknas ihop och nollas aldrig: den som haft en längre svit förut får tillbaka den
+      s.svit.n = Math.max(s.svit.n || 0, s.svit.bast || 0);
+      s.dsvit.n = Math.max(s.dsvit.n || 0, s.dagensAntal || 0);
       return s;
     }
   } catch { /* trasig sparning: börja om */ }
@@ -56,25 +59,18 @@ if (typeof window !== 'undefined') {
 
 // ---------- dagar (telefonens lokala datum) ----------
 export const idag = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const dagSkillnad = (a, b) => Math.round((Date.parse(b + 'T12:00:00') - Date.parse(a + 'T12:00:00')) / DAG);
 export function markeraDag() {
   const d = idag();
   if (!S.dagar.includes(d)) { S.dagar.push(d); if (S.dagar.length > 60) S.dagar.shift(); spara(); }
 }
 export const speldagar = () => S.dagar.length;
 
-// ---------- svit: dagar i rad med en klarad bana. En missad dag förlåts (men bara en i taget). ----------
-export function svitNu() {
-  if (!S.svit.sista) return 0;
-  return dagSkillnad(S.svit.sista, idag()) <= 2 ? S.svit.n : 0;
-}
+// ---------- speldagar: dagar med en klarad bana. De läggs ihop, och en missad dag tar aldrig bort något. ----------
+export const svitNu = () => S.svit.n;
 export function svitKlar() {
   const d = idag();
   if (S.svit.sista === d) return { n: S.svit.n, ny: false };
-  const gap = S.svit.sista ? dagSkillnad(S.svit.sista, d) : 99;
-  if (gap === 1) S.svit.n += 1;
-  else if (gap === 2 && S.svit.forlat !== S.svit.sista) { S.svit.n += 1; S.svit.forlat = d; }
-  else S.svit.n = 1;
+  S.svit.n += 1;
   S.svit.sista = d; S.svit.bast = Math.max(S.svit.bast, S.svit.n);
   spara();
   return { n: S.svit.n, ny: true };
@@ -142,7 +138,7 @@ export function stjarnorFor(delar, par) { return delar <= par ? 3 : delar <= par
 
 // ---------- erbjudanden ----------
 // Banbyggarens låda (startpaketet, G2) erbjuds efter bana 8 (variant b: bana 6), eller när samma bana har körts fem
-// gånger utan att klaras, i 72 timmar (sedan finns den kvar i butiken)
+// gånger utan att klaras. Skylten på kvarnen visas i 72 timmar; lådan finns alltid kvar i butiken till samma pris
 export function ladaErbjudande(fast = false) {
   if (ager('lada') || obegransat()) return null;
   if (!S.erbj.lada && (antalKlara() >= (S.ab === 'b' ? 6 : 8) || fast)) { S.erbj.lada = Date.now(); spara(); }
@@ -153,11 +149,28 @@ export function ladaErbjudande(fast = false) {
 export const mastareTot = () => Object.keys(S.mastare || {}).length;
 // månadens kula: man1–man12 efter månaden i dag
 export const manadSkal = (t = Date.now()) => 'man' + (new Date(t).getMonth() + 1);
-// dagens bana klarad första gången i dag: räkna dagar i rad
+// dagens bana klarad första gången i dag: räkna dagarna (de behöver inte komma i rad)
 export function dagensSvit() {
-  const d = idag(), igar = idag(Date.now() - DAG);
+  const d = idag();
   if (S.dsvit.sista === d) return S.dsvit.n;
-  S.dsvit = { n: S.dsvit.sista === igar ? S.dsvit.n + 1 : 1, sista: d };
+  S.dsvit = { n: S.dsvit.n + 1, sista: d };
   S.dagensAntal = (S.dagensAntal || 0) + 1;   // alla dagliga banor (Game Center-prestationen, rapporten s7)
   return S.dsvit.n;
+}
+
+// ---------- gratis ledtrådar för det man klarar ----------
+// var femte klarad bana ger ledtrådar. Räknas på antalet klara banor, så att den som redan
+// har klarat banor före uppdateringen får allt i efterhand. → { banor, led } eller null
+export function banbeloning() {
+  const n = Math.floor(antalKlara() / 5);
+  if (S.mil >= n) return null;
+  let led = 0;
+  while (S.mil < n) led += ++S.mil % 3 ? LEDGAVA.var5 : LEDGAVA.var15;
+  S.ledtradar += led; spara(true);
+  return { banor: n * 5, led };
+}
+// Brams gratis hjälp: ska han visa en del nu? (räknas per bana: S.missar och S.bramHjalp)
+export function bramDags(nr) {
+  const m = (S.missar || {})[nr] || 0, fatt = (S.bramHjalp || {})[nr] || 0;
+  return m >= BRAM.forsta + BRAM.sedan * fatt;
 }

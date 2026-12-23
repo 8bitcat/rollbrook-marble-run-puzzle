@@ -83,6 +83,31 @@ export const PLAN = [
     hinkar: [2, i < 5 ? 2 : 3], blandat: i % 2 === 1, farger: [2, i < 3 ? 3 : 4], kulor: [2, 4],
     par: [3 + (i >= 4 ? 1 : 0), 4 + (i >= 7 ? 1 : 0)], stenar: [2, 4 + (i >> 2)],
   })),
+  // Våning 7–9 (balansen 23 dec): delar som redan sitter fast på tavlan. behovs = lösningen ska inte klaras om de fasta delarna tas bort.
+  // Våning 7: Vattenloftet – fasta kulhissar och magnetrännor
+  F({ delar: ['r', 'v'], fast: ['hiss'], behovs: true, kulor: [2, 3], par: [1, 2], stenar: [0, 1] }),
+  F({ delar: ['r', 'v', 'o'], fast: ['hiss'], behovs: true, hinkar: [2, 2], farger: [2, 2], par: [2, 3], stenar: [1, 1] }),
+  F({ delar: ['r', 'v', 'h'], fast: ['magnet'], behovs: true, hinkar: [2, 2], farger: [2, 2], par: [2, 3], stenar: [1, 2] }),
+  ...Array.from({ length: 12 }, (_, i) => F({
+    delar: ['r', 'v', 'o', 'x', 'm', 'S', 'h', 'u'].slice(0, 3 + (i % 6)), fast: [['hiss'], ['magnet'], ['hiss', 'magnet']][i % 3], behovs: true,
+    hinkar: [2, i < 6 ? 2 : 3], blandat: i % 2 === 1, farger: [2, i < 4 ? 3 : 4], kulor: [2, 4],
+    par: [3, i < 5 ? 3 : 4], stenar: [1, 2 + (i >> 2)],
+  })),
+  // Våning 8: Kuggrummet – fasta kugghjulsrännor och växlar
+  F({ delar: ['r', 'v'], fast: ['kugg'], behovs: true, kulor: [3, 4], par: [1, 2], stenar: [0, 1] }),
+  F({ delar: ['r', 'v', 'k'], fast: ['vaxel'], behovs: true, blandat: true, farger: [2, 2], kulor: [4, 4], par: [2, 3], stenar: [0, 1] }),
+  F({ delar: ['r', 'o', 'v'], fast: ['kugg'], behovs: true, hinkar: [2, 2], farger: [2, 2], kulor: [2, 4], par: [2, 3], stenar: [1, 2] }),
+  ...Array.from({ length: 12 }, (_, i) => F({
+    delar: ['r', 'v', 'o', 'm', 'x', 'S', 'k', 'h'].slice(0, 3 + (i % 6)), fast: [['kugg'], ['vaxel'], ['kugg', 'studsar']][i % 3], behovs: true,
+    hinkar: [i % 3 === 1 ? 1 : 2, i < 6 ? 2 : 3], blandat: i % 2 === 1 || i % 3 === 1, farger: [2, i < 4 ? 3 : 4], kulor: [2, 4],
+    par: [3, i < 4 ? 3 : 4], stenar: [1, 2 + (i >> 2)],
+  })),
+  // Våning 9: Vindkammaren – två fasta delar åt gången, med hela lådan
+  ...Array.from({ length: 15 }, (_, i) => F({
+    delar: ['r', 'v', 'o', 'x', 'm', 'S', 'h', 'k', 'u'].slice(0, 4 + (i % 6)), fast: [['hiss', 'kugg'], ['tunnel', 'magnet'], ['vaxel', 'hiss'], ['kugg', 'magnet'], ['tunnel', 'kugg']][i % 5], behovs: true,
+    hinkar: [2, i < 8 ? 2 : 3], blandat: i % 2 === 0, farger: [2, i < 4 ? 3 : 4], kulor: [2, 4],
+    par: [i < 2 ? 2 : 3, 4], stenar: [1, 3],
+  })),
 ];
 // dagens bana: en egen hög, blandade delar, par 2–4
 const DAGENS = Array.from({ length: 60 }, (_, i) => F({
@@ -127,6 +152,7 @@ function forsok(cfg, R) {
   const tom = () => { for (let i = 0; i < 50; i++) { const k = R.int(0, 7), r = R.int(2, 9); if (karta[r][k] === '.') return [k, r]; } return null; };
   for (let i = R.int(...cfg.stenar); i > 0; i--) { const p = tom(); if (p) karta[p[1]][p[0]] = '#'; }
   if (cfg.fast.includes('sluss')) { const p = tom(); if (p) karta[p[1]][p[0]] = R.val(farger); }
+  for (const [namn, tecken] of [['hiss', 'hH'], ['kugg', 'kK'], ['vaxel', 'xX'], ['magnet', 'mn'], ['studsar', 'oo']]) if (cfg.fast.includes(namn)) for (let i = namn === 'studsar' ? 2 : 1; i > 0; i--) { const p = tom(); if (p) karta[p[1]][p[0]] = R.val([...tecken]); }
   if (cfg.fast.includes('tunnel')) {
     const a = tom(); if (!a) return null; karta[a[1]][a[0]] = 't';
     let b = null; for (let i = 0; i < 40 && !b; i++) { const p = tom(); if (p && p[1] > a[1] + 1) b = p; }
@@ -178,12 +204,16 @@ function forsok(cfg, R) {
   const klarar = (d) => [0, 0.004, 0.013].every((puff) => korHela(M, bana, d, { puff }).klar);
   if (!klarar(delar)) return null;
   if (korHela(M, bana, []).klar) return null;
+  // de fasta delarna ska göra nytta: utan dem får lösningen inte fungera
+  const utan = (d) => korHela(M, { ...bana, karta: bana.karta.map((rad, r) => (r === 0 || r === RAD - 1 ? rad : rad.replace(/[hHkKxXmntT]/g, '.'))) }, d).klar;
+  if (cfg.behovs && utan(delar)) return null;
   // ta bort delar så länge det går
   let los = [...delar];
   for (let byt = true; byt && los.length > 1;) {
     byt = false;
     for (let i = 0; i < los.length; i++) { const f = los.filter((_, j) => j !== i); if (klarar(f)) { los = f; byt = true; break; } }
   }
+  if (cfg.behovs && utan(los)) return null;
   if (los.length < cfg.par[0] || los.length > cfg.par[1]) return null;
   if (cfg.ny && !harNy(los, cfg.ny)) return null;
   // en ensam tunnelhalva gör ingenting: lösningen ska ha hela par
@@ -202,6 +232,10 @@ function gor(id, fro) {
   const nr = parseInt(String(id).replace('d', ''), 10);
   let cfg = dag ? DAGENS[nr] : PLAN[nr];
   if (cfg && process.env.LOSSA) cfg = { ...cfg, par: [Math.max(2, cfg.par[0] - 1), cfg.par[1]], stenar: [cfg.stenar[0], Math.min(cfg.stenar[1], 3)] };
+  // våning 7–9 med LOSSA: två hinkar, högst tre färger och färre stenar, annars hittas ingen lösning med fasta delar
+  if (cfg?.behovs && process.env.LOSSA) cfg = { ...cfg, hinkar: [cfg.hinkar[0], Math.min(2, cfg.hinkar[1])], farger: [2, Math.min(3, cfg.farger[1])], kulor: [2, 3], stenar: [0, 2], par: [3, 4] };
+  // LOSSA=2: som ovan men en färg per hink och bara den första sortens fasta del (banorna 113 och 126)
+  if (cfg?.behovs && process.env.LOSSA === '2') cfg = { ...cfg, blandat: false, farger: [2, 2], fast: cfg.fast.slice(0, 1) };
   if (!cfg) throw new Error('ingen sådan bana: ' + id);
   const R = rng((fro || 1000) * 7919 + nr * 104729 + (dag ? 55555 : 0));
   const t0 = Date.now();

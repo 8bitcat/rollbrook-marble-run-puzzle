@@ -3,8 +3,8 @@ import { VERSION, WEB, APP_STORE_ID, BUNDLE, STATS_APP } from './config.js';
 import { T, tal, manadNamn } from './sprak.js';
 import { g, V, PAL, rect, anpassa, panel, skriv, textW, zonerKlara, pekskarm, pek, zonAv, nyZon } from './skarm.js';
 import * as RT from './ritning.js';
-import { S, nySpelare, spara, markeraDag, speldagar, svitKlar, idag, ladaErbjudande, ager, anvandLedtrad, harLedtrad, stjarnorFor, nastaBana, banaOppen, klar, antalKlara, vaningKlar, harSkal, gavaKlar, mastareTot, manadSkal, dagensSvit, ANTAL_BANOR } from './lager.js';
-import { KOP, PER_VANING, TECKEN_TYP, NY_DEL, VANINGAR, SKAL, SKALORDNING } from './data.js';
+import { S, nySpelare, spara, markeraDag, speldagar, svitKlar, idag, ladaErbjudande, banbeloning, bramDags, ager, anvandLedtrad, harLedtrad, stjarnorFor, nastaBana, banaOppen, klar, antalKlara, vaningKlar, harSkal, gavaKlar, mastareTot, manadSkal, dagensSvit, ANTAL_BANOR } from './lager.js';
+import { KOP, PER_VANING, TECKEN_TYP, NY_DEL, VANINGAR, SKAL, SKALORDNING, DAGSKAL } from './data.js';
 import { MASTARE } from './mastare.js';
 import { BANOR } from './banor.js';
 import { SP, startaBana, kor, stoppa, uppdatera, angra, rensa, ledtrad, vaxlaFart, vidHandelse, dagNr, ritning } from './spel.js';
@@ -171,10 +171,10 @@ vidHandelse((typ, d) => {
       ljud.spela('miss'); st8('miss');
       if (SP.dagens || SP.verkstad || klar(SP.nr)) break;
       const nr = SP.nr; S.missar = S.missar || {}; S.missar[nr] = (S.missar[nr] || 0) + 1; spara();
-      // hjälp först, sedan lådan (rapporten m4/p2): tredje missen på en bana ger en gratis ledtråd från Bram, en gång per bana
+      // hjälp först, sedan lådan (rapporten m4/p2): tredje missen på en bana ger en gratis ledtråd från Bram, och sedan var femte miss
       S.bramHjalp = S.bramHjalp || {};
-      if (S.missar[nr] >= 3 && !S.bramHjalp[nr] && !(guideSteg() === 'ledtrad' && guideSyns())) { S.bramHjalp[nr] = 1; spara(); st8('bram_hjalp_visad'); setTimeout(() => visa('bramhjalp'), 900); break; }
-      if ((S.korningar[nr] || 0) >= 5) { const kvar = ladaErbjudande(true); if (kvar && !S.erbj.ladaSedd) { S.erbj.ladaSedd = true; st8('erbjudande_visat'); st8('erbj_lada_fast'); setTimeout(() => visa('erbjudande', { k: 'lada', kvar: ladaErbjudande }), 900); } }
+      if (bramDags(nr) && !(guideSteg() === 'ledtrad' && guideSyns())) { S.bramHjalp[nr] = (S.bramHjalp[nr] || 0) + 1; spara(); st8('bram_hjalp_visad'); setTimeout(() => visa('bramhjalp'), 900); break; }
+      if ((S.korningar[nr] || 0) >= 5) { const kvar = ladaErbjudande(true); if (kvar && !S.erbj.ladaSedd && erbjOk()) { S.erbj.ladaSedd = true; st8('erbjudande_visat'); st8('erbj_lada_fast'); setTimeout(() => visa('erbjudande', { k: 'lada' }), 900); } }
       break;
     }
     default: break;
@@ -192,7 +192,12 @@ function vinst(res) {
   const par = SP.bana.par, n = stjarnorFor(res.delar, par);
   ljud.spela('win');
   const sv = svitKlar();
-  if (sv.ny) for (const [m, skal] of [[3, 'stjarna'], [7, 'regnbage']]) if (sv.n >= m && !S.skal[skal]) { S.skal[skal] = 1; setTimeout(() => visa('beloning', { titel: T(['New marble!', 'Ny kula!']), bild: RT.kula('B', skal), text: T(['{0} days in a row! A new marble pattern for your collection.', '{0} dagar i rad! Ett nytt kulmönster till samlingen.'], m) }), 50); }
+  if (sv.ny) {
+    // den som spelat länge före uppdateringen kan få flera på en gång: då visas den sista
+    const nya = DAGSKAL.filter(([m, skal]) => sv.n >= m && !S.skal[skal]);
+    for (const [, skal] of nya) S.skal[skal] = 1;
+    if (nya.length) { const [m, skal] = nya[nya.length - 1]; setTimeout(() => visa('beloning', { titel: T(['New marble!', 'Ny kula!']), bild: RT.kula('B', skal), text: T(['{0} days played! A new marble pattern for your collection.', '{0} speldagar! Ett nytt kulmönster till samlingen.'], m) }), 50); }
+  }
   if (SP.dagens) {
     const forsta = !(S.dagens.datum === idag() && S.dagens.gjord);
     const basta = forsta || res.delar < S.dagens.delar;
@@ -203,12 +208,12 @@ function vinst(res) {
       GC.kolla({ dagensPoang: n * 10000 + poang }).catch(() => {});
     }
     if (!S.skal.bubbla) { S.skal.bubbla = 1; setTimeout(() => visa('beloning', { titel: T(['Rare marble!', 'Sällsynt kula!']), bild: RT.kula('R', 'bubbla'), text: T(['The Bubbly marble is yours. It only comes from the daily level.', 'Den Bubbliga kulan är din. Den finns bara i dagens bana.']) }), 50); }
-    // månadens kula och 30 dagar i rad (rapporten s6)
+    // månadens kula och 30 dagliga banor (rapporten s6)
     if (forsta) {
       const ds = dagensSvit(), mk = manadSkal();
       st8('dagens_svit_' + Math.min(ds, 30));
       if (!S.skal[mk]) { S.skal[mk] = 1; st8('manad_kula'); setTimeout(() => visa('beloning', { titel: T(['Marble of the month!', 'Månadens kula!']), bild: RT.kula('B', mk), text: T(['The {0} marble is yours. It only comes from the daily level this month.', '{0}kulan är din. Den finns bara i dagens bana den här månaden.'], manadNamn(+mk.slice(3), true)) }), 60); }
-      if (ds >= 30 && !S.skal.komet) { S.skal.komet = 1; st8('komet'); setTimeout(() => visa('beloning', { titel: T(['Rare marble!', 'Sällsynt kula!']), bild: RT.kula('Y', 'komet'), text: T(['30 daily levels in a row! The Comet marble is yours.', '30 dagliga banor i rad! Kometkulan är din.']) }), 70); }
+      if (ds >= 30 && !S.skal.komet) { S.skal.komet = 1; st8('komet'); setTimeout(() => visa('beloning', { titel: T(['Rare marble!', 'Sällsynt kula!']), bild: RT.kula('Y', 'komet'), text: T(['30 daily levels! The Comet marble is yours.', '30 dagliga banor! Kometkulan är din.']) }), 70); }
     }
     spara(true);
     st8('dagens_klar');
@@ -233,16 +238,18 @@ function vinst(res) {
   if (forstaGang) { st8('klar_' + (nr + 1)); if (nr === 0) st8('forsta_vinst'); if ([2, 4, 9, 14].includes(nr)) st8('steg_bana' + (nr + 1)); }
   if (n === 3 && forra < 3) st8('tre_stjarnor');
   guideHandelse('vinst');
+  // var femte klarad bana: ledtrådar. På en våningens sista bana står de i våningens ruta.
+  const bel = forstaGang ? banbeloning() : null;
   // våningen klar: belöning
   const v = Math.floor(nr / PER_VANING);
   if (forstaGang && vaningKlar(v)) {
-    st8('vaning_' + (v + 1));
+    st8('vaning_' + (v + 1)); window.balans8?.niva(v + 1);
     S.tand = v;   // nästa gång kvarnen visas tänds våningen (rapporten a5)
     const skal = v === 0 ? 'rand' : v === 1 ? 'kvarn' : null;
     if (skal && !S.skal[skal]) S.skal[skal] = 1;
     spara(true);
-    setTimeout(() => visa('beloning', { titel: T(['Floor complete!', 'Våningen klar!']), bild: skal ? RT.kula('Y', skal) : RT.ikon('trofe'), text: T(['{0} is running again! The water wheel turns faster.', '{0} går igen! Vattenhjulet snurrar fortare.'], T(VANINGAR[v].namn)) + (skal ? ' ' + T(['New marble pattern for your collection.', 'Nytt kulmönster till samlingen.']) : '') }), 60);
-  }
+    setTimeout(() => visa('beloning', { titel: T(['Floor complete!', 'Våningen klar!']), bild: skal ? RT.kula('Y', skal) : RT.ikon('trofe'), text: T(['{0} is running again! The water wheel turns faster.', '{0} går igen! Vattenhjulet snurrar fortare.'], T(VANINGAR[v].namn)) + (skal ? ' ' + T(['New marble pattern for your collection.', 'Nytt kulmönster till samlingen.']) : '') + (bel ? ' ' + T(['+{0} hints!', '+{0} ledtrådar!'], bel.led) : '') }), 60);
+  } else if (bel) setTimeout(() => visaBanbeloning(bel), 60);
   if (forstaGang && (nr >= 4 || n === 3)) happyMoment(n === 3 ? 'tre' : 'bana', speldagar());
   const nasta = nr + 1 < ANTAL_BANOR && banaOppen(nr + 1) ? nr + 1 : null;
   GC.kolla().catch(() => {});
@@ -250,15 +257,25 @@ function vinst(res) {
   // notisfrågan efter första framgången
   if (canAsk() && antalKlara() >= 1 && !S.sett.notisFragad) { S.sett.notisFragad = true; spara(); visa('notis'); }
 }
+// belöningen för var femte klarad bana (lager.js banbeloning)
+function visaBanbeloning(b) {
+  const led = b.led === 1 ? T(['+1 hint!', '+1 ledtråd!']) : T(['+{0} hints!', '+{0} ledtrådar!'], b.led);
+  st8('banbeloning');
+  visa('beloning', { titel: T(['{0} levels solved!', '{0} banor klara!'], b.banor), ikon: 'ledtrad', text: led });
+}
+// Högst ett erbjudande per spelpass, alla sorter ihop. Ett nytt pass börjar när appen startas eller har legat i bakgrunden i en halvtimme.
+let erbjVisat = false, gomd = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) gomd = Date.now(); else if (gomd && Date.now() - gomd > 30 * 60e3) erbjVisat = false; });
+function erbjOk() { if (erbjVisat) return false; erbjVisat = true; return true; }
 // erbjudandena dyker upp en gång vid rätt tillfälle; sedan finns de kvar i butiken
 function erbjudanden() {
-  if (guideAktiv()) return;
+  if (guideAktiv() || erbjVisat) return;
   const kvar = ladaErbjudande();
-  if (kvar && !S.erbj.ladaSedd) { S.erbj.ladaSedd = true; st8('erbjudande_visat'); st8('erbj_lada'); visa('erbjudande', { k: 'lada', kvar: ladaErbjudande }); return; }
+  if (kvar && !S.erbj.ladaSedd && erbjOk()) { S.erbj.ladaSedd = true; st8('erbjudande_visat'); st8('erbj_lada'); visa('erbjudande', { k: 'lada' }); return; }
   // Kvarnnyckeln: när första våningen är halvvägs
-  if (antalKlara() >= 8 && !vaningKlar(0) && !S.erbj.nyckel && !ager('nyckel') && !ager('hela')) { S.erbj.nyckel = true; st8('erbjudande_visat'); st8('erbj_nyckel'); visa('erbjudande', { k: 'nyckel' }); return; }
+  if (antalKlara() >= 8 && !vaningKlar(0) && !S.erbj.nyckel && !ager('nyckel') && !ager('hela') && erbjOk()) { S.erbj.nyckel = true; st8('erbjudande_visat'); st8('erbj_nyckel'); visa('erbjudande', { k: 'nyckel' }); return; }
   // Hela kvarnen: när första våningen är klar
-  if (vaningKlar(0) && S.tand == null && !tandPagar() && !S.erbj.hela && !ager('hela')) { S.erbj.hela = true; st8('erbjudande_visat'); st8('erbj_hela'); visa('erbjudande', { k: 'hela' }); }
+  if (vaningKlar(0) && S.tand == null && !tandPagar() && !S.erbj.hela && !ager('hela') && erbjOk()) { S.erbj.hela = true; st8('erbjudande_visat'); st8('erbj_hela'); visa('erbjudande', { k: 'hela' }); }
 }
 
 // ---------- spelvyns knappar ----------
@@ -273,7 +290,7 @@ vidSpelvy((typ, d) => {
     case 'angra': angra(); break;
     case 'rensa': rensa(); break;
     case 'ledtrad': {
-      if (!harLedtrad()) { st8('ledtrad_slut'); visa('erbjudande', { k: 'pase', slut: true }); break; }
+      if (!harLedtrad()) { erbjVisat = true; window.balans8?.valutaSlut(); st8('ledtrad_slut'); visa('erbjudande', { k: 'pase', slut: true }); break; }
       const r = ledtrad();
       if (r === 'klar') toast(T(['Your parts already match the solution. Tap RUN!', 'Dina delar stämmer redan med lösningen. Tryck på KÖR!']), PAL.gul0);
       // guidens ledtråd på bana 3 är gratis (rapporten m1)
@@ -412,6 +429,8 @@ if (borta >= 3 && antalKlara() > 0) {
   S.ledtradar += gava; spara(true); st8('valkommen_tillbaka');
   visa('beloning', { titel: T(['Welcome back!', 'Välkommen tillbaka!']), ikon: 'ledtrad', text: T(['Bram saved a gift for you: +{0} hints. The water wheel missed you!', 'Bram har sparat en gåva åt dig: +{0} ledtrådar. Vattenhjulet har saknat dig!'], gava) });
 }
+// den som redan har klarat banor får belöningarna för dem i efterhand (en gång, vid första starten med våning 7–9)
+{ const b = banbeloning(); if (b) visaBanbeloning(b); }
 // första starten går rakt in i första banan (grundregel 2), annars till kvarnen
 if (!klar(0) && !S.guide.klar) spela(0); else ljud.musik('kvarn');
 
@@ -427,7 +446,7 @@ function ritaToast(nu) {
   skriv(tt.s, V.W / 2, y + 6, { align: 'c', color: tt.f });
 }
 function bildruta(nu) {
-  const dt = Math.min(0.1, (nu - forra) / 1000); forra = nu;
+  const dt = Math.min(0.1, (nu - forra) / 1000); forra = nu; if (!document.hidden) window.balans8?.tick(dt);
   const t = nu / 1000;
   if (G.var === 'spel') {
     if (!oppen()) uppdatera(dt);

@@ -13,6 +13,12 @@
 - **Byggkön:** inget jobb väntar. job-000414 blev bygget. job-000416 var en dubblett som jag avbröt själv (CANCELLED) och kräver inget.
 - Inget arbete pågår, och inga bakgrundsjobb körs.
 
+## Balansen (23 dec, grenen balans, ej släppt)
+- `node krav.mjs rollbrook` i C:/GamesProjects/balansagenten svarar I BALANS. Besluten står i BESLUT.md 2026-12-23.
+- 135 banor på nio våningar. Kvarnen visar sex våningar åt gången (VISADE_VANINGAR i data.js).
+- Ändras banor, fysik eller BRAM: kör `node adaptrar/rollbrook-spelare.mjs --kopia rollbrook-balans`, sedan `node agent.mjs rollbrook --fron 3` och kravet igen.
+- Släpps som 1.0.5 när 1.0.3 är godkänd av Apple. `tools/prov.mjs` och `tools/kop-prov.mjs` hör till ett annat spel och fungerar inte här.
+
 ## Väntar
 - **Apples svar på 1.0.3.**
 - **Carls ja till AI-ljudet** (job-000311): 4 låtar och 24 ljud i `D:\GamesProjects\ai-ljud\ut-rb\spel\{music,sfx}`. Ljudsidan får inte delas.
@@ -29,7 +35,7 @@
 ## Kommandon
 - Pusha: `bash tools/push.sh` (8bitcat-token, vanlig `git push` ger 403).
 - Självuppdatering: `node tools/slapp.mjs 1.0.5 "<titel>"` från main.
-- Prov: `node tools/regress.mjs` (90 + 60 banor), `node tools/spelprov.mjs` (riktiga drag), `node tools/i18n.mjs koll`, `node tools/utan-nat.mjs`.
+- Prov: `node tools/regress.mjs` (135 + 60 banor), `node tools/spelprov.mjs` (riktiga drag), `node tools/i18n.mjs koll`, `node tools/utan-nat.mjs`.
 - Bilder: `tools/omritning.mjs`, `tools/storebilder.mjs alla`, `tools/ikon.mjs`, `tools/gc-bilder.mjs` (ikon och märken ritas i `tools/markbilder.js`).
 - Bygge via kön: `jobb.mjs ny --ko bygg …`, sedan `jobb.mjs kor <jobb> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/rollbrook-marble-run-puzzle/ios-linux/kor-bygg.sh <version>`.
   - **Sätt `export MSYS_NO_PATHCONV=1` först i Git Bash.** Annars skrivs sökvägen om och bygget startar aldrig.
