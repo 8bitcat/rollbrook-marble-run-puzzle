@@ -148,6 +148,14 @@ export function kula(f, skal = 'glas', v = 0) {
     }
     if (skal === 'komet') { q(5, 3, vit); q(6, 2, H('#fff0a0')); q(4, 4, rp[0]); q(3, 5, rp[0]); q(2, 6, rp[3]); }
     if (skal === 'solsten') { q(4, 4, H('#fff0a0')); q(4, 3, vit); q(3, 4, vit); q(5, 4, vit); q(4, 5, vit); q(6, 6, H('#f6d050')); }
+    // klarade banor (balansen 23 dec): ring, rutor, blixt, krona, fisk, not och snigel
+    if (skal === 'ring') for (const [x, y] of [[4, 2], [5, 2], [6, 3], [6, 4], [6, 5], [5, 6], [4, 6], [3, 6], [2, 5], [2, 4]]) q(x, y, rp[0]);
+    if (skal === 'rutig') for (let y = 2; y <= 6; y++) for (let x = 2; x <= 6; x++) if ((x + y) % 2) q(x, y, y < 4 ? rp[0] : rp[3]);
+    if (skal === 'blixt') { const G = H('#f6d050'); q(5, 2, G); q(4, 3, G); q(3, 4, G); q(4, 4, H('#fff0a0')); q(5, 4, G); q(4, 5, G); q(3, 6, G); }
+    if (skal === 'krona') { const G = H('#f6d050'); for (const x of [2, 4, 6]) q(x, 3, G); for (let x = 2; x <= 6; x++) { q(x, 4, G); q(x, 5, H('#d8a030')); } q(4, 4, H('#e8604c')); }
+    if (skal === 'fisk') { for (const [x, y] of [[3, 3], [4, 3], [2, 4], [3, 4], [4, 4], [3, 5], [4, 5], [5, 4], [6, 3], [6, 5]]) q(x, y, vit); q(3, 4, rp[3]); }
+    if (skal === 'not') { for (const [x, y] of [[5, 2], [5, 3], [5, 4], [5, 5], [6, 3], [4, 5], [4, 6], [3, 6], [3, 5]]) q(x, y, vit); }
+    if (skal === 'snigel') { const O = H('#e08850'); for (const [x, y] of [[3, 3], [4, 3], [5, 4], [4, 5], [3, 5], [2, 4]]) q(x, y, O); q(4, 4, H('#fff0a0')); for (const x of [3, 4, 5, 6]) q(x, 6, vit); q(6, 5, vit); }
     // glansen: alltid en ljus prick uppe till vänster
     P.px(2, 2, vit); P.px(3, 2, vit); P.px(2, 3, vit); P.px(3, 1, rp[0]); P.px(1, 3, rp[0]);
     P.kontur();

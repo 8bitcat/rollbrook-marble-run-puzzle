@@ -12,12 +12,12 @@ const S0 = (n, x = {}) => ({ kvarn: true, klara: n, ...x });
 const spel = (nr, x = {}) => ({ spel: nr, klara: nr, ...x });
 const ruta = (namn, data = {}, x = {}) => ({ kvarn: true, klara: 22, ruta: namn, data, ...x });
 const SCENER = {
-  'kvarn-ny': S0(0), 'kvarn-pagar': S0(22), 'kvarn-klar': S0(90, { js: "window.__S.kop={...(window.__S.kop||{}),guld:1}" }),
+  'kvarn-ny': S0(0), 'kvarn-pagar': S0(22), 'kvarn-topp': S0(110), 'kvarn-klar': S0(135, { js: "window.__S.kop={...(window.__S.kop||{}),guld:1}" }),
   'bana-02': spel(1), 'bana-07-byggd': spel(6, { los: 1 }), 'bana-13-kor': spel(12, { los: 1, kor: 1500 }), 'bana-20-byggd': spel(19, { los: 1 }),
   'bana-26-kor': spel(25, { los: 1, kor: 1800 }), 'bana-38-byggd': spel(37, { los: 1 }), 'bana-42-kor': spel(41, { los: 1, kor: 2200 }), 'bana-46-byggd': spel(45, { los: 1 }),
   'bana-55-kor': spel(54, { los: 1, kor: 2500 }), 'bana-62-byggd': spel(61, { los: 1 }), 'bana-77-byggd': spel(76, { los: 1 }), 'bana-88-kor': spel(87, { los: 1, kor: 2500 }),
-  'bana-miss': spel(9, { kor: 9000 }), 'dagens-bana': { dagens: 1, klara: 22, los: 1 }, 'verkstad': { kvarn: true, verkstad: 1, klara: 90 },
-  'ruta-banval': ruta('banval', { v: 1 }), 'ruta-banval-last': ruta('banval', { v: 3 }), 'ruta-nydel': ruta('nydel', { typ: 'tratt' }), 'ruta-delinfo': ruta('delinfo', { typ: 'hiss' }), 'ruta-mal': ruta('mal', { par: 4, mastare: 1 }),
+  'bana-93-byggd': spel(92, { los: 1 }), 'bana-108-kor': spel(107, { los: 1, kor: 2200 }), 'bana-125-byggd': spel(124, { los: 1 }), 'bana-miss': spel(9, { kor: 9000 }), 'dagens-bana': { dagens: 1, klara: 22, los: 1 }, 'verkstad': { kvarn: true, verkstad: 1, klara: 90 },
+  'ruta-banval': ruta('banval', { v: 1 }), 'ruta-banval-last': ruta('banval', { v: 3 }), 'ruta-banval-topp': { kvarn: true, klara: 110, ruta: 'banval', data: { v: 7 } }, 'ruta-nydel': ruta('nydel', { typ: 'tratt' }), 'ruta-delinfo': ruta('delinfo', { typ: 'hiss' }), 'ruta-mal': ruta('mal', { par: 4, mastare: 1 }),
   'ruta-vinst': { spel: 12, klara: 12, los: 1, ruta: 'vinst', data: { stjarnor: 3, nr: 12, nasta: 13, par: 3, res: { delar: 3 }, rekord: 1 } }, 'ruta-paus': { spel: 12, klara: 12, ruta: 'paus' }, 'ruta-gava': ruta('gava'), 'ruta-butik': ruta('butik'), 'ruta-samling': ruta('samling', {}, { js: "for(const k of ['virvel','kattoga','prick','stjarna','rand','bubbla','regnbage','mane'])window.__S.skal[k]=1" }), 'ruta-samling-2': ruta('samling', { sy: 400 }, { js: "for(const k of ['kvarn','guld','koppar','jade','solsten','komet','man1','man2','man6','man10','man12'])window.__S.skal[k]=1" }),
   'ruta-vanner': ruta('vanner'), 'ruta-kod': ruta('kod', { s: '123' }), 'ruta-dagens': ruta('dagens'), 'ruta-topp': ruta('topp'), 'ruta-install': ruta('install'), 'ruta-sprak': ruta('sprak'), 'ruta-fler': ruta('fler'),
   'ruta-lada': ruta('erbjudande', { k: 'lada' }), 'ruta-hela': ruta('erbjudande', { k: 'hela' }), 'ruta-guld': ruta('erbjudande', { k: 'guld' }), 'ruta-bramhjalp': ruta('bramhjalp'), 'ruta-notis': ruta('notis'), 'ruta-beloning': ruta('beloning', { ikon: 'trofe', text: 'Hjulhuset går igen! Vattenhjulet snurrar fortare.' }),

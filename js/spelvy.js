@@ -221,7 +221,7 @@ export function ritaSpel(t) {
   // hissarnas schakt: två skenor upp till raden där kulan släpps, med en liten avsats åt utgångens håll
   for (const d of [...fast, ...utlagda]) if (d.t === 'h' || d.t === 'H') {
     const { x, y } = cellXY(d.k, d.r), top = cellXY(d.k, Math.max(1, d.r - HISS_RADER)).y;
-    lagg2(RT.schakt(y - top, d.t === 'h'), x - 4, top);
+    if (y > top) lagg2(RT.schakt(y - top, d.t === 'h'), x - 4, top);   // en hiss på översta raden har inget schakt
   }
   const korVax = new Map();
   for (const v of vaxlar()) korVax.set(v.k * 100 + v.r, v.hoger);

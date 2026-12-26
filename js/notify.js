@@ -1,11 +1,11 @@
 // Notiserna (grundreglerna: lokala påminnelser + push från vår egen server rollbrook.8bitcat.io).
 // - Lokalt, schemalagt när appen går i bakgrunden: dagens bana har öppnat (vid den tid man brukar spela, texterna
-//   roterar), gåvan väntar, en räddning för sviten på kvällen, en om vattenhjulet som står stilla och en efter 3 och 7 dagar.
+//   roterar), gåvan väntar, en om vattenhjulet som står stilla och en efter 3 och 7 dagar.
 //   Högst 2 per dag, aldrig 21–08, och ingenting efter 14 dagar utan appen.
 // - Frågan ställs efter första klarade banan: först spelets egen ruta (rutor.js «notis»), sedan Apples.
 // - Pushkoden går till servern via vanner.reg({ token }) – servern skickar «din kompis löste dagens bana med tre delar».
 import { T, SPRAK, tal } from './sprak.js';
-import { S, svitNu, idag, nastaBana, klaraPaVaning, antalKlara } from './lager.js';
+import { S, svitNu, nastaBana, klaraPaVaning, antalKlara } from './lager.js';
 import { VANINGAR, PER_VANING } from './data.js';
 import { vanner } from './vanner.js';
 
@@ -15,6 +15,7 @@ const TESTN = (() => { try { return new URLSearchParams(location.search).has('te
 const LN = () => plugins().LocalNotifications || (TESTN ? { checkPermissions: async () => ({ display: 'prompt' }), requestPermissions: async () => ({ display: 'granted' }) } : null);
 const PN = () => plugins().PushNotifications || null;
 const DAY = 864e5;
+// svit används inte längre (inget straff för en missad dag), men id:t står kvar så att en gammal notis tas bort
 const IDS = { bod: 401, dag: 402, svit: 403, back3: 404, back7: 405 };
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 function read() { try { return { asked: false, token: '', hour: 18, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { asked: false, token: '', hour: 18 }; } }
@@ -33,10 +34,9 @@ const at = (daysAhead, h, m = 0) => { const d = new Date(); d.setDate(d.getDate(
 
 // alla notiser som borde ligga i kö just nu: [{ id, prio, t, body }]
 export function plan(now = Date.now()) {
-  const out = [], grav = S.svit.sista === idag(), sn = svitNu(), h = Math.min(20, Math.max(9, N.hour | 0));
+  const out = [], h = Math.min(20, Math.max(9, N.hour | 0));
   const dayNo = Math.floor(now / DAY);
   const nb = nastaBana(), v = Math.floor(nb / PER_VANING), kvar = PER_VANING - klaraPaVaning(v);
-  if (sn >= 2) out.push({ id: IDS.svit, prio: 0, t: at(grav ? 1 : 0, 20, 15), body: T(['You have solved a level {0} days in a row. One level tonight keeps the streak going.', 'Du har klarat en bana {0} dagar i rad. En bana i kväll håller sviten vid liv.'], sn) });
   out.push({ id: IDS.dag, prio: 1, t: at(1, h, 5), body: T(DAGTEXT[(dayNo + 1) % DAGTEXT.length]) });
   if (kvar > 0 && kvar <= 3) out.push({ id: IDS.bod, prio: 1, t: at(2, h, 5), body: kvar === 1 ? T(['The water wheel is standing still on {0}. Only one level left.', 'Vattenhjulet står stilla på {0}. Bara en bana kvar.'], T(VANINGAR[v].namn)) : T(['The water wheel is standing still on {0}. Only {1} levels left.', 'Vattenhjulet står stilla på {0}. Bara {1} banor kvar.'], T(VANINGAR[v].namn), kvar) });
   out.push({ id: IDS.back3, prio: 2, t: at(3, h, 5), body: T(['The marbles are rolling in circles. Bram misses you!', 'Kulorna rullar runt i cirklar. Bram saknar dig!']) });

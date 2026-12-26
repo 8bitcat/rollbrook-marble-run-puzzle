@@ -144,6 +144,30 @@
   "sv": "Kugghjulsrännor vickar fram och tillbaka medan kulorna rullar."
  },
  {
+  "en": "The Water Loft",
+  "sv": "Vattenloftet"
+ },
+ {
+  "en": "Lifts and magnets are bolted to the board. Use them!",
+  "sv": "Hissar och magneter sitter fast på tavlan. Använd dem!"
+ },
+ {
+  "en": "The Cog Room",
+  "sv": "Kuggrummet"
+ },
+ {
+  "en": "Old cogs and switches still turn in here.",
+  "sv": "Här snurrar gamla kugghjul och växlar än."
+ },
+ {
+  "en": "The Weathervane",
+  "sv": "Vindflöjeln"
+ },
+ {
+  "en": "Two bolted parts at a time, and the whole box to build with.",
+  "sv": "Två fasta delar åt gången, och hela lådan att bygga med."
+ },
+ {
   "en": "Clear glass",
   "sv": "Klarglas"
  },
@@ -176,8 +200,8 @@
   "sv": "Stjärnströdd"
  },
  {
-  "en": "3 days in a row",
-  "sv": "3 dagar i rad"
+  "en": "{0} days played",
+  "sv": "{0} speldagar"
  },
  {
   "en": "Striped",
@@ -198,10 +222,6 @@
  {
   "en": "Rainbow",
   "sv": "Regnbåge"
- },
- {
-  "en": "7 days in a row",
-  "sv": "7 dagar i rad"
  },
  {
   "en": "Moonstone",
@@ -252,12 +272,40 @@
   "sv": "15 mästarstjärnor"
  },
  {
+  "en": "Fish",
+  "sv": "Fisk"
+ },
+ {
+  "en": "Crown",
+  "sv": "Krona"
+ },
+ {
+  "en": "Checkered",
+  "sv": "Rutig"
+ },
+ {
+  "en": "Ringed",
+  "sv": "Ringad"
+ },
+ {
+  "en": "Lightning",
+  "sv": "Blixt"
+ },
+ {
+  "en": "Note",
+  "sv": "Not"
+ },
+ {
+  "en": "Snail",
+  "sv": "Snigel"
+ },
+ {
   "en": "Comet",
   "sv": "Komet"
  },
  {
-  "en": "30 daily levels in a row",
-  "sv": "30 dagliga banor i rad"
+  "en": "30 daily levels",
+  "sv": "30 dagliga banor"
  },
  {
   "en": "The Whole Mill",
@@ -344,8 +392,12 @@
   "sv": "Snart"
  },
  {
-  "en": "{0} in a row",
-  "sv": "{0} i rad"
+  "en": "1 day",
+  "sv": "1 dag"
+ },
+ {
+  "en": "{0} days",
+  "sv": "{0} dagar"
  },
  {
   "en": "1 hint",
@@ -436,8 +488,8 @@
   "sv": "Ny kula!"
  },
  {
-  "en": "{0} days in a row! A new marble pattern for your collection.",
-  "sv": "{0} dagar i rad! Ett nytt kulmönster till samlingen."
+  "en": "{0} days played! A new marble pattern for your collection.",
+  "sv": "{0} speldagar! Ett nytt kulmönster till samlingen."
  },
  {
   "en": "Rare marble!",
@@ -456,8 +508,8 @@
   "sv": "{0}kulan är din. Den finns bara i dagens bana den här månaden."
  },
  {
-  "en": "30 daily levels in a row! The Comet marble is yours.",
-  "sv": "30 dagliga banor i rad! Kometkulan är din."
+  "en": "30 daily levels! The Comet marble is yours.",
+  "sv": "30 dagliga banor! Kometkulan är din."
  },
  {
   "en": "{0} master stars! A new marble pattern for your collection.",
@@ -474,6 +526,18 @@
  {
   "en": "New marble pattern for your collection.",
   "sv": "Nytt kulmönster till samlingen."
+ },
+ {
+  "en": "+{0} hints!",
+  "sv": "+{0} ledtrådar!"
+ },
+ {
+  "en": "+1 hint!",
+  "sv": "+1 ledtråd!"
+ },
+ {
+  "en": "{0} levels solved!",
+  "sv": "{0} banor klara!"
  },
  {
   "en": "Your parts already match the solution. Tap RUN!",
@@ -594,10 +658,6 @@
  {
   "en": "Your daily gift is ready in the mill.",
   "sv": "Dagens gåva väntar i kvarnen."
- },
- {
-  "en": "You have solved a level {0} days in a row. One level tonight keeps the streak going.",
-  "sv": "Du har klarat en bana {0} dagar i rad. En bana i kväll håller sviten vid liv."
  },
  {
   "en": "The water wheel is standing still on {0}. Only one level left.",
@@ -760,16 +820,12 @@
   "sv": "+kula"
  },
  {
-  "en": "1 day in a row",
-  "sv": "1 dag i rad"
+  "en": "1 day played",
+  "sv": "1 speldag"
  },
  {
-  "en": "{0} days in a row",
-  "sv": "{0} dagar i rad"
- },
- {
-  "en": "Solve a level {0} days in a row for a new marble. One missed day is forgiven.",
-  "sv": "Klara en bana {0} dagar i rad för en ny kula. En missad dag förlåts."
+  "en": "Solve a level on {0} different days for a new marble. They need not be in a row.",
+  "sv": "Klara en bana {0} olika dagar för en ny kula. De behöver inte komma i rad."
  },
  {
   "en": "Open the gift",
@@ -790,10 +846,6 @@
  {
   "en": "Best value",
   "sv": "Bäst värde"
- },
- {
-  "en": "Popular",
-  "sv": "Populärast"
  },
  {
   "en": "Owned",
@@ -884,8 +936,8 @@
   "sv": "Den här månaden: {0}kulan. Klara dagens bana för att få den."
  },
  {
-  "en": "Daily levels in a row: {0}/30 for the Comet marble.",
-  "sv": "Dagens bana i rad: {0}/30 för Kometkulan."
+  "en": "Daily levels solved: {0}/30 for the Comet marble.",
+  "sv": "Dagliga banor: {0}/30 för Kometkulan."
  },
  {
   "en": "Solved today with {0} parts",
@@ -986,10 +1038,6 @@
  {
   "en": "Special offer",
   "sv": "Erbjudande"
- },
- {
-  "en": "Offer ends in {0}",
-  "sv": "Erbjudandet slutar om {0}"
  },
  {
   "en": "Not now",

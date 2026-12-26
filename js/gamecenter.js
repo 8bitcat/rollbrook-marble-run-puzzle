@@ -41,7 +41,7 @@ export async function kolla({ dagensPoang = null } = {}) {
   }
   // prestationerna: hela eller inget (100 %), en gång var
   const hjul = Array.from({ length: PER_VANING }, (_, i) => (S.stjarnor[i] || 0) >= 3).every(Boolean);
-  const klara = { hjulhuset: hjul, dagens10: (S.dagensAntal || 0) >= 10, mastare10: mastareTot() >= 10, hela: antalKlara() >= PER_VANING * 6 && klar(PER_VANING * 6 - 1) };
+  const klara = { hjulhuset: hjul, dagens10: (S.dagensAntal || 0) >= 10, mastare10: mastareTot() >= 10, hela: Array.from({ length: PER_VANING * 6 }, (_, i) => klar(i)).every(Boolean) };
   b.pr = b.pr || {};
   for (const [k, ok] of Object.entries(klara)) {
     if (!ok || b.pr[k]) continue;

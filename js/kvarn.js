@@ -4,8 +4,9 @@
 import { g, V, PAL, rect, px, panel, knapp, zon, skriv, prick, textW, skugga, band } from './skarm.js';
 import * as RT from './ritning.js';
 import { S, nastaBana, vaningOppen, vaningKlar, klaraPaVaning, gavaKlar, svitNu, obegransat, ager, idag, stjarnorTot, ladaErbjudande, mastareTot, ANTAL_BANOR } from './lager.js';
-import { VANINGAR, PER_VANING, BYGGDA_VANINGAR } from './data.js';
+import { VANINGAR, PER_VANING, BYGGDA_VANINGAR, VISADE_VANINGAR } from './data.js';
 import { T, tal } from './sprak.js';
+import { priceText } from './shop.js';
 
 export const K = { millX: 0, millW: 0, markY: 0 };
 // en våning som just blev klar tänds fönster för fönster, hjulet snurrar fort och pokalen stiger (rapporten a5)
@@ -39,7 +40,6 @@ function mekanik(ix, iy, ih, typ, t, j) {
     default: break;
   }
 }
-export const nedrakning = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
 export function tandVaning(v) { tand = { v, t0: performance.now() }; }
 export const tandPagar = () => !!tand && (performance.now() - tand.t0) < 4000;
 
@@ -60,7 +60,7 @@ export function ritaKvarn(t, oppna) {
   rect(0, bY + 16, V.W, 1, PAL.pap4); rect(0, bY + 17, V.W, 1, PAL.gras3);
 
   // kvarnen
-  const n = VANINGAR.length, mw = Math.min(140, V.W - 92);
+  const n = Math.min(VISADE_VANINGAR, VANINGAR.length), mw = Math.min(140, V.W - 92);
   const mx = Math.round(V.W / 2 - mw / 2 - 18);
   K.millX = mx; K.millW = mw;
   const golv = bY - 2;
@@ -72,7 +72,10 @@ export function ritaKvarn(t, oppna) {
   const vh = Math.max(30, Math.min(72, Math.floor((golv - grund.height - 42 - (V.top + 62)) / n)));
   let y = golv - grund.height - vh;
   const nasta = nastaBana(), nastaV = Math.floor(nasta / PER_VANING);
-  VANINGAR.forEach((vd, i) => {
+  // sex våningar åt gången: spelarens våning och den ovanför syns alltid. De nedre nås med pilarna i våningens ruta.
+  const forsta = Math.max(0, Math.min(nastaV - (n - 2), VANINGAR.length - n));
+  VANINGAR.slice(forsta, forsta + n).forEach((vd, j) => {
+    const i = forsta + j;
     let lage = vd.snart ? 'snart' : vaningKlar(i) ? 'klar' : vaningOppen(i) ? 'pagar' : 'last';
     const ta = tand && tand.v === i ? (performance.now() - tand.t0) / 1000 : null;
     const nf = RT.antalFonster(mw), { fy: fy0, fh } = RT.fonsterY(vh);
@@ -155,7 +158,7 @@ export function ritaKvarn(t, oppna) {
   // Får texterna inte plats före knapparna till höger visas bara siffrorna.
   const hy0 = V.top + 4, sv = svitNu(), led = S.ledtradar;
   const ledTal = obegransat() ? '∞' : String(led);
-  let tSvit = T(['{0} in a row', '{0} i rad'], sv);
+  let tSvit = sv === 1 ? T(['1 day', '1 dag']) : T(['{0} days', '{0} dagar'], sv);
   let tLed = !obegransat() && led === 1 ? T(['1 hint', '1 ledtråd']) : T(['{0} hints', '{0} ledtrådar'], ledTal);
   const mt = mastareTot(), stjTxt = String(stjarnorTot()), stjW = mt ? 17 + textW(stjTxt) + 16 + textW(String(mt)) + 6 : 46;
   const bredd = (s) => Math.max(34, 22 + textW(s) + 4);
@@ -177,14 +180,14 @@ export function ritaKvarn(t, oppna) {
     if (mt) { const mx2 = x3 + 17 + textW(stjTxt) + 4; g.drawImage(RT.stjarna('m'), mx2, hy0 + 3); skriv(String(mt), mx2 + 13, hy0 + 5, { color: PAL.rod3 }); }
   }
   knapp('install', V.W - 26, hy0 - 1, 22, 18, '', () => oppna('install'), { farg: 'tra', ikon: RT.ikon('kugge') });
-  // startpaketet syns så länge det gäller: lådan med nedräkningen under knapparna (rapporten p5)
+  // startpaketet: lådan och dess pris under knapparna de första dagarna (ingen nedräkning, den finns kvar i butiken)
   const lk = S.erbj.lada ? ladaErbjudande() : null;
   if (lk) {
-    const s = nedrakning(lk), lw = textW(s) + 26, lx = V.W - 4 - lw, ly = hy0 + 21;
+    const s = priceText('lada'), lw = textW(s) + 26, lx = V.W - 4 - lw, ly = hy0 + 21;
     panel(lx, ly, lw, 18, 'pap');
     g.drawImage(RT.ikon('butik'), lx + 3, ly + 1);
     skriv(s, lx + 21, ly + 6, { color: PAL.rod3 });
-    zon('lada_skylt', lx, ly, lw, 18, () => oppna('erbjudande', { k: 'lada', kvar: ladaErbjudande }), { ljud: 'tap' });
+    zon('lada_skylt', lx, ly, lw, 18, () => oppna('erbjudande', { k: 'lada' }), { ljud: 'tap' });
   }
   knapp('vanner', V.W - 50, hy0 - 1, 22, 18, '', () => oppna('vanner'), { farg: 'tra', ikon: RT.ikon('vanner') });
 
