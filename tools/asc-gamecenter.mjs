@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Rollbrook – Game Center i App Store Connect via API (rapporten s7). Kopia av mobilfabrikens app/tools/asc-gamecenter.mjs
 // med prestationer till. Spelets sida: js/gamecenter.js (samma id), pluginen app/plugins/game-center.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut.

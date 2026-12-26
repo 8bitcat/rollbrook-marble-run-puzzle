@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Händelser i App Store (In-App Events) för Rollbrook: Marble Run Puzzle via API (rapporten p6, 21 dec 2026). Händelsen
 // syns på produktsidan och i sökresultaten. Kopierad från mobilfabriken/app/tools/asc-event.mjs med Rollbrooks app-id.
 // Länken rollbrook://dagens öppnar dagens bana (js/main.js, självuppdatering 1.0.2; schemat finns i bygge 2 och 3).
