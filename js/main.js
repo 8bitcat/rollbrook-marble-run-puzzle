@@ -7,12 +7,12 @@ import { S, nySpelare, spara, markeraDag, speldagar, svitKlar, idag, ladaErbjuda
 import { KOP, PER_VANING, TECKEN_TYP, NY_DEL, VANINGAR, SKAL, SKALORDNING } from './data.js';
 import { MASTARE } from './mastare.js';
 import { BANOR } from './banor.js';
-import { SP, startaBana, kor, stoppa, uppdatera, angra, rensa, ledtrad, vaxlaFart, vidHandelse, dagNr, ritning } from './spel.js';
+import { SP, startaBana, kor, stoppa, uppdatera, angra, rensa, ledtrad, vaxlaFart, vidHandelse, dagNr, ritning, losningLigger, ladTyper, kvar as kvarILadan } from './spel.js';
 import { ritaSpel, spelPek, vidSpelvy, layout, L, cellXY, studsade, DR, plaskade, koppTraff, rensaEffekter, snappade } from './spelvy.js';
 import { ritaKvarn, tandVaning, tandPagar } from './kvarn.js';
 import { R, visa, stang, oppen, ritaRuta, handlingar, rutaVaxer } from './rutor.js';
 import * as ljud from './ljud.js';
-import { ritaGuide, guideTryck, guideHandelse, guideHandlingar, guideAktiv, startaOm, guideMal, guideSteg, guideSyns, slutfor } from './guide.js';
+import { ritaGuide, guideTryck, guideHandelse, guideBana, guideHandlingar, guideAktiv, startaOm, guideMal, guideSteg, guideSyns, slutfor } from './guide.js';
 import { startShop, buy, restore, priceText, SKU, prisFor } from './shop.js';
 import { startNotify, canAsk, askOnce, declineAsk, notisOn, setNotis } from './notify.js';
 import { happyMoment } from './rate.js';
@@ -435,6 +435,7 @@ function bildruta(nu) {
     if (G.repris && SP.V) REPRIS.fanga(SP.V.steg);
     // guidens dra-steg: från rännan i lådan till lösningens första ruta
     guideMal.y = L.ly + 33; guideMal.golv = L.ky; guideMal.tak = L.by + BH - 30;   // mellan lådan och knapparna, annars ovanför kopparna (nedersta raden på tavlan)
+    if (SP.nr === 0 && !SP.dagens && !SP.verkstad && SP.laget === 'bygg') guideBana({ tom: !SP.delar.length, ratt: losningLigger(), slut: ladTyper().every((typ) => kvarILadan(typ) <= 0) });
     if (guideSteg() === 'dra') {
       const slot = nyZon('lada_ramp'), l = SP.bana.losning?.[0];
       guideMal.fran = slot || null;

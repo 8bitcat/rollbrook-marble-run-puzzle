@@ -11,7 +11,7 @@ import { bram } from './ritning.js';
 const STEG = [
   { id: 'dra', var: 'spel', lage: 'dra', bram: 'peka', text: ['Hi, I\'m Bram! The marbles must reach the cup with their colour. Drag a chute from the box to the glowing square.', 'Hej, jag är Bram! Kulorna ska ner i koppen med samma färg. Dra en ränna från lådan till rutan som lyser.'] },
   { id: 'kor', var: 'spel', vanta: 'kor', bram: 'peka', text: ['Now tap RUN and watch the marbles roll.', 'Tryck nu på KÖR och se kulorna rulla.'] },
-  { id: 'titta', var: 'spel', lage: 'fri', bram: 'tanka', text: ['If a marble misses, tap Adjust, move or flip a part (tap it) and run again.', 'Missar en kula: tryck på Justera, flytta eller vänd en del (tryck på den) och kör igen.'] },
+  { id: 'titta', var: 'spel', lage: 'fri', bram: 'tanka', text: ['Drag a part to move it, or tap it to flip it. Then tap {0}.', 'Dra en del för att flytta den, eller tryck på den för att vända den. Tryck sedan på {0}.'], arg: () => [T(['RUN', 'KÖR'])] },
   { id: 'nasta', var: 'vinst', vanta: 'vinst_nasta', bram: 'glad', text: ['The water wheel turns again! Fewer parts give more stars. Tap Next level.', 'Vattenhjulet snurrar igen! Färre delar ger fler stjärnor. Tryck på Nästa bana.'] },
   // Bana 2 löser spelaren själv. Bana 3 är första riktiga problemet: en ränna måste vändas (rapporten m1, m2).
   // fran = lägsta bananummer (0-baserat) där steget visas; steget väntar tills spelaren kommer dit.
@@ -20,6 +20,9 @@ const STEG = [
   // efter bana 5 går «Nästa bana» en gång via kvarnen, där Bram pekar på gåvan (rapporten m3)
   { id: 'gava', var: 'kvarn', klara: 5, vanta: 'flik_gava', bram: 'glad', text: ['Your first gift is waiting! Tap Gift.', 'Din första gåva väntar! Tryck på Gåva.'] },
 ];
+// efter en miss finns bara knappen «Justera banan» (spelvy.js): fria steg pekar på den tills den är tryckt
+const MISS = { bram: 'tanka', text: ['A marble missed. Tap {0}.', 'En kula missade. Tryck på {0}.'], arg: () => [T(['Adjust the track', 'Justera banan'])] };
+const texten = (s) => T(s.text, ...(s.arg?.() || []));
 const index = (id) => STEG.findIndex((s) => s.id === id);
 
 let H = {};
@@ -58,6 +61,15 @@ export function guideHandelse(h) {
   else if (h === 'vinst' && nu <= index('titta')) ga(index('nasta'));
   else if (h === 'roterad' && nu === index('vand') && synligt) framat();
 }
+// bana 1 medan spelaren bygger (main.js, varje bildruta): steget följer det som ligger på tavlan, även när
+// ledtråden, ångra eller papperskorgen ändrade den. tom = inga delar ute, ratt = lösningen ligger, slut = tom låda
+export function guideBana({ tom, ratt, slut }) {
+  if (!guideAktiv()) return;
+  const id = steget().id, till = (n) => { S.guide.steg = index(n); spara(); };
+  if (id === 'dra') { if (ratt || slut) framat(); }
+  else if (tom && (id === 'kor' || id === 'titta')) till('dra');
+  else if (ratt && id === 'titta') till('kor');
+}
 // dra-stegets mål: lådans fack och rutan (main.js sätter dem varje bildruta), y = var bubblan ska stå
 export const guideMal = { fran: null, till: null, y: null, golv: null, tak: null };
 
@@ -85,7 +97,7 @@ function tona(r) {
 const BX = 34;
 function matt(s, okKnapp) {
   const bw = Math.min(V.W - 12, 232), tw = bw - BX - 8;
-  return { bw, tw, bh: Math.max(40, wrap(T(s.text), tw).length * LINE + 22) + (okKnapp ? 22 : 0) };
+  return { bw, tw, bh: Math.max(40, wrap(texten(s), tw).length * LINE + 22) + (okKnapp ? 22 : 0) };
 }
 // ritar bubblan vid y (inom skärmen) och svarar med dess ruta; knapparna läggs av den som anropar
 function bubbla(s, y, okKnapp, t) {
@@ -93,7 +105,7 @@ function bubbla(s, y, okKnapp, t) {
   const bx = Math.round((V.W - bw) / 2), by = Math.round(Math.max(V.top + 4, Math.min(V.H - V.bot - bh - 4, y ?? V.top + 26)));
   panel(bx, by, bw, bh, 'pap');
   g.drawImage(bram(s.bram || 'sta', Math.floor(t * 2) % 2), bx + 4, by + 5);
-  stycke(T(s.text), bx + BX, by + 9, tw, { color: PAL.ink });
+  stycke(texten(s), bx + BX, by + 9, tw, { color: PAL.ink });
   return { x: bx, y: by, w: bw, h: bh };
 }
 function bubblansKnappar(b, okKnapp) {
@@ -136,6 +148,15 @@ export function ritaGuide(ctx, t) {
     }
     return y;
   };
+  if (s.lage === 'fri' && ctx.laget === 'klar') {
+    const j = nyaZonerMed('justera')[0];
+    if (!j) return;   // banan är löst, vinstrutan är på väg
+    const r = { x: Math.round(j.x - 3), y: Math.round(j.y - 3), w: Math.round(j.w + 6), h: Math.round(j.h + 6) };
+    kant(r.x, r.y, r.w, r.h, blink(t));   // ingen nedtoning: prickarna på tavlan visar var kulan gick
+    const b = bubbla(MISS, r.y - matt(MISS, false).bh - 14, false, t);
+    pil(b, r, t); bubblansKnappar(b, false);
+    return;
+  }
   if (s.lage === 'fri' && ctx.var === 'spel' && !ctx.ruta && guideMal.y != null) {
     bubblansKnappar(bubbla(s, underLadan(), false, t), false);
     return;

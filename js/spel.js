@@ -89,10 +89,11 @@ export function rensa() {
 function rensaSpar() { SP.spar = []; }
 
 // ---------- ledtråd: lägger ut nästa del ur lösningen på rätt plats ----------
+const stammer = (l) => SP.delar.some((d) => d.k === l[1] && d.r === l[2] && d.t === l[0]);
+export const losningLigger = () => !!SP.bana.losning?.length && SP.bana.losning.every(stammer);
 export function ledtrad() {
   if (SP.laget !== 'bygg') return null;
   const los = SP.bana.losning || [];
-  const stammer = (l) => SP.delar.some((d) => d.k === l[1] && d.r === l[2] && d.t === l[0]);
   const nasta = los.find((l) => !stammer(l));
   if (!nasta) return 'klar';
   const [t, k, r] = nasta, typ = TECKEN_TYP[t];

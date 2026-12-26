@@ -304,8 +304,12 @@
   "sv": "Tryck nu på KÖR och se kulorna rulla."
  },
  {
-  "en": "If a marble misses, tap Adjust, move or flip a part (tap it) and run again.",
-  "sv": "Missar en kula: tryck på Justera, flytta eller vänd en del (tryck på den) och kör igen."
+  "en": "Drag a part to move it, or tap it to flip it. Then tap {0}.",
+  "sv": "Dra en del för att flytta den, eller tryck på den för att vända den. Tryck sedan på {0}."
+ },
+ {
+  "en": "RUN",
+  "sv": "KÖR"
  },
  {
   "en": "The water wheel turns again! Fewer parts give more stars. Tap Next level.",
@@ -322,6 +326,14 @@
  {
   "en": "Your first gift is waiting! Tap Gift.",
   "sv": "Din första gåva väntar! Tryck på Gåva."
+ },
+ {
+  "en": "A marble missed. Tap {0}.",
+  "sv": "En kula missade. Tryck på {0}."
+ },
+ {
+  "en": "Adjust the track",
+  "sv": "Justera banan"
  },
  {
   "en": "Skip guide",
@@ -1052,16 +1064,8 @@
   "sv": "Mål: {0} delar"
  },
  {
-  "en": "RUN",
-  "sv": "KÖR"
- },
- {
   "en": "STOP",
   "sv": "STOPP"
- },
- {
-  "en": "Adjust the track",
-  "sv": "Justera banan"
  },
  {
   "en": "{0} of {1} marbles in the right cup",
